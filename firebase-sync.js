@@ -42,26 +42,36 @@ try {
   console.warn("Firebase init skipped:", err);
 }
 
+function withTimeout(promise, ms = 10000) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error("Request timed out")), ms)),
+  ]);
+}
+
 function getWorkspaceDoc(uid) {
   return doc(db, "workspaces", uid);
 }
 
 export async function loadCloudState(uid) {
   if (!db || !uid) return null;
-  const snap = await getDoc(getWorkspaceDoc(uid));
+  const snap = await withTimeout(getDoc(getWorkspaceDoc(uid)), 10000);
   return snap.exists() ? snap.data() : null;
 }
 
 export async function saveCloudState(stateSnapshot) {
   if (!db || !currentUser) return false;
-  await setDoc(
-    getWorkspaceDoc(currentUser.uid),
-    {
-      ...stateSnapshot,
-      email: currentUser.email || "",
-      updatedAt: serverTimestamp(),
-    },
-    { merge: true }
+  await withTimeout(
+    setDoc(
+      getWorkspaceDoc(currentUser.uid),
+      {
+        ...stateSnapshot,
+        email: currentUser.email || "",
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    ),
+    10000
   );
   return true;
 }

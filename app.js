@@ -110,6 +110,15 @@ function saveLocal() {
   } catch (_) {}
 }
 
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function fmtINR(n) {
   return "₹" + Number(n || 0).toLocaleString("en-IN");
 }
@@ -290,7 +299,7 @@ function renderOverview() {
             <div class="bo-hero-bot">
               <div>
                 <div class="bo-hero-sub">AVIDIUS STUDIO</div>
-                <h2>${ap.name}</h2>
+                <h2>${esc(ap.name)}</h2>
               </div>
               <span class="bo-chip active">${pct >= 100 ? "Delivered" : "Running"}</span>
             </div>
@@ -836,8 +845,8 @@ function renderAccounts() {
             .map(
               (inv) => `
             <div class="ledger-row" data-inv-id="${inv.id}">
-              <strong>${inv.client}</strong>
-              <span class="muted">${inv.desc}</span>
+              <strong>${esc(inv.client)}</strong>
+              <span class="muted">${esc(inv.desc)}</span>
               <strong>${fmtINR(inv.amount)}</strong>
               <span class="status-pill ${inv.status === "paid" ? "paid" : "due"}">${inv.status === "paid" ? "Paid" : inv.status === "payout" ? "Payout" : "Due"}</span>
             </div>`
@@ -1118,8 +1127,8 @@ document.getElementById("themeHintBtn").addEventListener("click", () => showToas
 
 /* ================= FULLSCREEN 100svh RUNNING PROJECTS SLIDESHOW ================= */
 const LXI_BACKDROPS = [
-  `url('https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=jpg&q=80&w=1920&auto=format&fit=crop')`,
-  `url('https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=jpg&q=80&w=1920&auto=format&fit=crop')`,
+  `url('https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=78&w=1600&auto=format&fit=crop')`,
+  `url('https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=78&w=1600&auto=format&fit=crop')`,
   "radial-gradient(ellipse 60% 55% at 48% 26%, rgba(244, 212, 150, 0.50), transparent 65%), linear-gradient(135deg, #271f1a 0%, #614935 45%, #161412 100%)",
   "radial-gradient(ellipse 52% 68% at 28% 42%, rgba(228, 224, 214, 0.44), transparent 60%), linear-gradient(135deg, #202221 0%, #52504b 50%, #151514 100%)",
 ];
