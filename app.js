@@ -1560,11 +1560,13 @@ function connectCloudWatcher(attempts = 0) {
           if (Array.isArray(saved.editors) && saved.editors.length) state.editors = saved.editors;
           if (saved.showcaseSwitches) state.showcaseSwitches = { ...state.showcaseSwitches, ...saved.showcaseSwitches };
           saveLocal();
-          renderView(false);
         }
       } catch (e) {
         console.warn("Cloud load skipped:", e);
       }
+      state.tab = "slideshow";
+      syncChrome();
+      openSlideshow(0);
     } else {
       userAvatar.textContent = "ST";
       userName.textContent = "Sign In";
