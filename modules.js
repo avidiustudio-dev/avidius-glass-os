@@ -53,6 +53,7 @@
     },
     favorites: ["Kudmayi (Acoustic)", "Ranjha Reprise", "Arziyaan", "96 (Theme)"],
     customSongs: [],
+    songNotes: {},
   };
 
   const CATALOG_FUNCTIONS = [
@@ -375,59 +376,99 @@
         });
         if (mActiveIdx >= shown.length) mActiveIdx = 0;
         const now = shown[mActiveIdx] || null;
+        const noteVal = now ? (extra.songNotes?.[now.title] || "") : "";
+        const litBars = Math.round((mProgress / 100) * 36);
+        const waveHeights = [30,55,40,80,62,90,45,70,35,85,60,95,50,75,42,88,66,92,48,72,38,84,58,78,44,90,64,74,36,82,54,68,40,76,52,32];
+
         body = `
-          ${
-            now
-              ? `<div class="m-player">
-                  <div class="m-player-info">
-                    <div class="m-eq ${mPlaying ? "playing" : ""}"><i></i><i></i><i></i></div>
+          <div class="ms-shell">
+            <div class="ms-panes">
+              <!-- Left Pane: Wedding Function Categories -->
+              <aside class="ms-pane">
+                <div class="ms-pane-head"><span>Categories</span><span>${CATALOG_FUNCTIONS.length - 1}</span></div>
+                <div class="ms-cat-list">
+                  <button type="button" class="ms-cat ${mFavOnly ? "active" : ""}" id="mFavToggle"><i></i>Favorites (${extra.favorites.length})</button>
+                  ${CATALOG_FUNCTIONS.map(
+                    (f) => `<button type="button" class="ms-cat ${!mFavOnly && f === mFn ? "active" : ""}" data-mfn="${safe(f)}"><i></i>${safe(f)}</button>`
+                  ).join("")}
+                </div>
+              </aside>
+
+              <!-- Center Pane: Album Header + Numbered Tracklist -->
+              <section class="ms-pane">
+                <div class="ms-album-head">
+                  <div class="ms-album-left">
+                    <div class="ms-cover">${safe((mFn || "W").slice(0, 1))}</div>
                     <div>
-                      <strong>${safe(now.title)}</strong>
-                      <small>${safe(now.artist || "")} · ${safe(now.fn)} · ${safe(now.mood)}</small>
+                      <h3>${safe(mFavOnly ? "Favorites" : mFn)}</h3>
+                      <small>${shown.length} tracks · ${allSongs.length} total</small>
                     </div>
                   </div>
-                  <div class="m-controls">
-                    <button type="button" class="m-cbtn" id="mPrevBtn" title="Previous">‹</button>
-                    <button type="button" class="m-cbtn primary" id="mPlayBtn" title="Play / Pause">${mPlaying ? "❚❚" : "▶"}</button>
-                    <button type="button" class="m-cbtn" id="mNextBtn" title="Next">›</button>
-                    <a class="np-manual-btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${ytUrl(now)}" target="_blank" rel="noopener">YouTube ↗</a>
-                    <button type="button" class="np-manual-btn" id="mCopyLinkBtn">Copy</button>
+                  <div style="display:flex;gap:6px;align-items:center">
+                    <select id="mMoodSel" style="width:auto;height:32px;font-size:11px;padding:0 8px">
+                      ${CATALOG_MOODS.map((m) => `<option value="${m}" ${m === mMood ? "selected" : ""}>${m}</option>`).join("")}
+                    </select>
+                    <button type="button" class="round-btn" style="width:32px;height:32px" id="mAddSongBtn" title="Add song">+</button>
                   </div>
-                  <div class="m-prog-row">
-                    <div class="bo-prog-track" style="flex:1;margin:0"><div class="bo-prog-fill" id="mProgFill" style="width:${mProgress}%"></div></div>
-                    <label style="font-size:11px;color:var(--ink-muted);display:inline-flex;align-items:center;gap:5px;white-space:nowrap"><input type="checkbox" id="mAutoNextChk" ${mAutoNext ? "checked" : ""}/>Auto next</label>
-                  </div>
-                </div>`
-              : ""
-          }
-          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
-            <input type="text" id="mSearchInp" value="${safe(mQuery)}" placeholder="Search song, artist, function..." style="flex:1;min-width:180px;height:36px" />
-            <select id="mMoodSel" style="width:auto;height:36px">
-              ${CATALOG_MOODS.map((m) => `<option value="${m}" ${m === mMood ? "selected" : ""}>${m}</option>`).join("")}
-            </select>
-            <button type="button" class="pill ${mFavOnly ? "active" : ""}" id="mFavToggle">Favorites</button>
-            <button type="button" class="np-manual-btn" id="mAddSongBtn">+ Add song</button>
-          </div>
-          <div class="suite-tabs" style="margin-bottom:8px;max-height:76px;overflow-y:auto">
-            ${CATALOG_FUNCTIONS.map((f) => `<button type="button" class="pill ${f === mFn ? "active" : ""}" data-mfn="${safe(f)}">${safe(f)}</button>`).join("")}
-          </div>
-          <div class="suite-bar" style="margin-bottom:6px">
-            <span>${shown.length} tracks shown · Click any song to play</span>
-            <span>avidius.web.app catalog</span>
-          </div>
-          <div class="suite-list" style="max-height:220px">
-            ${shown
-              .map((sg, idx) => {
-                const fav = extra.favorites.includes(sg.title);
-                const isActive = idx === mActiveIdx;
-                return `<div class="ledger-row m-track-row ${isActive ? "active" : ""}" data-play-idx="${idx}" style="grid-template-columns:1.5fr 0.8fr 0.65fr auto">
-                  <div><strong>${isActive && mPlaying ? "▶ " : ""}${safe(sg.title)}</strong><small style="display:block;color:var(--ink-dim)">${safe(sg.artist || "")}</small></div>
-                  <span class="muted">${safe(sg.fn)}</span>
-                  <span class="chip">${safe(sg.mood)}</span>
-                  <button type="button" class="tile-run" data-fav-song="${safe(sg.title)}">${fav ? "Saved" : "Save"}</button>
-                </div>`;
-              })
-              .join("") || `<div class="suite-empty">No songs match these filters.</div>`}
+                </div>
+                <input type="text" id="mSearchInp" value="${safe(mQuery)}" placeholder="Search song or artist..." style="height:34px;font-size:12px" />
+                <div class="ms-tracks">
+                  ${shown
+                    .map((sg, idx) => {
+                      const fav = extra.favorites.includes(sg.title);
+                      const isActive = idx === mActiveIdx;
+                      return `<div class="ms-track ${isActive ? "active" : ""}" data-play-idx="${idx}">
+                        <span class="num">${isActive && mPlaying ? "❚❚" : String(idx + 1).padStart(2, "0")}</span>
+                        <div style="min-width:0"><strong>${safe(sg.title)}</strong><small>${safe(sg.artist || "")}</small></div>
+                        <span class="ms-mood">${safe(sg.mood)}</span>
+                        <button type="button" class="np-manual-btn" style="height:26px;padding:0 9px;font-size:11px" data-fav-song="${safe(sg.title)}">${fav ? "Saved" : "Save"}</button>
+                      </div>`;
+                    })
+                    .join("") || `<div class="suite-empty">No songs match these filters.</div>`}
+                </div>
+              </section>
+
+              <!-- Right Pane: Track Details & Editor Notes -->
+              <aside class="ms-pane">
+                <div class="ms-pane-head"><span>Editor notes</span><span>${now ? safe(now.mood) : ""}</span></div>
+                ${
+                  now
+                    ? `<div style="font-size:12px">
+                        <strong style="display:block;font-size:14px">${safe(now.title)}</strong>
+                        <small style="color:var(--ink-dim)">${safe(now.artist || "")} · ${safe(now.fn)}</small>
+                      </div>
+                      <textarea class="ms-notes-area" id="msNoteArea" placeholder="Cue marks, beat drops, entry timestamps...">${safe(noteVal)}</textarea>
+                      <div style="display:flex;gap:6px">
+                        <a class="np-manual-btn" style="flex:1;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center" href="${ytUrl(now)}" target="_blank" rel="noopener">YouTube ↗</a>
+                        <button type="button" class="np-manual-btn" id="mCopyLinkBtn">Copy</button>
+                      </div>`
+                    : `<div class="suite-empty">Select a track</div>`
+                }
+              </aside>
+            </div>
+
+            <!-- Bottom Docked Transport Player Bar -->
+            ${
+              now
+                ? `<div class="ms-transport">
+                    <div class="ms-t-info">
+                      <strong>${safe(now.title)}</strong>
+                      <small>${safe(now.artist || "")} · ${safe(now.fn)}</small>
+                    </div>
+                    <div class="ms-t-center">
+                      <div class="ms-wave">${waveHeights.map((h, i) => `<i class="${i < litBars ? "lit" : ""}" style="height:${h}%"></i>`).join("")}</div>
+                      <div class="m-controls">
+                        <button type="button" class="m-cbtn" id="mPrevBtn" title="Previous">‹</button>
+                        <button type="button" class="m-cbtn primary" id="mPlayBtn" title="Play / Pause">${mPlaying ? "❚❚" : "▶"}</button>
+                        <button type="button" class="m-cbtn" id="mNextBtn" title="Next">›</button>
+                      </div>
+                    </div>
+                    <label style="font-size:11px;color:var(--ink-muted);display:inline-flex;align-items:center;gap:6px;white-space:nowrap">
+                      <input type="checkbox" id="mAutoNextChk" ${mAutoNext ? "checked" : ""}/>Auto next
+                    </label>
+                  </div>`
+                : ""
+            }
           </div>`;
       } else if (sec === "trash") {
         body = `
@@ -470,17 +511,19 @@
           </div>`;
       }
 
-      view.innerHTML = `
-        <section class="view-header anim" style="--d:20ms">
-          <div>
-            <h1 class="view-title">${hTitle}<small>${hSub}</small></h1>
-          </div>
-        </section>
-        <div class="card" style="flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden">
-          ${nav}
-          <div style="flex:1;overflow-y:auto;min-height:0">${body}</div>
-        </div>
-      `;
+      view.innerHTML =
+        sec === "soundtrack"
+          ? `<section class="view-header anim" style="--d:10ms">
+              <div><h1 class="view-title" style="font-size:28px">${hTitle}<small>${hSub}</small></h1></div>
+            </section>
+            ${body}`
+          : `<section class="view-header anim" style="--d:20ms">
+              <div><h1 class="view-title">${hTitle}<small>${hSub}</small></h1></div>
+            </section>
+            <div class="card" style="flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden">
+              ${nav}
+              <div style="flex:1;overflow-y:auto;min-height:0">${body}</div>
+            </div>`;
       const form = view;
 
       /* Nav switches */
@@ -713,8 +756,15 @@
         notify("YouTube link copied");
       });
       form.querySelectorAll("[data-mfn]").forEach((b) =>
-        b.addEventListener("click", () => { mFn = b.dataset.mfn; mActiveIdx = 0; render("soundtrack"); })
+        b.addEventListener("click", () => { mFavOnly = false; mFn = b.dataset.mfn; mActiveIdx = 0; render("soundtrack"); })
       );
+      document.getElementById("msNoteArea")?.addEventListener("input", (ev) => {
+        const sg = getShownSongs()[mActiveIdx];
+        if (!sg) return;
+        if (!extra.songNotes) extra.songNotes = {};
+        extra.songNotes[sg.title] = ev.target.value;
+        saveExtra();
+      });
       document.getElementById("mMoodSel")?.addEventListener("change", (ev) => {
         mMood = ev.target.value;
         mActiveIdx = 0;
