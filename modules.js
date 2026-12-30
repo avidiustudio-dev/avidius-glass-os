@@ -155,6 +155,52 @@
   let mTimer = null;
   let mPage = 0;
 
+  /* Real album artwork + 30s HQ audio preview via public iTunes Search API (cached in localStorage) */
+  let itunesCache = {};
+  try {
+    itunesCache = JSON.parse(localStorage.getItem("avidius_itunes_cache_v1") || "{}");
+  } catch (_) {}
+  const itunesInflight = new Set();
+
+  function cacheKey(sg) {
+    return `${sg.title}|${sg.artist || ""}`.toLowerCase();
+  }
+
+  function fetchTrackMedia(sg, onDone) {
+    const key = cacheKey(sg);
+    if (itunesCache[key] || itunesInflight.has(key)) return;
+    itunesInflight.add(key);
+    const q = encodeURIComponent(`${sg.title} ${sg.artist || ""}`.trim());
+    fetch(`https://itunes.apple.com/search?term=${q}&media=music&limit=1`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const hit = data?.results?.[0];
+        itunesCache[key] = hit
+          ? {
+              art: (hit.artworkUrl100 || "").replace("100x100bb", "400x400bb"),
+              preview: hit.previewUrl || "",
+            }
+          : { art: "", preview: "" };
+        try {
+          localStorage.setItem("avidius_itunes_cache_v1", JSON.stringify(itunesCache));
+        } catch (_) {}
+        if (onDone) onDone(itunesCache[key]);
+      })
+      .catch(() => {
+        itunesCache[key] = { art: "", preview: "" };
+      })
+      .finally(() => itunesInflight.delete(key));
+  }
+
+  function getArt(sg) {
+    if (!sg) return "";
+    return itunesCache[cacheKey(sg)]?.art || "";
+  }
+  function getPreview(sg) {
+    if (!sg) return "";
+    return itunesCache[cacheKey(sg)]?.preview || "";
+  }
+
   function stopMockTimer() {
     clearInterval(mTimer);
     mTimer = null;
@@ -441,10 +487,10 @@
                          ${
                            now
                              ? `<div class="st-float-player">
-                                 <div class="st-art">${safe(now.title.slice(0, 1))}</div>
+                                 <div class="st-art" style="${getArt(now) ? `background-image:url('${getArt(now)}');background-size:cover;background-position:center;color:transparent` : ""}">${safe(now.title.slice(0, 1))}</div>
                                  <div class="st-fp-meta">
                                    <strong>${safe(now.title)}</strong>
-                                   <small>${safe(now.artist || "")} · ${mPlaying ? "Playing" : "Ready to play"}</small>
+                                   <small>${safe(now.artist || "")} · ${mPlaying ? "Playing" : getPreview(now) ? "Preview ready" : "Ready to play"}</small>
                                  </div>
                                  <div class="m-controls">
                                    <button type="button" class="m-cbtn" id="mPrevBtn" title="Previous">‹</button>
@@ -484,7 +530,7 @@
                       .map(
                         (sg, i) => `
                       <button type="button" class="st-tcard" data-play-idx="${i}">
-                        <div class="st-tcard-art">${safe(sg.title.slice(0, 2))}</div>
+                        <div class="st-tcard-art" style="${getArt(sg) ? `background-image:url('${getArt(sg)}');background-size:cover;background-position:center;color:transparent` : ""}">${safe(sg.title.slice(0, 2))}</div>
                         <strong>${safe(sg.title)}</strong>
                         <small>${safe(sg.artist || sg.fn)}</small>
                       </button>`
@@ -512,7 +558,7 @@
                       const realIdx = mPage * pageSize + localIdx;
                       const isActive = realIdx === mActiveIdx;
                       return `<div class="st-pl-row ${isActive ? "active" : ""}" data-play-idx="${realIdx}">
-                        <div class="st-pl-thumb">${safe(sg.title.slice(0, 1))}</div>
+                        <div class="st-pl-thumb" style="${getArt(sg) ? `background-image:url('${getArt(sg)}');background-size:cover;background-position:center;color:transparent` : ""}">${safe(sg.title.slice(0, 1))}</div>
                         <div style="min-width:0"><strong>${safe(sg.title)}</strong><small>${safe(sg.artist || "")}</small></div>
                         <span style="font-size:11px;color:var(--cream)">${isActive && mPlaying ? "❚❚" : "▶"}</span>
                       </div>`;
@@ -742,34 +788,56 @@
         mPlaying = true;
         stopMockTimer();
         if (mAudio) { mAudio.pause(); mAudio = null; }
-        if (sg.url) {
-          mAudio = new Audio(sg.url);
+        const audioSrc = sg.url || getPreview(sg);
+        const savedYt = extra.songYtUrls?.[sg.title] || "";
+        if (getYtId(savedYt)) {
+          render("soundtrack");
+          return;
+        }
+        if (audioSrc) {
+          mAudio = new Audio(audioSrc);
           mAudio.play().catch(() => {});
           mAudio.ontimeupdate = () => {
             if (!mAudio || !mAudio.duration) return;
             mProgress = Math.min(100, (mAudio.currentTime / mAudio.duration) * 100);
-            const f = document.getElementById("mProgFill");
-            if (f) f.style.width = `${mProgress}%`;
           };
           mAudio.onended = () => {
-            if (mAutoNext) { mActiveIdx = (mActiveIdx + 1) % list.length; mProgress = 0; startPlay(); render("soundtrack"); }
+            if (mAutoNext && list.length > 1) { mActiveIdx = (mActiveIdx + 1) % list.length; mProgress = 0; startPlay(); }
             else { mPlaying = false; render("soundtrack"); }
           };
         } else {
-          mTimer = setInterval(() => {
-            if (!mPlaying) return;
-            mProgress += 2;
-            if (mProgress >= 100) {
-              mProgress = 0;
-              if (mAutoNext && list.length > 1) { mActiveIdx = (mActiveIdx + 1) % list.length; render("soundtrack"); }
-              else { mPlaying = false; stopMockTimer(); render("soundtrack"); }
-              return;
+          /* Fetch real iTunes 30s preview & start immediately */
+          fetchTrackMedia(sg, (res) => {
+            if (res?.preview && mPlaying && getShownSongs()[mActiveIdx]?.title === sg.title) {
+              mAudio = new Audio(res.preview);
+              mAudio.play().catch(() => {});
+              mAudio.onended = () => {
+                if (mAutoNext && list.length > 1) { mActiveIdx = (mActiveIdx + 1) % list.length; mProgress = 0; startPlay(); }
+                else { mPlaying = false; render("soundtrack"); }
+              };
             }
-            const f = document.getElementById("mProgFill");
-            if (f) f.style.width = `${mProgress}%`;
-          }, 300);
+          });
         }
         render("soundtrack");
+      }
+
+      /* Hydrate visible album covers automatically (cached after first fetch) */
+      if (sec === "soundtrack") {
+        let needsRefresh = false;
+        getShownSongs()
+          .slice(mPage * 8, mPage * 8 + 8)
+          .forEach((sg) => {
+            if (!itunesCache[cacheKey(sg)]) {
+              fetchTrackMedia(sg, () => {
+                if (!needsRefresh) {
+                  needsRefresh = true;
+                  setTimeout(() => {
+                    if (document.querySelector(".st-wrap")) render("soundtrack");
+                  }, 180);
+                }
+              });
+            }
+          });
       }
       form.querySelectorAll("[data-play-idx]").forEach((row) =>
         row.addEventListener("click", (ev) => {
