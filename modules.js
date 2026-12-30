@@ -154,6 +154,46 @@
   let mProgress = 0;
   let mTimer = null;
   let mPage = 0;
+  let fullCatalog = null;
+  let fullCatalogLoading = false;
+
+  function ensureFullCatalog(onReady) {
+    if (fullCatalog || fullCatalogLoading) return;
+    fullCatalogLoading = true;
+    fetch("./music-catalog.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((arr) => {
+        if (Array.isArray(arr) && arr.length) {
+          fullCatalog = arr.map((x) => ({
+            title: x.t,
+            artist: x.a,
+            fn: x.c,
+            link: x.l,
+            source: x.s,
+            mood: x.m,
+          }));
+          if (onReady) onReady();
+        }
+      })
+      .catch(() => {})
+      .finally(() => { fullCatalogLoading = false; });
+  }
+
+  function songsForSource(src) {
+    const custom = (extra.customSongs || []).map((s) => ({ ...s, source: -1 }));
+    if (src === "My library") return custom;
+    const base = fullCatalog || CATALOG_SONGS.map((s) => ({ ...s, source: 0 }));
+    if (src === "Wedding Music Library") return [...custom, ...base.filter((s) => (s.source ?? 0) === 0)];
+    if (src === "WedLibrary Directory") return [...base.filter((s) => s.source === 1)];
+    if (src === "Satish Songs") return [...base.filter((s) => s.source === 2)];
+    return [...custom, ...base];
+  }
+
+  function functionsForList(list) {
+    const seen = new Set();
+    list.forEach((s) => { if (s.fn) seen.add(s.fn); });
+    return ["All functions", ...Array.from(seen).sort()];
+  }
 
   /* Real album artwork + 30s HQ audio preview via public iTunes Search API (cached in localStorage) */
   let itunesCache = {};
@@ -421,14 +461,14 @@
             <button type="button" class="np-manual-btn" id="csvExportBtn">Export Ledger CSV</button>
           </div>`;
       } else if (sec === "soundtrack") {
+        ensureFullCatalog(() => {
+          if (document.querySelector(".st-wrap")) render("soundtrack");
+        });
         const libSources = ["My library", "Wedding Music Library", "WedLibrary Directory", "Satish Songs"];
         const collections = ["All tracks", "Favorites", "Project playlists", "Recently played"];
-        const allSongs =
-          mSource === "My library"
-            ? [...(extra.customSongs || [])]
-            : mSource === "Satish Songs"
-            ? [...(extra.customSongs || []), ...CATALOG_SONGS.filter((s) => extra.favorites.includes(s.title))]
-            : [...(extra.customSongs || []), ...CATALOG_SONGS];
+        const allSongs = songsForSource(mSource);
+        const fnChips = functionsForList(allSongs);
+        if (!fnChips.includes(mFn)) mFn = "All functions";
         const q = mQuery.trim().toLowerCase();
         const shown = allSongs.filter((sg) => {
           if (mFn !== "All functions" && sg.fn !== mFn) return false;
@@ -470,8 +510,8 @@
                 </select>
               </div>
               <div class="st-row" style="overflow-x:auto;flex-wrap:nowrap">
-                <span class="st-lbl">Functions · 13</span>
-                ${CATALOG_FUNCTIONS.map((f) => `<button type="button" class="pill ${f === mFn ? "active" : ""}" data-mfn="${safe(f)}">${safe(f)}</button>`).join("")}
+                <span class="st-lbl">Functions · ${Math.max(0, fnChips.length - 1)}</span>
+                ${fnChips.map((f) => `<button type="button" class="pill ${f === mFn ? "active" : ""}" data-mfn="${safe(f)}">${safe(f)}</button>`).join("")}
               </div>
             </div>
 
@@ -771,12 +811,12 @@
 
       /* Soundtrack player, filters, favorites & add song */
       function getShownSongs() {
-        const all = [...(extra.customSongs || []), ...CATALOG_SONGS];
+        const all = songsForSource(mSource);
         const q = mQuery.trim().toLowerCase();
         return all.filter((sg) => {
           if (mFn !== "All functions" && sg.fn !== mFn) return false;
           if (mMood !== "All moods" && sg.mood !== mMood) return false;
-          if (mFavOnly && !extra.favorites.includes(sg.title)) return false;
+          if ((mFavOnly || mCollection === "Favorites") && !extra.favorites.includes(sg.title)) return false;
           if (q && !`${sg.title} ${sg.artist} ${sg.fn} ${sg.mood}`.toLowerCase().includes(q)) return false;
           return true;
         });
