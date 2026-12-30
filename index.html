@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AVIDIUS — Glass OS · Wedding Editing Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Soft blurred architectural studio backdrop -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-photo"></div>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <!-- Main Stage -->
+  <div class="stage">
+    <!-- Floating Left Vertical Glass Dock -->
+    <aside class="left-dock glass-pill" aria-label="Quick studio tools">
+      <button class="dock-btn active" data-dock="overview" title="Overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/></svg>
+      </button>
+      <button class="dock-btn" data-dock="projects" title="Projects Map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+      <button class="dock-btn" data-dock="showcase" title="Wedding Showcase">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </button>
+      <button class="dock-btn" data-dock="accounts" title="Accounts &amp; Billing">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </button>
+      <div class="dock-divider"></div>
+      <button class="dock-btn" id="autoPlayBtn" title="Toggle Auto-Demo Tour">
+        <svg id="playIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+      </button>
+    </aside>
+
+    <!-- Main Glass Window -->
+    <main class="glass-window" id="glassWindow">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="brand-mini" title="AVIDIUS — Wedding Editing Workspace">
+          <span class="brand-mark">A<span class="sep">|</span>D</span>
+        </div>
+
+        <!-- Centered Segmented Pill Navigation with Sliding Active Pill -->
+        <nav class="nav-pills" role="tablist" aria-label="Workspace navigation">
+          <div class="nav-slider" id="navSlider"></div>
+          <button class="nav-btn active" role="tab" aria-selected="true" data-tab="overview">Home</button>
+          <button class="nav-btn" role="tab" aria-selected="false" data-tab="projects">Projects</button>
+          <button class="nav-btn" role="tab" aria-selected="false" data-tab="showcase">Showcase</button>
+          <button class="nav-btn" role="tab" aria-selected="false" data-tab="accounts">Accounts</button>
+        </nav>
+
+        <!-- Right User Pill & Quick Icons -->
+        <div class="topbar-right">
+          <div class="user-pill" id="userPill" role="button" tabindex="0" title="Firebase Account (Click to Sign In / Out)">
+            <span class="avatar" id="userAvatar">ST</span>
+            <div class="user-meta">
+              <strong id="userName">Sign In</strong>
+              <span id="userSub">avidius-glass-os</span>
+            </div>
+          </div>
+          <button class="icon-circle" id="themeHintBtn" title="Studio Live Sync">
+            <span class="live-dot"></span>
+          </button>
+          <button class="icon-circle" id="notifBtn" title="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic View Container -->
+      <div class="view-container" id="viewContainer"></div>
+
+      <!-- Bottom Pagination Indicator -->
+      <footer class="window-dots" aria-label="View indicator">
+        <button class="dot-ind active" data-dot="overview" aria-label="Home"></button>
+        <button class="dot-ind" data-dot="projects" aria-label="Projects"></button>
+        <button class="dot-ind" data-dot="showcase" aria-label="Showcase"></button>
+        <button class="dot-ind" data-dot="accounts" aria-label="Accounts"></button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Glass Firebase Auth Modal -->
+  <div class="auth-backdrop" id="authModal" hidden>
+    <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="auth-close" id="authCloseBtn" aria-label="Close">×</button>
+      <div class="brand-mark" style="margin-bottom:14px">A<span class="sep">|</span>D</div>
+      <h2 id="authTitle" style="margin:0 0 4px;font-family:var(--font-serif);font-size:26px;font-weight:500">AVIDIUS Cloud</h2>
+      <p style="margin:0 0 18px;font-size:12px;color:var(--ink-muted)" id="authSubtitle">Sign in to sync your studio workspace on Firebase.</p>
+
+      <div id="authSignedOutView">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-mode="signin">Sign In</button>
+          <button type="button" class="auth-tab" data-auth-mode="signup">Create Account</button>
+        </div>
+        <form id="authForm" class="auth-form">
+          <input type="email" id="authEmail" placeholder="Email address" required autocomplete="email" />
+          <input type="password" id="authPassword" placeholder="Password (min 6 chars)" required minlength="6" autocomplete="current-password" />
+          <div class="auth-error" id="authError"></div>
+          <button type="submit" class="btn-cream-full" id="authSubmitBtn">Sign In</button>
+        </form>
+        <button type="button" class="auth-demo-btn" id="authSkipBtn">Continue in local demo mode</button>
+      </div>
+
+      <div id="authSignedInView" hidden>
+        <div class="auth-signed-box">
+          <span class="live-dot"></span>
+          <div>
+            <strong id="signedInEmail" style="display:block;font-size:13px"></strong>
+            <span style="font-size:11px;color:var(--ink-dim)">Synced to avidius-glass-os (Mumbai)</span>
+          </div>
+        </div>
+        <div class="scene-btns" style="margin-top:16px">
+          <button type="button" class="btn-cream-full" id="syncPushBtn">Sync Now</button>
+          <button type="button" class="auth-demo-btn" id="signOutBtn" style="margin-top:0">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Add / Edit Modal (Projects & Invoices) -->
+  <div class="auth-backdrop" id="crudModal" hidden>
+    <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="crudTitle">
+      <button class="auth-close" id="crudCloseBtn" aria-label="Close">×</button>
+      <h2 id="crudTitle" style="margin:0 0 4px;font-family:var(--font-serif);font-size:24px;font-weight:500">New Project</h2>
+      <p id="crudSub" style="margin:0 0 16px;font-size:12px;color:var(--ink-muted)">Saves locally &amp; syncs to Firebase when signed in.</p>
+      <form id="crudForm" class="auth-form"></form>
+    </div>
+  </div>
+
+  <!-- Editorial Matte B&W Showcase Preview Modal -->
+  <div class="auth-backdrop" id="galleryModal" hidden>
+    <div class="gallery-modal-card" role="dialog" aria-modal="true" aria-labelledby="galTitle">
+      <div class="gal-top">
+        <div>
+          <h2 id="galTitle" style="margin:0;font-family:var(--font-serif);font-size:26px;font-weight:500">Royal Udaipur</h2>
+          <p id="galSub" style="margin:2px 0 0;font-size:12px;color:var(--ink-muted)">Highlight Film · Editorial Cinema</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button type="button" class="pill active" id="galFilterToggle">B&amp;W Matte</button>
+          <button type="button" class="auth-close" style="position:static" id="galCloseBtn" aria-label="Close">×</button>
+        </div>
+      </div>
+      <div class="gal-stage bw-matte" id="galStage">
+        <div class="gal-film-frame">
+          <div class="gal-vignette"></div>
+          <div class="gal-caption">
+            <span class="run-badge" style="background:rgba(234,230,220,0.92);color:#1a1a19">Cinema Preview</span>
+            <h3 id="galFrameTitle">The Palace Courtyard</h3>
+            <p id="galFrameMeta">4K 24fps · Matte silver-gelatin grade</p>
+          </div>
+        </div>
+      </div>
+      <div class="gal-thumbs" id="galThumbs"></div>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="firebase-sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

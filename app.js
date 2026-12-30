@@ -1,0 +1,1219 @@
+/* =========================================================
+   AVIDIUS Glass OS — Interactive Views & Spring Animations
+   Mirrors the exact Smart Home Glass UI video interactions
+   mapped to AVIDIUS Wedding Editing Workspace modules.
+   ========================================================= */
+
+const state = {
+  tab: "overview",
+  editMode: "Cut",
+  exportOn: true,
+  portalOn: true,
+  selectedZone: "main",
+  zoneMode: "Cut",
+  deliverProgress: 75,
+  featuredLive: true,
+  showcaseSwitches: {
+    "4K Master": true,
+    "B&W Grade": true,
+    "Password Lock": false,
+    "Synced Music": true,
+  },
+  autoPlay: false,
+  autoTimer: null,
+  activeProjectId: "p1",
+  projects: [
+    { id: "p1", name: "Sharma & Verma", sub: "3 deliverables · 2 editors", due: "Dec 24", done: 24, total: 32 },
+    { id: "p2", name: "Royal Udaipur", sub: "Highlight + Teaser · 1 editor", due: "Dec 28", done: 14, total: 20 },
+  ],
+  invoices: [
+    { id: "i1", client: "Sharma & Verma", desc: "Highlight + Full Film", amount: 85000, status: "paid" },
+    { id: "i2", client: "Royal Udaipur", desc: "Destination Teaser", amount: 64000, status: "due" },
+    { id: "i3", client: "Patel Wedding", desc: "Sangeet & Reels", amount: 52000, status: "paid" },
+    { id: "i4", client: "Rohan (Editor Fee)", desc: "Project #AV-204", amount: 18500, status: "payout" },
+    { id: "i5", client: "Mehta Studio", desc: "Pre-wedding Film", amount: 42000, status: "paid" },
+  ],
+};
+
+/* Load local cache immediately */
+try {
+  const local = JSON.parse(localStorage.getItem("avidius_glass_state") || "null");
+  if (local && typeof local === "object") {
+    if (Array.isArray(local.projects) && local.projects.length) state.projects = local.projects;
+    if (Array.isArray(local.invoices) && local.invoices.length) state.invoices = local.invoices;
+    if (local.activeProjectId) state.activeProjectId = local.activeProjectId;
+  }
+} catch (_) {}
+
+function saveLocal() {
+  try {
+    localStorage.setItem(
+      "avidius_glass_state",
+      JSON.stringify({
+        projects: state.projects,
+        invoices: state.invoices,
+        activeProjectId: state.activeProjectId,
+      })
+    );
+  } catch (_) {}
+}
+
+function fmtINR(n) {
+  return "₹" + Number(n || 0).toLocaleString("en-IN");
+}
+
+function fmtLakhs(n) {
+  return (Number(n || 0) / 100000).toFixed(2);
+}
+
+const TABS = ["overview", "projects", "showcase", "accounts"];
+
+const ZONES = {
+  main: {
+    name: "Main Edit Suite",
+    sub: "Sharma & Verma · Full Film",
+    pct: 74,
+    status: "Cutting highlights",
+    editors: "2 active",
+    revisions: "2 open",
+    due: "Dec 24",
+    fps: "24 fps",
+    done: "3/4",
+  },
+  color: {
+    name: "Color Grade Suite",
+    sub: "Royal Udaipur · Matte B&W",
+    pct: 62,
+    status: "Grading reels",
+    editors: "1 active",
+    revisions: "1 open",
+    due: "Dec 22",
+    fps: "30 fps",
+    done: "2/4",
+  },
+  sound: {
+    name: "Sound & Music Mix",
+    sub: "Patel Wedding · Sangeet",
+    pct: 88,
+    status: "Mastering audio",
+    editors: "1 active",
+    revisions: "0 open",
+    due: "Dec 20",
+    fps: "48 kHz",
+    done: "4/4",
+  },
+  reels: {
+    name: "Reels Pod",
+    sub: "Mehta Haldi · 3 Vertical Cuts",
+    pct: 54,
+    status: "Syncing beats",
+    editors: "2 active",
+    revisions: "3 open",
+    due: "Dec 27",
+    fps: "60 fps",
+    done: "1/3",
+  },
+  archive: {
+    name: "Archive & Backup",
+    sub: "RAID Vault · Cloud Sync",
+    pct: 96,
+    status: "SHA-256 verified",
+    editors: "Auto",
+    revisions: "0 open",
+    due: "Daily IST",
+    fps: "1.4 TB",
+    done: "6/6",
+  },
+};
+
+const ICONS = {
+  sync: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>`,
+  plus: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  search: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>`,
+  check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  arrowUpRight: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg>`,
+  play: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="margin-right:6px;vertical-align:-1px"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
+};
+
+const viewContainer = document.getElementById("viewContainer");
+const navSlider = document.getElementById("navSlider");
+const toastEl = document.getElementById("toast");
+
+let toastTimeout;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toastEl.classList.remove("show"), 2100);
+}
+
+/* Position the sliding cream pill behind active top nav tab */
+function moveNavSlider() {
+  const activeBtn = document.querySelector(`.nav-btn[data-tab="${state.tab}"]`);
+  if (!activeBtn || !navSlider) return;
+  const parentRect = activeBtn.parentElement.getBoundingClientRect();
+  const rect = activeBtn.getBoundingClientRect();
+  navSlider.style.width = `${rect.width}px`;
+  navSlider.style.transform = `translateX(${rect.left - parentRect.left - 4}px)`;
+}
+
+/* Update active states across nav bar, left dock & bottom dots */
+function syncChrome() {
+  document.querySelectorAll(".nav-btn").forEach((b) => {
+    const on = b.dataset.tab === state.tab;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  document.querySelectorAll(".dock-btn[data-dock]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.dock === state.tab);
+  });
+  document.querySelectorAll(".dot-ind").forEach((b) => {
+    b.classList.toggle("active", b.dataset.dot === state.tab);
+  });
+  moveNavSlider();
+}
+
+/* Circular SVG arc helper */
+function circleGauge(pct, size = 62, stroke = 4) {
+  const r = (size - stroke * 2) / 2;
+  const c = 2 * Math.PI * r;
+  const offset = c * (1 - pct / 100);
+  return { r, c, offset };
+}
+
+/* ---------------- VIEW 1: OVERVIEW (Home Overview layout) ---------------- */
+function renderOverview() {
+  const g = circleGauge(86, 62, 4);
+  const days = ["M", "T", "W", "T", "F", "S", "S"];
+  const calCells = [];
+  for (let i = 0; i < days.length; i++) calCells.push(`<span class="lbl">${days[i]}</span>`);
+  for (let d = 1; d <= 31; d++) {
+    const cls = d === 24 ? "day active" : [14, 20, 27].includes(d) ? "day mark" : "day";
+    calCells.push(`<span class="${cls}" data-day="${d}">${d}</span>`);
+  }
+
+  return `
+    <section class="view-header anim" style="--d:20ms">
+      <div>
+        <h1 class="view-title">Overview<small>AVIDIUS · Wedding Editing Workspace · v552</small></h1>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-item">
+          <div class="mini-gauge">
+            <svg viewBox="0 0 62 62">
+              <circle class="g-track" cx="31" cy="31" r="${g.r}" fill="none" stroke-width="4"/>
+              <circle class="g-arc" cx="31" cy="31" r="${g.r}" fill="none" stroke-width="4"
+                stroke-dasharray="${g.c}" stroke-dashoffset="${g.c}" data-target-offset="${g.offset}"/>
+            </svg>
+            <span>86%</span>
+          </div>
+          <div class="kpi-val">
+            <span>Studio capacity</span>
+            <strong>14<em>active</em></strong>
+          </div>
+        </div>
+        <div class="kpi-val">
+          <span>This month</span>
+          <strong>3,84,000<em>INR</em></strong>
+        </div>
+        <div class="kpi-val">
+          <span>Deliverables</span>
+          <strong>32<em>/36</em></strong>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-row anim" style="--d:90ms">
+      <div class="pills">
+        ${["All", "Weddings", "Teasers", "Reels", "Films", "Highlights"]
+          .map((p, i) => `<button class="pill ${i === 1 ? "active" : ""}" data-filter="${p}">${p}</button>`)
+          .join("")}
+        <button class="pill-add" title="Add filter">+</button>
+      </div>
+      <div class="filter-actions">
+        <button class="round-btn ghost" id="syncNowBtn" title="Sync Cloud">${ICONS.sync}</button>
+        <button class="round-btn" id="newProjBtn" title="New Project">${ICONS.plus}</button>
+      </div>
+    </div>
+
+    <div class="overview-grid">
+      <!-- Primary Dark Glass Card -->
+      <article class="card overview-main anim" style="--d:140ms">
+        ${(() => {
+          const ap = state.projects.find((p) => p.id === state.activeProjectId) || state.projects[0];
+          return `
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">${ap.name}</h2>
+            <p class="card-sub">${ap.sub} · Due ${ap.due}</p>
+          </div>
+          <div class="team-chips">
+            ${state.projects
+              .map(
+                (p) =>
+                  `<button type="button" class="proj-chip ${p.id === ap.id ? "active" : ""}" data-pick-proj="${p.id}">${p.name.split(" ")[0]}</button>`
+              )
+              .join("")}
+            <span class="chip gold">4K</span>
+          </div>
+        </div>`;
+        })()}
+
+        <div class="mid-three">
+          <div>
+            <div class="cal-head"><span>Schedule · Dec</span><span>2026</span></div>
+            <div class="cal-grid">${calCells.join("")}</div>
+          </div>
+
+          <div>
+            <div class="mode-label">Workflow stage</div>
+            <div class="mode-grid">
+              ${["Cut", "Color", "Audio", "Export"]
+                .map((m) => `<button class="mode-btn ${state.editMode === m ? "active" : ""}" data-mode="${m}">${m}</button>`)
+                .join("")}
+            </div>
+            <div class="big-metric">24<span>/ 32 cuts done</span></div>
+          </div>
+
+          <div>
+            <div class="mode-label">Deliverables by type</div>
+            <div class="bars-wrap">
+              <div class="bar-col">
+                <span class="bar-val">12</span>
+                <div class="bar-track"><div class="bar-fill cream" style="--h:88%;--bd:120ms"></div></div>
+                <span class="bar-lbl">Reels</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-val">8</span>
+                <div class="bar-track"><div class="bar-fill" style="--h:58%;--bd:180ms"></div></div>
+                <span class="bar-lbl">Teaser</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-val">5</span>
+                <div class="bar-track"><div class="bar-fill" style="--h:38%;--bd:240ms"></div></div>
+                <span class="bar-lbl">Film</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-metrics">
+          <div class="b-metric"><span>Logged today</span><strong>6h<em>20m</em></strong></div>
+          <div class="b-metric"><span>Editors online</span><strong>4<em>/5</em></strong></div>
+          <div class="b-metric"><span>Ahead of plan</span><strong>14<em>%</em></strong></div>
+          <div class="b-metric"><span>Revisions open</span><strong>02<em>client</em></strong></div>
+        </div>
+      </article>
+
+      <!-- Right Two Signature Cream Cards -->
+      <div class="right-stack">
+        <article class="card cream cream-stat anim" style="--d:210ms">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Render queue</h2>
+              <p class="card-sub">Exporting · 4K Master H.265</p>
+            </div>
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+            </span>
+          </div>
+          <div class="cream-bottom">
+            <div>
+              <p class="card-sub" style="margin-bottom:6px">ETA · 38 min left</p>
+              <div class="cream-big" id="exportPct">${state.exportOn ? "62" : "00"}<em>%</em></div>
+            </div>
+            <div class="cream-controls">
+              <button class="toggle ${state.exportOn ? "on" : ""}" id="exportToggle" aria-label="Toggle render queue"></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card cream cream-stat anim" style="--d:280ms">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Client showcase</h2>
+              <p class="card-sub">6 galleries · live preview</p>
+            </div>
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+            </span>
+          </div>
+          <div class="cream-bottom">
+            <div>
+              <p class="card-sub" style="margin-bottom:6px">HTTPS · Role-isolated</p>
+              <div class="cream-big">${state.portalOn ? "24/7" : "OFF"}<em>${state.portalOn ? "live" : ""}</em></div>
+            </div>
+            <div class="cream-controls">
+              <button class="toggle ${state.portalOn ? "on" : ""}" id="portalToggle" aria-label="Toggle client showcase"></button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------------- VIEW 2: PROJECTS (Rooms Floor Plan layout) ---------------- */
+function renderProjects() {
+  const z = ZONES[state.selectedZone];
+  const d = circleGauge(z.pct, 148, 8);
+  return `
+    <section class="view-header anim" style="--d:40ms">
+      <div>
+        <h1 class="view-title">Projects<small>5 active suites · 18 deliverables · Pipeline View</small></h1>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-val"><span>On track</span><strong>12</strong></div>
+        <div class="kpi-val"><span>In review</span><strong>04</strong></div>
+        <div class="kpi-val"><span>Due soon</span><strong>03</strong></div>
+      </div>
+    </section>
+
+    <div class="filter-row anim" style="--d:90ms">
+      <div class="pills">
+        ${["All", "Post", "Color", "Audio", "Reels", "Archive"]
+          .map((p, i) => `<button class="pill ${i === 0 ? "active" : ""}" data-filter="${p}">${p}</button>`)
+          .join("")}
+      </div>
+      <div class="filter-actions">
+        <button class="round-btn ghost" title="Search">${ICONS.search}</button>
+        <button class="round-btn" title="Add">${ICONS.plus}</button>
+      </div>
+    </div>
+
+    <div class="projects-grid">
+      <article class="card floorplan-card anim" style="--d:140ms">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Studio pipeline map</h2>
+            <p class="card-sub">Click any zone to inspect active edit &amp; deliverables</p>
+          </div>
+          <div class="map-legend">
+            <span><i class="l-dot"></i>Active editor</span>
+            <span class="chip">Live Sync</span>
+          </div>
+        </div>
+
+        <div class="floor-map">
+          <button class="zone ${state.selectedZone === "main" ? "active" : ""}" data-zone="main">
+            <span class="glow" style="left:16%;top:32%"></span>
+            <span class="glow-dot" style="left:32%;top:54%"></span>
+            <span class="glow" style="right:6%;bottom:6%"></span>
+            <span class="glow-dot" style="right:20%;bottom:24%"></span>
+            <div class="zone-top"><strong>Main Edit Suite</strong><span class="z-val">74%</span></div>
+            <div class="zone-foot">Sharma &amp; Verma · 2 editors</div>
+          </button>
+
+          <button class="zone ${state.selectedZone === "color" ? "active" : ""}" data-zone="color">
+            <span class="glow" style="right:14%;top:28%"></span>
+            <span class="glow-dot" style="right:30%;top:48%"></span>
+            <div class="zone-top"><strong>Color Grade</strong><span class="z-val">62%</span></div>
+            <div class="zone-foot">Royal Udaipur · Matte B&amp;W</div>
+          </button>
+
+          <div class="zone-split">
+            <button class="zone ${state.selectedZone === "sound" ? "active" : ""}" data-zone="sound">
+              <span class="glow-dot" style="right:22%;top:26%"></span>
+              <div class="zone-top"><strong>Sound Mix</strong><span class="z-val">88%</span></div>
+              <div class="zone-foot">Sangeet · 48 kHz master</div>
+            </button>
+            <button class="zone ${state.selectedZone === "reels" ? "active" : ""}" data-zone="reels">
+              <span class="glow-dot" style="right:22%;top:26%"></span>
+              <div class="zone-top"><strong>Reels Pod</strong><span class="z-val">54%</span></div>
+              <div class="zone-foot">Mehta · 3 vertical cuts</div>
+            </button>
+          </div>
+
+          <button class="zone ${state.selectedZone === "archive" ? "active" : ""}" data-zone="archive">
+            <span class="glow" style="left:35%;top:10%"></span>
+            <span class="glow-dot" style="right:18%;top:32%"></span>
+            <div class="zone-top"><strong>Archive Vault</strong><span class="z-val">96%</span></div>
+            <div class="zone-foot">SHA-256 cloud backup verified · 1.4 TB</div>
+          </button>
+        </div>
+      </article>
+
+      <div class="projects-right">
+        <article class="card dial-card anim" style="--d:190ms">
+          <div class="radial-dial">
+            <svg viewBox="0 0 148 148">
+              <circle class="d-track" cx="74" cy="74" r="${d.r}" fill="none" stroke-width="8"/>
+              <circle class="d-arc" cx="74" cy="74" r="${d.r}" fill="none" stroke-width="8"
+                stroke-dasharray="${d.c}" stroke-dashoffset="${d.c}" data-target-offset="${d.offset}"/>
+            </svg>
+            <div class="dial-center">
+              <strong>${z.pct}%</strong>
+              <span>${z.status}</span>
+            </div>
+          </div>
+          <div class="dial-meta">
+            <div>
+              <h2 class="card-title">${z.name}</h2>
+              <p class="card-sub">${z.sub}</p>
+            </div>
+            <div class="mode-grid" style="margin-bottom:4px">
+              ${["Cut", "Grade", "Mix", "Auto"]
+                .map((m) => `<button class="mode-btn ${state.zoneMode === m ? "active" : ""}" data-zmode="${m}">${m}</button>`)
+                .join("")}
+            </div>
+            <div class="dial-stats">
+              <div><span>Team</span><strong>${z.editors}</strong></div>
+              <div><span>Revisions</span><strong>${z.revisions}</strong></div>
+              <div><span>Deadline</span><strong>${z.due}</strong></div>
+              <div><span>Spec</span><strong>${z.fps}</strong></div>
+            </div>
+          </div>
+        </article>
+
+        <div class="projects-right-bottom">
+          <article class="card cream anim" style="--d:240ms">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Deliverables</h3>
+                <p class="card-sub">${z.done} completed</p>
+              </div>
+              <span class="card-icon">${ICONS.check}</span>
+            </div>
+            <div style="margin-top:24px">
+              <div class="cream-big" style="font-size:36px" id="delivVal">${state.deliverProgress}<em>%</em></div>
+              <input class="cream-slider" id="delivSlider" type="range" min="0" max="100" value="${state.deliverProgress}" />
+            </div>
+          </article>
+
+          <article class="card anim" style="--d:180ms">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Edit velocity</h3>
+                <p class="card-sub">Today · frames/hr</p>
+              </div>
+              <strong style="font-size:15px;font-weight:500">284 <span style="font-size:11px;color:#4cc38a">+18% vs yesterday</span></strong>
+            </div>
+            <svg class="spark-svg" viewBox="0 0 220 84" preserveAspectRatio="none">
+              <path class="spark-line" d="M4,66 C28,58 46,62 68,48 C92,33 112,50 138,32 C164,16 186,28 216,10" />
+            </svg>
+          </article>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------------- VIEW 3: SHOWCASE (Scenes Grid layout) ---------------- */
+function renderShowcase() {
+  const fg = circleGauge(75, 48, 4);
+  return `
+    <section class="view-header anim" style="--d:40ms">
+      <div>
+        <h1 class="view-title">Showcase<small>Editorial Lookbook · Fullscreen Cinema Galleries</small></h1>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-val"><span>Published</span><strong>6</strong></div>
+        <div class="kpi-val"><span>Client views</span><strong>1.8<em>k</em></strong></div>
+        <div class="kpi-val"><span>Approved</span><strong>5<em>/6</em></strong></div>
+      </div>
+    </section>
+
+    <div class="filter-row anim" style="--d:90ms">
+      <div class="pills">
+        ${["All", "Featured", "Highlight", "Teaser", "Full Film", "B&W"]
+          .map((p, i) => `<button class="pill ${i === 1 ? "active" : ""}" data-filter="${p}">${p}</button>`)
+          .join("")}
+      </div>
+      <div class="filter-actions">
+        <button class="round-btn ghost" title="Open Gallery">${ICONS.arrowUpRight}</button>
+        <button class="round-btn" title="Add">${ICONS.plus}</button>
+      </div>
+    </div>
+
+    <div class="scenes-grid">
+      <!-- Featured Cream Card (mirrors Movie night) -->
+      <article class="card cream featured-scene anim" style="--d:140ms">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" style="font-family:var(--font-serif);font-size:20px">Royal Udaipur</h2>
+            <p class="card-sub">Highlight Film · Cinema Edition</p>
+          </div>
+          <span class="run-badge">${state.featuredLive ? "Live" : "Paused"}</span>
+        </div>
+
+        <div>
+          <p class="card-sub" style="margin-bottom:4px">Matte silver-gelatin B&amp;W</p>
+          <div class="scene-big-num">20<span>% sepia warm</span></div>
+        </div>
+
+        <div class="scene-list">
+          ${Object.entries(state.showcaseSwitches)
+            .map(
+              ([k, v]) => `
+              <div class="scene-row">
+                <span>${k}</span>
+                <button class="s-pill ${v ? "" : "off"}" data-sw="${k}">${v ? "On" : "Off"}</button>
+              </div>`
+            )
+            .join("")}
+        </div>
+
+        <div class="scene-btns">
+          <button class="btn-dark" id="toggleFeaturedBtn">${state.featuredLive ? `${ICONS.play}Preview film` : "Publish live"}</button>
+          <button class="btn-outline" id="editSceneBtn">Edit</button>
+        </div>
+      </article>
+
+      <!-- 2x3 Dark Glass Tiles Grid -->
+      <div class="tiles-grid">
+        <article class="card scene-tile anim" style="--d:80ms">
+          <div class="card-head">
+            <div><h3 class="card-title">Haldi Edit</h3><p class="card-sub">Scheduled · 22:00</p></div>
+            <button class="tile-run" data-tile="Haldi Edit">Open</button>
+          </div>
+          <p class="tile-meta">Color pass · 140 clips selected</p>
+          <div class="tile-val">22<span style="font-size:13px;color:var(--ink-muted)"> min</span></div>
+        </article>
+
+        <article class="card scene-tile anim" style="--d:110ms">
+          <div class="card-head">
+            <div><h3 class="card-title">Sangeet Cut</h3><p class="card-sub">Active timeline</p></div>
+            <button class="tile-run" data-tile="Sangeet Cut">Play</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="mini-gauge" style="width:48px;height:48px">
+              <svg viewBox="0 0 48 48" style="width:48px;height:48px">
+                <circle class="g-track" cx="24" cy="24" r="${fg.r}" fill="none" stroke-width="4"/>
+                <circle class="g-arc" cx="24" cy="24" r="${fg.r}" fill="none" stroke-width="4"
+                  stroke-dasharray="${fg.c}" stroke-dashoffset="${fg.c}" data-target-offset="${fg.offset}"/>
+              </svg>
+              <span style="font-size:11px">75%</span>
+            </div>
+            <div class="tile-val">45<span style="font-size:13px;color:var(--ink-muted)">m</span></div>
+          </div>
+        </article>
+
+        <article class="card scene-tile anim" style="--d:140ms">
+          <div class="card-head">
+            <div><h3 class="card-title">Bridal Prep</h3><p class="card-sub">Morning slot</p></div>
+            <button class="tile-run" data-tile="Bridal Prep">Preview</button>
+          </div>
+          <p class="tile-meta">Soft ivory grade · Ready</p>
+          <div class="tile-val">06:40</div>
+        </article>
+
+        <article class="card scene-tile anim" style="--d:170ms">
+          <div class="card-head">
+            <div><h3 class="card-title">Party Teaser</h3><p class="card-sub">Beat sync · 128 BPM</p></div>
+            <button class="tile-run" data-tile="Party Teaser">Mix</button>
+          </div>
+          <div class="eq-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </article>
+
+        <article class="card scene-tile anim" style="--d:200ms">
+          <div class="card-head">
+            <div><h3 class="card-title">Archive Pack</h3><p class="card-sub">WebP + Proxy</p></div>
+            <button class="tile-run" data-tile="Archive Pack">Pack</button>
+          </div>
+          <p class="tile-meta">4K backup lossless proxy</p>
+          <div class="tile-val">-32<span style="font-size:13px;color:var(--ink-muted)">% size</span></div>
+        </article>
+
+        <article class="card scene-tile anim" style="--d:230ms">
+          <div class="card-head">
+            <div><h3 class="card-title">Color Grade</h3><p class="card-sub">LUT Intensity</p></div>
+            <button class="tile-run" data-tile="Color Grade">Grade</button>
+          </div>
+          <p class="tile-meta">Silver-gelatin preset</p>
+          <div class="tile-val">60<span style="font-size:13px;color:var(--ink-muted)">%</span></div>
+        </article>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------------- VIEW 4: ACCOUNTS (Bonus matching tab) ---------------- */
+function renderAccounts() {
+  const received = state.invoices
+    .filter((i) => i.status === "paid")
+    .reduce((s, i) => s + Number(i.amount || 0), 0);
+  const dueItems = state.invoices.filter((i) => i.status === "due");
+  const pending = dueItems.reduce((s, i) => s + Number(i.amount || 0), 0);
+
+  return `
+    <section class="view-header anim" style="--d:40ms">
+      <div>
+        <h1 class="view-title">Accounts<small>Invoices, Studio Dues &amp; Editor Payouts</small></h1>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-val"><span>Received</span><strong>₹${fmtLakhs(received)}<em>L</em></strong></div>
+        <div class="kpi-val"><span>Pending</span><strong>₹${fmtLakhs(pending)}<em>L</em></strong></div>
+        <div class="kpi-val"><span>Margin</span><strong>64<em>%</em></strong></div>
+      </div>
+    </section>
+
+    <div class="filter-row anim" style="--d:90ms">
+      <div class="pills">
+        ${["All", "Invoices", "Studio dues", "Payouts", "Expenses"]
+          .map((p, i) => `<button class="pill ${i === 0 ? "active" : ""}" data-filter="${p}">${p}</button>`)
+          .join("")}
+      </div>
+      <div class="filter-actions">
+        <button class="round-btn" id="newInvBtn" title="Add Invoice">${ICONS.plus}</button>
+      </div>
+    </div>
+
+    <div class="accounts-grid">
+      <article class="card anim" style="--d:140ms">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Recent ledger</h2>
+            <p class="card-sub">Click any row to toggle Paid / Due status</p>
+          </div>
+          <span class="chip">Dec 2026</span>
+        </div>
+        <div class="ledger-list">
+          ${state.invoices
+            .map(
+              (inv) => `
+            <div class="ledger-row" data-inv-id="${inv.id}">
+              <strong>${inv.client}</strong>
+              <span class="muted">${inv.desc}</span>
+              <strong>${fmtINR(inv.amount)}</strong>
+              <span class="status-pill ${inv.status === "paid" ? "paid" : "due"}">${inv.status === "paid" ? "Paid" : inv.status === "payout" ? "Payout" : "Due"}</span>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </article>
+
+      <div class="right-stack">
+        <article class="card cream cream-stat anim" style="--d:100ms">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Pending receipts</h2>
+              <p class="card-sub">${dueItems.length} client invoice${dueItems.length === 1 ? "" : "s"} · UPI QR ready</p>
+            </div>
+            <span class="card-icon">₹</span>
+          </div>
+          <div class="mini-inv-list">
+            ${
+              dueItems.length
+                ? dueItems
+                    .slice(0, 3)
+                    .map(
+                      (d) =>
+                        `<div class="mini-inv-row"><span>${d.client}</span><strong>${fmtINR(d.amount)}</strong></div>`
+                    )
+                    .join("")
+                : `<div class="mini-inv-row"><span>All client invoices settled</span><strong>${ICONS.check}</strong></div>`
+            }
+          </div>
+          <div class="cream-bottom" style="margin-top:8px">
+            <div class="cream-big">₹${fmtLakhs(pending)}<em>L</em></div>
+            <button class="btn-dark" style="flex:0;white-space:nowrap" id="remindBtn">WhatsApp</button>
+          </div>
+        </article>
+
+        <article class="card anim" style="--d:150ms">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Monthly cashflow</h2>
+              <p class="card-sub">Last 4 months · +58% since Sep</p>
+            </div>
+          </div>
+          <div class="bars-wrap" style="height:152px">
+            <div class="bar-col"><span class="bar-val">2.4L</span><div class="bar-track"><div class="bar-fill" style="--h:48%;--bd:100ms"></div></div><span class="bar-lbl">Sep</span></div>
+            <div class="bar-col"><span class="bar-val">2.9L</span><div class="bar-track"><div class="bar-fill" style="--h:62%;--bd:140ms"></div></div><span class="bar-lbl">Oct</span></div>
+            <div class="bar-col"><span class="bar-val">3.2L</span><div class="bar-track"><div class="bar-fill" style="--h:76%;--bd:180ms"></div></div><span class="bar-lbl">Nov</span></div>
+            <div class="bar-col"><span class="bar-val">3.8L</span><div class="bar-track"><div class="bar-fill cream" style="--h:98%;--bd:220ms"></div></div><span class="bar-lbl">Dec</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  `;
+}
+
+/* Trigger SVG circular arc animations after paint */
+function animateArcs() {
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      document.querySelectorAll("[data-target-offset]").forEach((el) => {
+        el.setAttribute("stroke-dashoffset", el.dataset.targetOffset);
+      });
+    }, 80);
+  });
+}
+
+/* Wire view-specific interactive events */
+function bindViewEvents() {
+  document.querySelectorAll(".pill[data-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      btn.parentElement.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+    });
+  });
+
+  document.querySelectorAll(".mode-btn[data-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.editMode = btn.dataset.mode;
+      btn.parentElement.querySelectorAll(".mode-btn").forEach((m) => m.classList.remove("active"));
+      btn.classList.add("active");
+      showToast(`Workflow stage → ${state.editMode}`);
+    });
+  });
+
+  const exportToggle = document.getElementById("exportToggle");
+  if (exportToggle) {
+    exportToggle.addEventListener("click", () => {
+      state.exportOn = !state.exportOn;
+      exportToggle.classList.toggle("on", state.exportOn);
+      document.getElementById("exportPct").innerHTML = `${state.exportOn ? "62" : "00"}<em>%</em>`;
+      showToast(state.exportOn ? "Render queue resumed" : "Render queue paused");
+    });
+  }
+
+  const portalToggle = document.getElementById("portalToggle");
+  if (portalToggle) {
+    portalToggle.addEventListener("click", () => {
+      state.portalOn = !state.portalOn;
+      renderView(false);
+      showToast(state.portalOn ? "Client showcase is live" : "Client showcase paused");
+    });
+  }
+
+  const syncBtn = document.getElementById("syncNowBtn");
+  if (syncBtn) syncBtn.addEventListener("click", () => showToast("Firestore SHA-256 snapshot synced"));
+
+  const newProjBtn = document.getElementById("newProjBtn");
+  if (newProjBtn) newProjBtn.addEventListener("click", openNewProjectModal);
+
+  document.querySelectorAll(".proj-chip[data-pick-proj]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activeProjectId = btn.dataset.pickProj;
+      saveLocal();
+      renderView(false);
+    });
+  });
+
+  const newInvBtn = document.getElementById("newInvBtn");
+  if (newInvBtn) newInvBtn.addEventListener("click", openNewInvoiceModal);
+
+  document.querySelectorAll(".zone[data-zone]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.selectedZone = btn.dataset.zone;
+      renderView(false);
+    });
+  });
+
+  document.querySelectorAll(".mode-btn[data-zmode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.zoneMode = btn.dataset.zmode;
+      btn.parentElement.querySelectorAll(".mode-btn").forEach((m) => m.classList.remove("active"));
+      btn.classList.add("active");
+      showToast(`${ZONES[state.selectedZone].name} → ${state.zoneMode}`);
+    });
+  });
+
+  const slider = document.getElementById("delivSlider");
+  if (slider) {
+    slider.addEventListener("input", () => {
+      state.deliverProgress = Number(slider.value);
+      document.getElementById("delivVal").innerHTML = `${state.deliverProgress}<em>%</em>`;
+    });
+  }
+
+  document.querySelectorAll(".s-pill[data-sw]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.sw;
+      state.showcaseSwitches[k] = !state.showcaseSwitches[k];
+      btn.classList.toggle("off", !state.showcaseSwitches[k]);
+      btn.textContent = state.showcaseSwitches[k] ? "On" : "Off";
+    });
+  });
+
+  const toggleFeaturedBtn = document.getElementById("toggleFeaturedBtn");
+  if (toggleFeaturedBtn) {
+    toggleFeaturedBtn.addEventListener("click", () => {
+      openGalleryModal("Royal Udaipur");
+    });
+  }
+
+  document.querySelectorAll(".tile-run").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openGalleryModal(btn.dataset.tile);
+    });
+  });
+
+  const remindBtn = document.getElementById("remindBtn");
+  if (remindBtn) remindBtn.addEventListener("click", () => showToast("WhatsApp reminder draft created"));
+
+  document.querySelectorAll(".ledger-row[data-inv-id]").forEach((row) => {
+    row.addEventListener("click", () => {
+      const inv = state.invoices.find((i) => i.id === row.dataset.invId);
+      if (!inv) return;
+      inv.status = inv.status === "paid" ? "due" : "paid";
+      saveLocal();
+      persistCloud();
+      renderView(false);
+      showToast(`${inv.client} → ${inv.status.toUpperCase()}`);
+    });
+  });
+}
+
+function renderView(animate = true) {
+  const html =
+    state.tab === "overview"
+      ? renderOverview()
+      : state.tab === "projects"
+      ? renderProjects()
+      : state.tab === "showcase"
+      ? renderShowcase()
+      : renderAccounts();
+
+  if (animate) {
+    viewContainer.classList.add("view-exit");
+    setTimeout(() => {
+      viewContainer.innerHTML = html;
+      viewContainer.classList.remove("view-exit");
+      bindViewEvents();
+      animateArcs();
+    }, 180);
+  } else {
+    viewContainer.innerHTML = html;
+    bindViewEvents();
+    animateArcs();
+  }
+}
+
+function switchTab(next) {
+  if (!TABS.includes(next) || next === state.tab) return;
+  state.tab = next;
+  syncChrome();
+  renderView(true);
+}
+
+/* Global navigation listeners */
+document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+document.querySelectorAll(".dock-btn[data-dock]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.dock)));
+document.querySelectorAll(".dot-ind").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.dot)));
+document.getElementById("notifBtn").addEventListener("click", () => showToast("2 pending OCR revisions · 3 invoices due"));
+document.getElementById("themeHintBtn").addEventListener("click", () => showToast("Connected: wededit-pro · v552"));
+
+/* Optional Auto-Demo Tour (loops just like the video!) */
+const autoPlayBtn = document.getElementById("autoPlayBtn");
+autoPlayBtn.addEventListener("click", () => {
+  state.autoPlay = !state.autoPlay;
+  autoPlayBtn.classList.toggle("playing", state.autoPlay);
+  if (state.autoPlay) {
+    showToast("Auto-Demo tour started");
+    state.autoTimer = setInterval(() => {
+      const i = (TABS.indexOf(state.tab) + 1) % TABS.length;
+      switchTab(TABS[i]);
+    }, 3200);
+  } else {
+    clearInterval(state.autoTimer);
+    showToast("Auto-Demo tour paused");
+  }
+});
+
+window.addEventListener("resize", moveNavSlider);
+
+/* Boot */
+syncChrome();
+renderView(false);
+
+/* ================= FIREBASE CLOUD AUTH & SYNC ================= */
+let authMode = "signin";
+let cloudSyncTimer = null;
+
+function persistCloud() {
+  saveLocal();
+  if (!window.AvidiusCloud || !window.AvidiusCloud.getCurrentUser()) return;
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(() => {
+    window.AvidiusCloud.saveCloudState({
+      editMode: state.editMode,
+      exportOn: state.exportOn,
+      portalOn: state.portalOn,
+      selectedZone: state.selectedZone,
+      zoneMode: state.zoneMode,
+      deliverProgress: state.deliverProgress,
+      featuredLive: state.featuredLive,
+      showcaseSwitches: state.showcaseSwitches,
+      activeProjectId: state.activeProjectId,
+      projects: state.projects,
+      invoices: state.invoices,
+    }).catch(() => {});
+  }, 400);
+}
+
+/* ================= CRUD MODALS (PROJECTS & INVOICES) ================= */
+const crudModal = document.getElementById("crudModal");
+const crudTitle = document.getElementById("crudTitle");
+const crudForm = document.getElementById("crudForm");
+const crudCloseBtn = document.getElementById("crudCloseBtn");
+
+function closeCrudModal() {
+  if (crudModal) crudModal.hidden = true;
+}
+if (crudCloseBtn) crudCloseBtn.addEventListener("click", closeCrudModal);
+if (crudModal) {
+  crudModal.addEventListener("click", (e) => {
+    if (e.target === crudModal) closeCrudModal();
+  });
+}
+
+function openNewProjectModal() {
+  crudTitle.textContent = "New Wedding Project";
+  crudForm.innerHTML = `
+    <input type="text" name="name" placeholder="Couple / Client name (e.g. Kapoor &amp; Singh)" required />
+    <input type="text" name="sub" placeholder="Deliverables &amp; team (e.g. 2 films · 2 editors)" required />
+    <input type="text" name="due" placeholder="Due date (e.g. Jan 12)" required />
+    <button type="submit" class="btn-cream-full">Save Project</button>
+  `;
+  crudForm.onsubmit = (e) => {
+    e.preventDefault();
+    const fd = new FormData(crudForm);
+    const id = "p" + Date.now();
+    state.projects.unshift({
+      id,
+      name: fd.get("name").toString().trim(),
+      sub: fd.get("sub").toString().trim(),
+      due: fd.get("due").toString().trim(),
+      done: 0,
+      total: 12,
+    });
+    state.activeProjectId = id;
+    persistCloud();
+    closeCrudModal();
+    renderView(false);
+    showToast("Project saved");
+  };
+  crudModal.hidden = false;
+}
+
+function openNewInvoiceModal() {
+  crudTitle.textContent = "Add Invoice / Payout";
+  crudForm.innerHTML = `
+    <input type="text" name="client" placeholder="Client or editor name" required />
+    <input type="text" name="desc" placeholder="Description (e.g. Teaser + Reels)" required />
+    <input type="number" name="amount" placeholder="Amount in INR (e.g. 45000)" min="1" required />
+    <select name="status">
+      <option value="due">Due (Client pending)</option>
+      <option value="paid">Paid</option>
+      <option value="payout">Editor Payout</option>
+    </select>
+    <button type="submit" class="btn-cream-full">Save Entry</button>
+  `;
+  crudForm.onsubmit = (e) => {
+    e.preventDefault();
+    const fd = new FormData(crudForm);
+    state.invoices.unshift({
+      id: "i" + Date.now(),
+      client: fd.get("client").toString().trim(),
+      desc: fd.get("desc").toString().trim(),
+      amount: Number(fd.get("amount")),
+      status: fd.get("status").toString(),
+    });
+    persistCloud();
+    closeCrudModal();
+    renderView(false);
+    showToast("Ledger entry added");
+  };
+  crudModal.hidden = false;
+}
+
+/* ================= MATTE B&W SHOWCASE GALLERY MODAL ================= */
+const GAL_FRAMES = [
+  { title: "The Palace Courtyard", meta: "4K 24fps · Natural golden hour", bg: "radial-gradient(ellipse 60% 70% at 32% 28%, rgba(235, 202, 148, 0.58), transparent 62%), linear-gradient(135deg, #2d251e 0%, #5c4b3c 48%, #1f1b17 100%)" },
+  { title: "Vows at Dusk", meta: "4K 24fps · Matte silver-gelatin", bg: "radial-gradient(ellipse 55% 65% at 68% 34%, rgba(214, 198, 174, 0.52), transparent 60%), linear-gradient(135deg, #1b1d1c 0%, #44423c 52%, #141518 100%)" },
+  { title: "Sangeet Lights", meta: "128 BPM · Dynamic film grain", bg: "radial-gradient(ellipse 60% 55% at 50% 24%, rgba(244, 212, 150, 0.56), transparent 65%), linear-gradient(135deg, #271f1a 0%, #614935 45%, #161412 100%)" },
+  { title: "Editorial Finale", meta: "Cinema Master · Color & B&W", bg: "radial-gradient(ellipse 52% 68% at 28% 42%, rgba(228, 224, 214, 0.45), transparent 60%), linear-gradient(135deg, #202221 0%, #52504b 50%, #151514 100%)" },
+];
+
+const galleryModal = document.getElementById("galleryModal");
+const galStage = document.getElementById("galStage");
+const galFilterToggle = document.getElementById("galFilterToggle");
+const galCloseBtn = document.getElementById("galCloseBtn");
+const galThumbs = document.getElementById("galThumbs");
+
+function setGalFrame(idx) {
+  const f = GAL_FRAMES[idx] || GAL_FRAMES[0];
+  document.getElementById("galFrameTitle").textContent = f.title;
+  document.getElementById("galFrameMeta").textContent = f.meta;
+  const frameEl = galStage.querySelector(".gal-film-frame");
+  if (frameEl) frameEl.style.background = f.bg;
+  document.querySelectorAll(".gal-thumb").forEach((t, i) => t.classList.toggle("active", i === idx));
+}
+
+function openGalleryModal(title) {
+  document.getElementById("galTitle").textContent = title || "Royal Udaipur";
+  galThumbs.innerHTML = GAL_FRAMES.map(
+    (f, i) => `<button type="button" class="gal-thumb ${i === 0 ? "active" : ""}" data-gf="${i}"><strong>0${i + 1}</strong>${f.title}</button>`
+  ).join("");
+  galThumbs.querySelectorAll(".gal-thumb").forEach((btn) => {
+    btn.addEventListener("click", () => setGalFrame(Number(btn.dataset.gf)));
+  });
+  setGalFrame(0);
+  galleryModal.hidden = false;
+}
+
+if (galCloseBtn) galCloseBtn.addEventListener("click", () => (galleryModal.hidden = true));
+if (galleryModal) {
+  galleryModal.addEventListener("click", (e) => {
+    if (e.target === galleryModal) galleryModal.hidden = true;
+  });
+}
+if (galFilterToggle) {
+  galFilterToggle.addEventListener("click", () => {
+    const bw = galStage.classList.toggle("bw-matte");
+    galFilterToggle.classList.toggle("active", bw);
+    galFilterToggle.textContent = bw ? "B&W Matte" : "Color Grade";
+  });
+}
+
+const authModal = document.getElementById("authModal");
+const userPill = document.getElementById("userPill");
+const userAvatar = document.getElementById("userAvatar");
+const userName = document.getElementById("userName");
+const userSub = document.getElementById("userSub");
+const authSignedOutView = document.getElementById("authSignedOutView");
+const authSignedInView = document.getElementById("authSignedInView");
+const signedInEmail = document.getElementById("signedInEmail");
+const authForm = document.getElementById("authForm");
+const authError = document.getElementById("authError");
+const authSubmitBtn = document.getElementById("authSubmitBtn");
+
+function openAuthModal() {
+  if (!authModal) return;
+  authError.textContent = "";
+  authModal.hidden = false;
+}
+function closeAuthModal() {
+  if (!authModal) return;
+  authModal.hidden = true;
+}
+
+if (userPill) userPill.addEventListener("click", openAuthModal);
+const authCloseBtn = document.getElementById("authCloseBtn");
+if (authCloseBtn) authCloseBtn.addEventListener("click", closeAuthModal);
+const authSkipBtn = document.getElementById("authSkipBtn");
+if (authSkipBtn) authSkipBtn.addEventListener("click", closeAuthModal);
+if (authModal) {
+  authModal.addEventListener("click", (e) => {
+    if (e.target === authModal) closeAuthModal();
+  });
+}
+
+document.querySelectorAll(".auth-tab[data-auth-mode]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    authMode = btn.dataset.authMode;
+    document.querySelectorAll(".auth-tab").forEach((b) => b.classList.toggle("active", b === btn));
+    authSubmitBtn.textContent = authMode === "signup" ? "Create Account" : "Sign In";
+    authError.textContent = "";
+  });
+});
+
+if (authForm) {
+  authForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!window.AvidiusCloud) {
+      authError.textContent = "Firebase SDK is still loading. Try again.";
+      return;
+    }
+    const email = document.getElementById("authEmail").value.trim();
+    const pass = document.getElementById("authPassword").value;
+    authError.textContent = "";
+    authSubmitBtn.disabled = true;
+    try {
+      if (authMode === "signup") {
+        await window.AvidiusCloud.signUpEmail(email, pass);
+        showToast("Account created and connected");
+      } else {
+        await window.AvidiusCloud.signInEmail(email, pass);
+        showToast("Signed in to avidius-glass-os");
+      }
+      closeAuthModal();
+    } catch (err) {
+      authError.textContent = err.message || "Authentication failed.";
+    } finally {
+      authSubmitBtn.disabled = false;
+    }
+  });
+}
+
+const syncPushBtn = document.getElementById("syncPushBtn");
+if (syncPushBtn) {
+  syncPushBtn.addEventListener("click", async () => {
+    if (!window.AvidiusCloud) return;
+    try {
+      await window.AvidiusCloud.saveCloudState({
+        editMode: state.editMode,
+        exportOn: state.exportOn,
+        portalOn: state.portalOn,
+        selectedZone: state.selectedZone,
+        zoneMode: state.zoneMode,
+        deliverProgress: state.deliverProgress,
+        featuredLive: state.featuredLive,
+        showcaseSwitches: state.showcaseSwitches,
+      });
+      showToast("Saved to Firestore (Mumbai)");
+    } catch (err) {
+      showToast("Sync error: check connection");
+    }
+  });
+}
+
+const signOutBtn = document.getElementById("signOutBtn");
+if (signOutBtn) {
+  signOutBtn.addEventListener("click", async () => {
+    if (!window.AvidiusCloud) return;
+    await window.AvidiusCloud.logoutUser();
+    closeAuthModal();
+    showToast("Signed out");
+  });
+}
+
+/* Auto-save state on any click/input inside viewContainer */
+viewContainer.addEventListener("click", persistCloud);
+viewContainer.addEventListener("change", persistCloud);
+
+/* Wait briefly for ESM module window.AvidiusCloud to mount */
+function connectCloudWatcher(attempts = 0) {
+  if (!window.AvidiusCloud) {
+    if (attempts < 25) setTimeout(() => connectCloudWatcher(attempts + 1), 150);
+    return;
+  }
+  window.AvidiusCloud.watchAuth(async (user) => {
+    if (user) {
+      const label = (user.email || "User").split("@")[0];
+      userAvatar.textContent = label.slice(0, 2).toUpperCase();
+      userName.textContent = label;
+      userSub.textContent = "Cloud synced";
+      if (signedInEmail) signedInEmail.textContent = user.email || "";
+      if (authSignedOutView) authSignedOutView.hidden = true;
+      if (authSignedInView) authSignedInView.hidden = false;
+      try {
+        const saved = await window.AvidiusCloud.loadCloudState(user.uid);
+        if (saved) {
+          ["editMode", "exportOn", "portalOn", "selectedZone", "zoneMode", "deliverProgress", "featuredLive", "activeProjectId"].forEach((k) => {
+            if (saved[k] !== undefined) state[k] = saved[k];
+          });
+          if (Array.isArray(saved.projects) && saved.projects.length) state.projects = saved.projects;
+          if (Array.isArray(saved.invoices) && saved.invoices.length) state.invoices = saved.invoices;
+          if (saved.showcaseSwitches) state.showcaseSwitches = { ...state.showcaseSwitches, ...saved.showcaseSwitches };
+          saveLocal();
+          renderView(false);
+        }
+      } catch (e) {
+        console.warn("Cloud load skipped:", e);
+      }
+    } else {
+      userAvatar.textContent = "ST";
+      userName.textContent = "Sign In";
+      userSub.textContent = "avidius-glass-os";
+      if (authSignedOutView) authSignedOutView.hidden = false;
+      if (authSignedInView) authSignedInView.hidden = true;
+    }
+  });
+}
+connectCloudWatcher();

@@ -1,0 +1,9 @@
+# Local shortcuts & OS files
+deploy.bat
+.DS_Store
+Thumbs.db
+*.log
+
+# Node & Firebase cache
+node_modules/
+.firebase/
