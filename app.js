@@ -1293,44 +1293,102 @@ autoPlayBtn.addEventListener("click", () => {
   }
 });
 
-/* Unique Quick Actions on Left Floating Dock */
-document.getElementById("dockNewProject")?.addEventListener("click", openNewProjectModal);
-document.getElementById("dockNewInvoice")?.addEventListener("click", openNewInvoiceModal);
-document.getElementById("dockNewEditor")?.addEventListener("click", openNewEditorModal);
-document.getElementById("dockSync")?.addEventListener("click", async () => {
-  if (window.AvidiusCloud && window.AvidiusCloud.getCurrentUser()) {
-    try {
-      await window.AvidiusCloud.saveCloudState({
-        editMode: state.editMode,
-        exportOn: state.exportOn,
-        portalOn: state.portalOn,
-        selectedZone: state.selectedZone,
-        zoneMode: state.zoneMode,
-        deliverProgress: state.deliverProgress,
-        featuredLive: state.featuredLive,
-        showcaseSwitches: state.showcaseSwitches,
-        activeProjectId: state.activeProjectId,
-        activeEditorId: state.activeEditorId,
-        boTheme: state.boTheme,
-        projects: state.projects,
-        invoices: state.invoices,
-        editors: state.editors,
-      });
-      showToast("Cloud synced to Firestore");
-    } catch (_) {
-      showToast("Sync failed — check connection");
-    }
-  } else {
-    openAuthModal();
-  }
+/* ================= STUDIO UTILITY TOOLS (LEFT FLOATING DOCK) ================= */
+function openUtilityModal(title, subtitle, bodyHtml) {
+  crudTitle.textContent = title;
+  document.getElementById("crudSub").textContent = subtitle;
+  crudModal.querySelector(".auth-card")?.classList.add("wide");
+  crudForm.innerHTML = bodyHtml;
+  crudForm.onsubmit = (e) => e.preventDefault();
+  crudModal.hidden = false;
+}
+
+document.getElementById("dockSearch")?.addEventListener("click", () => {
+  openUtilityModal(
+    "Global Search",
+    "Search across projects, invoices, and editors.",
+    `<input type="text" id="gsInput" placeholder="Type couple, client, or editor name..." autofocus />
+     <div id="gsResults" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;max-height:280px;overflow-y:auto"></div>`
+  );
+  const inp = document.getElementById("gsInput");
+  const out = document.getElementById("gsResults");
+  const render = () => {
+    const q = (inp.value || "").trim().toLowerCase();
+    const hits = [
+      ...state.projects.filter((p) => !q || p.name.toLowerCase().includes(q) || (p.sub || "").toLowerCase().includes(q)).map((p) => ({ kind: "Project", label: p.name, meta: `Due ${p.due}` })),
+      ...state.invoices.filter((i) => !q || i.client.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q)).map((i) => ({ kind: "Invoice", label: i.client, meta: `${fmtINR(i.amount)} · ${i.status}` })),
+      ...state.editors.filter((e) => !q || e.name.toLowerCase().includes(q)).map((e) => ({ kind: "Editor", label: e.name, meta: e.role })),
+    ];
+    out.innerHTML = hits.length
+      ? hits.map((h) => `<div class="ledger-row" style="grid-template-columns:1fr auto"><strong>${esc(h.label)}<small style="display:block;font-weight:400;color:var(--ink-dim)">${esc(h.meta)}</small></strong><span class="chip">${h.kind}</span></div>`).join("")
+      : `<div style="padding:16px;text-align:center;font-size:12px;color:var(--ink-dim)">No matches found.</div>`;
+  };
+  render();
+  let t;
+  inp.addEventListener("input", () => { clearTimeout(t); t = setTimeout(render, 150); });
 });
-document.getElementById("dockThemeCycle")?.addEventListener("click", () => {
-  const idx = BO_THEMES.findIndex((t) => t.id === (state.boTheme || "golden"));
-  const next = BO_THEMES[(idx + 1) % BO_THEMES.length];
-  applyGlobalTheme(next.id);
-  saveLocal();
-  persistCloud();
-  showToast(`Theme → ${next.label.split(" (")[0]}`);
+
+document.getElementById("dockCalendar")?.addEventListener("click", () => {
+  const rows = state.projects
+    .map((p) => `<div class="ledger-row" style="grid-template-columns:1.3fr 1fr auto"><strong>${esc(p.name)}</strong><span class="muted">${esc(p.projectType || "Wedding film")}</span><span class="chip gold">${esc(p.due)}</span></div>`)
+    .join("");
+  openUtilityModal("Delivery Calendar", "Upcoming wedding film deadlines.", `<div class="ledger-list" style="margin-top:0">${rows || "No scheduled deadlines."}</div>`);
+});
+
+document.getElementById("dockInquiries")?.addEventListener("click", () => {
+  const leads = [
+    { name: "Kapoor & Singh", detail: "Highlight + Reels · Jan 18", budget: "₹72,000" },
+    { name: "Joshi Destination", detail: "Full Wedding · Feb 04", budget: "₹1,15,000" },
+    { name: "Verma Reception", detail: "Teaser Cut · Feb 19", budget: "₹38,000" },
+  ];
+  openUtilityModal(
+    "Inquiries & Bookings",
+    "Active leads ready to convert into projects.",
+    `<div class="ledger-list" style="margin-top:0">
+      ${leads.map((l) => `<div class="ledger-row" style="grid-template-columns:1.2fr 1fr auto"><strong>${esc(l.name)}<small style="display:block;font-weight:400;color:var(--ink-dim)">${esc(l.detail)}</small></strong><strong>${l.budget}</strong><button type="button" class="tile-run" data-book="${esc(l.name)}">Book</button></div>`).join("")}
+    </div>`
+  );
+  crudForm.querySelectorAll("[data-book]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      closeCrudModal();
+      openNewProjectModal();
+      const nameInp = crudForm.querySelector('input[name="name"]');
+      if (nameInp) nameInp.value = btn.dataset.book;
+    });
+  });
+});
+
+document.getElementById("dockMusic")?.addEventListener("click", () => {
+  const tracks = [
+    { title: "Kudmayi (Acoustic)", fn: "Bridal Entry", mood: "Warm · Slow" },
+    { title: "Din Shagna Da", fn: "Varmala", mood: "Classic · Emotional" },
+    { title: "Ranjha Reprise", fn: "Highlight Film", mood: "Cinematic" },
+    { title: "Kesariya Loft Edit", fn: "Haldi / Mehndi", mood: "Upbeat" },
+    { title: "Sangeet Brass Drop", fn: "Party Teaser", mood: "128 BPM" },
+  ];
+  openUtilityModal(
+    "Wedding Music Library",
+    "Curated soundtrack picks by wedding function.",
+    `<div class="ledger-list" style="margin-top:0">
+      ${tracks.map((t) => `<div class="ledger-row" style="grid-template-columns:1.3fr 1fr auto"><strong>${t.title}<small style="display:block;font-weight:400;color:var(--ink-dim)">${t.mood}</small></strong><span class="muted">${t.fn}</span><span class="chip">Ready</span></div>`).join("")}
+    </div>`
+  );
+});
+
+document.getElementById("dockBackup")?.addEventListener("click", () => {
+  const payload = JSON.stringify(
+    { exportedAt: new Date().toISOString(), projects: state.projects, invoices: state.invoices, editors: state.editors, theme: state.boTheme },
+    null,
+    2
+  );
+  const blob = new Blob([payload], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `avidius-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Backup JSON downloaded");
 });
 
 window.addEventListener("resize", moveNavSlider);
