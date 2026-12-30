@@ -267,15 +267,7 @@ function renderOverview() {
             .map((s, i) => `<button type="button" class="bo-pill ${i === 2 ? "active" : ""}" data-filter="${s}">${s}</button>`)
             .join("")}
         </div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <div class="bo-swatches" role="group" aria-label="Color theme">
-            ${BO_THEMES.map(
-              (t) =>
-                `<button type="button" class="bo-swatch ${t.id === theme ? "active" : ""}" data-bo-theme="${t.id}" title="${t.label}" style="background:linear-gradient(135deg,${t.dot} 48%,${t.ring} 52%)"></button>`
-            ).join("")}
-          </div>
-          <button type="button" class="bo-cta" id="newProjBtn">+ New project</button>
-        </div>
+        <button type="button" class="bo-cta" id="newProjBtn">+ New project</button>
       </div>
 
       <div class="bo-grid">
@@ -1126,8 +1118,8 @@ document.getElementById("themeHintBtn").addEventListener("click", () => showToas
 
 /* ================= FULLSCREEN 100svh RUNNING PROJECTS SLIDESHOW ================= */
 const LXI_BACKDROPS = [
-  `url("https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=jpg&q=80&w=1920&auto=format&fit=crop")`,
-  `url("https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=jpg&q=80&w=1920&auto=format&fit=crop")`,
+  `url('https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=jpg&q=80&w=1920&auto=format&fit=crop')`,
+  `url('https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=jpg&q=80&w=1920&auto=format&fit=crop')`,
   "radial-gradient(ellipse 60% 55% at 48% 26%, rgba(244, 212, 150, 0.50), transparent 65%), linear-gradient(135deg, #271f1a 0%, #614935 45%, #161412 100%)",
   "radial-gradient(ellipse 52% 68% at 28% 42%, rgba(228, 224, 214, 0.44), transparent 60%), linear-gradient(135deg, #202221 0%, #52504b 50%, #151514 100%)",
 ];
