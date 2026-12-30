@@ -142,6 +142,7 @@
   ];
 
   let mSource = "Wedding Music Library";
+  let mCollection = "All tracks";
   let mFn = "All functions";
   let mMood = "All moods";
   let mFavOnly = false;
@@ -152,6 +153,7 @@
   let mAudio = null;
   let mProgress = 0;
   let mTimer = null;
+  let mPage = 0;
 
   function stopMockTimer() {
     clearInterval(mTimer);
@@ -374,6 +376,7 @@
           </div>`;
       } else if (sec === "soundtrack") {
         const libSources = ["My library", "Wedding Music Library", "WedLibrary Directory", "Satish Songs"];
+        const collections = ["All tracks", "Favorites", "Project playlists", "Recently played"];
         const allSongs =
           mSource === "My library"
             ? [...(extra.customSongs || [])]
@@ -384,121 +387,145 @@
         const shown = allSongs.filter((sg) => {
           if (mFn !== "All functions" && sg.fn !== mFn) return false;
           if (mMood !== "All moods" && sg.mood !== mMood) return false;
-          if (mFavOnly && !extra.favorites.includes(sg.title)) return false;
+          if ((mFavOnly || mCollection === "Favorites") && !extra.favorites.includes(sg.title)) return false;
           if (q && !`${sg.title} ${sg.artist} ${sg.fn} ${sg.mood}`.toLowerCase().includes(q)) return false;
           return true;
         });
         if (mActiveIdx >= shown.length) mActiveIdx = 0;
         const now = shown[mActiveIdx] || null;
-        const noteVal = now ? (extra.songNotes?.[now.title] || "") : "";
-        const litBars = Math.round((mProgress / 100) * 36);
-        const waveHeights = [30,55,40,80,62,90,45,70,35,85,60,95,50,75,42,88,66,92,48,72,38,84,58,78,44,90,64,74,36,82,54,68,40,76,52,32];
+        const savedYt = now ? (extra.songYtUrls?.[now.title] || now.url || "") : "";
+        const vidId = getYtId(savedYt);
+        const nowDt = new Date();
+        const dateStr = nowDt.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) + " · IST";
+        const timeStr = nowDt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false });
+        const pageSize = 8;
+        const totalPages = Math.max(1, Math.ceil(shown.length / pageSize));
+        if (mPage >= totalPages) mPage = 0;
+        const pageItems = shown.slice(mPage * pageSize, mPage * pageSize + pageSize);
 
         body = `
-          <div class="ms-shell">
-            <div class="ms-sources">
-              ${libSources.map((src) => `<button type="button" class="ms-src-btn ${src === mSource ? "active" : ""}" data-msrc="${safe(src)}">${safe(src)}</button>`).join("")}
+          <div class="st-wrap">
+            <!-- Top Filter Panel (4 Clean Rows matching screenshot) -->
+            <div class="st-top-panel">
+              <div class="st-row">
+                <span class="st-lbl">Music libraries</span>
+                <div class="ms-sources" style="flex:1">
+                  ${libSources.map((src) => `<button type="button" class="ms-src-btn ${src === mSource ? "active" : ""}" data-msrc="${safe(src)}">${safe(src)}</button>`).join("")}
+                </div>
+              </div>
+              <div class="st-row">
+                <span class="st-lbl">Collections</span>
+                ${collections.map((c) => `<button type="button" class="pill ${c === mCollection ? "active" : ""}" data-mcol="${safe(c)}">${safe(c)}</button>`).join("")}
+              </div>
+              <div class="st-row">
+                <input type="text" id="mSearchInp" value="${safe(mQuery)}" placeholder="Search song, artist or function..." style="flex:1;min-width:200px;height:36px" />
+                <select id="mMoodSel" style="width:140px;height:36px">
+                  ${CATALOG_MOODS.map((m) => `<option value="${m}" ${m === mMood ? "selected" : ""}>${m}</option>`).join("")}
+                </select>
+              </div>
+              <div class="st-row" style="overflow-x:auto;flex-wrap:nowrap">
+                <span class="st-lbl">Functions · 13</span>
+                ${CATALOG_FUNCTIONS.map((f) => `<button type="button" class="pill ${f === mFn ? "active" : ""}" data-mfn="${safe(f)}">${safe(f)}</button>`).join("")}
+              </div>
             </div>
-            <div class="ms-panes">
-              <!-- Left Pane: Wedding Function Categories -->
-              <aside class="ms-pane">
-                <div class="ms-pane-head"><span>Categories</span><span>${CATALOG_FUNCTIONS.length - 1}</span></div>
-                <div class="ms-cat-list">
-                  <button type="button" class="ms-cat ${mFavOnly ? "active" : ""}" id="mFavToggle"><i></i>Favorites (${extra.favorites.length})</button>
-                  ${CATALOG_FUNCTIONS.map(
-                    (f) => `<button type="button" class="ms-cat ${!mFavOnly && f === mFn ? "active" : ""}" data-mfn="${safe(f)}"><i></i>${safe(f)}</button>`
-                  ).join("")}
-                </div>
-              </aside>
 
-              <!-- Center Pane: Album Header + Numbered Tracklist -->
-              <section class="ms-pane">
-                <div class="ms-album-head">
-                  <div class="ms-album-left">
-                    <div class="ms-cover">${safe((mFn || "W").slice(0, 1))}</div>
-                    <div>
-                      <h3>${safe(mFavOnly ? "Favorites" : mFn)}</h3>
-                      <small>${shown.length} tracks · ${allSongs.length} total</small>
-                    </div>
-                  </div>
-                  <div style="display:flex;gap:6px;align-items:center">
-                    <select id="mMoodSel" style="width:auto;height:32px;font-size:11px;padding:0 8px">
-                      ${CATALOG_MOODS.map((m) => `<option value="${m}" ${m === mMood ? "selected" : ""}>${m}</option>`).join("")}
-                    </select>
-                    <button type="button" class="round-btn" style="width:32px;height:32px" id="mAddSongBtn" title="Add song">+</button>
-                  </div>
+            <!-- Main 2-Column Stage -->
+            <div class="st-main">
+              <div class="st-left">
+                <!-- Hero Scenic Player / Inline YouTube Stage -->
+                <div class="st-hero">
+                  ${
+                    vidId && mPlaying
+                      ? `<iframe src="https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&rel=0" title="${safe(now.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+                      : `<div class="st-clock"><small>${dateStr}</small><strong>${timeStr}</strong></div>
+                         ${
+                           now
+                             ? `<div class="st-float-player">
+                                 <div class="st-art">${safe(now.title.slice(0, 1))}</div>
+                                 <div class="st-fp-meta">
+                                   <strong>${safe(now.title)}</strong>
+                                   <small>${safe(now.artist || "")} · ${mPlaying ? "Playing" : "Ready to play"}</small>
+                                 </div>
+                                 <div class="m-controls">
+                                   <button type="button" class="m-cbtn" id="mPrevBtn" title="Previous">‹</button>
+                                   <button type="button" class="m-cbtn primary" id="mPlayBtn" title="Play / Pause">${mPlaying ? "❚❚" : "▶"}</button>
+                                   <button type="button" class="m-cbtn" id="mNextBtn" title="Next">›</button>
+                                 </div>
+                                 <button type="button" class="pill" id="mAddLibQuick">+ My library</button>
+                               </div>`
+                             : ""
+                         }`
+                  }
                 </div>
-                <input type="text" id="mSearchInp" value="${safe(mQuery)}" placeholder="Search song or artist..." style="height:34px;font-size:12px" />
-                <div class="ms-tracks">
-                  ${shown
-                    .map((sg, idx) => {
-                      const fav = extra.favorites.includes(sg.title);
-                      const isActive = idx === mActiveIdx;
-                      return `<div class="ms-track ${isActive ? "active" : ""}" data-play-idx="${idx}">
-                        <span class="num">${isActive && mPlaying ? "❚❚" : String(idx + 1).padStart(2, "0")}</span>
-                        <div style="min-width:0"><strong>${safe(sg.title)}</strong><small>${safe(sg.artist || "")}</small></div>
-                        <span class="ms-mood">${safe(sg.mood)}</span>
-                        <button type="button" class="np-manual-btn" style="height:26px;padding:0 9px;font-size:11px" data-fav-song="${safe(sg.title)}">${fav ? "Saved" : "Save"}</button>
-                      </div>`;
-                    })
-                    .join("") || `<div class="suite-empty">No songs match these filters.</div>`}
-                </div>
-              </section>
 
-              <!-- Right Pane: Inline YouTube Player + Editor Notes -->
-              <aside class="ms-pane">
-                <div class="ms-pane-head"><span>Player &amp; notes</span><span>${now ? safe(now.mood) : ""}</span></div>
+                <!-- Action Pills Row -->
                 ${
                   now
-                    ? (() => {
-                        const savedYt = extra.songYtUrls?.[now.title] || now.url || "";
-                        const vidId = getYtId(savedYt);
-                        return `<div style="font-size:12px">
-                          <strong style="display:block;font-size:13px">${safe(now.title)}</strong>
-                          <small style="color:var(--ink-dim)">${safe(now.artist || "")} · ${safe(now.fn)}</small>
-                        </div>
-                        ${
-                          vidId
-                            ? `<div class="ms-yt-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${vidId}?rel=0" title="${safe(now.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`
-                            : `<div class="ms-yt-empty">Paste a YouTube link below to play inline right here.</div>`
-                        }
-                        <div class="np-manual-row" style="margin-top:2px">
-                          <input type="url" id="msYtInp" value="${safe(savedYt)}" placeholder="Paste YouTube link..." style="height:32px;font-size:11px" />
-                          <button type="button" class="np-manual-btn" style="height:32px" id="msYtSaveBtn">Play</button>
-                        </div>
-                        <textarea class="ms-notes-area" style="min-height:64px" id="msNoteArea" placeholder="Cue marks, beat drops, entry timestamps...">${safe(noteVal)}</textarea>
-                        <div style="display:flex;gap:6px">
-                          <a class="np-manual-btn" style="flex:1;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center" href="${ytUrl(now)}" target="_blank" rel="noopener">Find on YouTube ↗</a>
-                          <button type="button" class="np-manual-btn" id="mCopyLinkBtn">Copy</button>
-                        </div>`;
-                      })()
-                    : `<div class="suite-empty">Select a track</div>`
+                    ? `<div class="st-actions">
+                        <button type="button" class="st-act ${extra.favorites.includes(now.title) ? "active" : ""}" data-fav-song="${safe(now.title)}">${extra.favorites.includes(now.title) ? "♥ Favorited" : "♡ Favorite"}</button>
+                        <button type="button" class="st-act" id="mNotesBtn">Editor notes</button>
+                        <button type="button" class="st-act" id="mCopyLinkBtn">Copy link</button>
+                        <button type="button" class="st-act" id="mSetYtBtn">${vidId ? "Change YouTube" : "Add YouTube link"}</button>
+                        <a class="st-act" href="${ytUrl(now)}" target="_blank" rel="noopener">Find on YouTube ↗</a>
+                        <button type="button" class="st-act" id="mAddSongBtn">+ Add MP3 / Song</button>
+                      </div>`
+                    : ""
                 }
+
+                <!-- Top Tracks 4-Col Grid -->
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                    <strong style="font-size:13px">Top tracks</strong>
+                    <span style="font-size:11px;color:var(--ink-dim)">${shown.length} tracks</span>
+                  </div>
+                  <div class="st-top-tracks">
+                    ${shown
+                      .slice(0, 4)
+                      .map(
+                        (sg, i) => `
+                      <button type="button" class="st-tcard" data-play-idx="${i}">
+                        <div class="st-tcard-art">${safe(sg.title.slice(0, 2))}</div>
+                        <strong>${safe(sg.title)}</strong>
+                        <small>${safe(sg.artist || sg.fn)}</small>
+                      </button>`
+                      )
+                      .join("")}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right UP NEXT Playlist -->
+              <aside class="st-playlist">
+                <div style="display:flex;justify-content:space-between;align-items:baseline">
+                  <div>
+                    <small style="display:block;font-size:10px;color:var(--ink-dim);letter-spacing:0.06em">UP NEXT</small>
+                    <strong style="font-size:17px;font-weight:500">Playlist</strong>
+                  </div>
+                  <span style="font-size:11px;color:var(--ink-dim)">${shown.length} tracks</span>
+                </div>
+                <label style="font-size:11px;color:var(--ink-muted);display:inline-flex;align-items:center;gap:6px">
+                  <input type="checkbox" id="mAutoNextChk" ${mAutoNext ? "checked" : ""}/>Auto next
+                </label>
+                <div class="st-pl-list">
+                  ${pageItems
+                    .map((sg, localIdx) => {
+                      const realIdx = mPage * pageSize + localIdx;
+                      const isActive = realIdx === mActiveIdx;
+                      return `<div class="st-pl-row ${isActive ? "active" : ""}" data-play-idx="${realIdx}">
+                        <div class="st-pl-thumb">${safe(sg.title.slice(0, 1))}</div>
+                        <div style="min-width:0"><strong>${safe(sg.title)}</strong><small>${safe(sg.artist || "")}</small></div>
+                        <span style="font-size:11px;color:var(--cream)">${isActive && mPlaying ? "❚❚" : "▶"}</span>
+                      </div>`;
+                    })
+                    .join("") || `<div class="suite-empty">No songs match filters.</div>`}
+                </div>
+                <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:auto;font-size:11px;color:var(--ink-muted)">
+                  <button type="button" class="m-cbtn" style="width:28px;height:28px" id="mPagePrev">‹</button>
+                  <span>${mPage + 1} / ${totalPages}</span>
+                  <button type="button" class="m-cbtn" style="width:28px;height:28px" id="mPageNext">›</button>
+                </div>
               </aside>
             </div>
-
-            <!-- Bottom Docked Transport Player Bar -->
-            ${
-              now
-                ? `<div class="ms-transport">
-                    <div class="ms-t-info">
-                      <strong>${safe(now.title)}</strong>
-                      <small>${safe(now.artist || "")} · ${safe(now.fn)}</small>
-                    </div>
-                    <div class="ms-t-center">
-                      <div class="ms-wave">${waveHeights.map((h, i) => `<i class="${i < litBars ? "lit" : ""}" style="height:${h}%"></i>`).join("")}</div>
-                      <div class="m-controls">
-                        <button type="button" class="m-cbtn" id="mPrevBtn" title="Previous">‹</button>
-                        <button type="button" class="m-cbtn primary" id="mPlayBtn" title="Play / Pause">${mPlaying ? "❚❚" : "▶"}</button>
-                        <button type="button" class="m-cbtn" id="mNextBtn" title="Next">›</button>
-                      </div>
-                    </div>
-                    <label style="font-size:11px;color:var(--ink-muted);display:inline-flex;align-items:center;gap:6px;white-space:nowrap">
-                      <input type="checkbox" id="mAutoNextChk" ${mAutoNext ? "checked" : ""}/>Auto next
-                    </label>
-                  </div>`
-                : ""
-            }
           </div>`;
       } else if (sec === "trash") {
         body = `
@@ -784,6 +811,43 @@
         if (!sg) return;
         navigator.clipboard?.writeText(ytUrl(sg)).catch(() => {});
         notify("YouTube link copied");
+      });
+      form.querySelectorAll("[data-mcol]").forEach((b) =>
+        b.addEventListener("click", () => { mCollection = b.dataset.mcol; mFavOnly = mCollection === "Favorites"; mPage = 0; mActiveIdx = 0; render("soundtrack"); })
+      );
+      document.getElementById("mPagePrev")?.addEventListener("click", () => { mPage = Math.max(0, mPage - 1); render("soundtrack"); });
+      document.getElementById("mPageNext")?.addEventListener("click", () => { mPage += 1; render("soundtrack"); });
+      document.getElementById("mAddLibQuick")?.addEventListener("click", () => {
+        const sg = getShownSongs()[mActiveIdx];
+        if (!sg) return;
+        if (!Array.isArray(extra.customSongs)) extra.customSongs = [];
+        if (!extra.customSongs.some((x) => x.title === sg.title)) extra.customSongs.unshift({ ...sg });
+        saveExtra();
+        notify("Added to My library");
+      });
+      document.getElementById("mNotesBtn")?.addEventListener("click", () => {
+        const sg = getShownSongs()[mActiveIdx];
+        if (!sg) return;
+        const curr = extra.songNotes?.[sg.title] || "";
+        const next = prompt(`Editor notes for ${sg.title}:`, curr);
+        if (next === null) return;
+        if (!extra.songNotes) extra.songNotes = {};
+        extra.songNotes[sg.title] = next;
+        saveExtra();
+        notify("Notes saved");
+      });
+      document.getElementById("mSetYtBtn")?.addEventListener("click", () => {
+        const sg = getShownSongs()[mActiveIdx];
+        if (!sg) return;
+        const raw = prompt(`Paste YouTube URL for "${sg.title}":`, extra.songYtUrls?.[sg.title] || "");
+        if (!raw) return;
+        if (!getYtId(raw)) { notify("Invalid YouTube link"); return; }
+        if (!extra.songYtUrls) extra.songYtUrls = {};
+        extra.songYtUrls[sg.title] = raw.trim();
+        mPlaying = true;
+        saveExtra();
+        render("soundtrack");
+        notify("Playing inline from YouTube");
       });
       form.querySelectorAll("[data-msrc]").forEach((b) =>
         b.addEventListener("click", () => { mSource = b.dataset.msrc; mActiveIdx = 0; render("soundtrack"); })
