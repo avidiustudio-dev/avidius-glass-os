@@ -137,6 +137,20 @@
   let mMood = "All moods";
   let mFavOnly = false;
   let mQuery = "";
+  let mActiveIdx = 0;
+  let mPlaying = false;
+  let mAutoNext = true;
+  let mAudio = null;
+  let mProgress = 0;
+  let mTimer = null;
+
+  function stopMockTimer() {
+    clearInterval(mTimer);
+    mTimer = null;
+  }
+  function ytUrl(sg) {
+    return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${sg.title} ${sg.artist || ""} song`)}`;
+  }
 
   function loadExtra() {
     try {
@@ -364,7 +378,33 @@
           if (q && !`${sg.title} ${sg.artist} ${sg.fn} ${sg.mood}`.toLowerCase().includes(q)) return false;
           return true;
         });
+        if (mActiveIdx >= shown.length) mActiveIdx = 0;
+        const now = shown[mActiveIdx] || null;
         body = `
+          ${
+            now
+              ? `<div class="m-player">
+                  <div class="m-player-info">
+                    <div class="m-eq ${mPlaying ? "playing" : ""}"><i></i><i></i><i></i></div>
+                    <div>
+                      <strong>${safe(now.title)}</strong>
+                      <small>${safe(now.artist || "")} · ${safe(now.fn)} · ${safe(now.mood)}</small>
+                    </div>
+                  </div>
+                  <div class="m-controls">
+                    <button type="button" class="m-cbtn" id="mPrevBtn" title="Previous">‹</button>
+                    <button type="button" class="m-cbtn primary" id="mPlayBtn" title="Play / Pause">${mPlaying ? "❚❚" : "▶"}</button>
+                    <button type="button" class="m-cbtn" id="mNextBtn" title="Next">›</button>
+                    <a class="np-manual-btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${ytUrl(now)}" target="_blank" rel="noopener">YouTube ↗</a>
+                    <button type="button" class="np-manual-btn" id="mCopyLinkBtn">Copy</button>
+                  </div>
+                  <div class="m-prog-row">
+                    <div class="bo-prog-track" style="flex:1;margin:0"><div class="bo-prog-fill" id="mProgFill" style="width:${mProgress}%"></div></div>
+                    <label style="font-size:11px;color:var(--ink-muted);display:inline-flex;align-items:center;gap:5px;white-space:nowrap"><input type="checkbox" id="mAutoNextChk" ${mAutoNext ? "checked" : ""}/>Auto next</label>
+                  </div>
+                </div>`
+              : ""
+          }
           <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
             <input type="text" id="mSearchInp" value="${safe(mQuery)}" placeholder="Search song, artist, function..." style="flex:1;min-width:180px;height:36px" />
             <select id="mMoodSel" style="width:auto;height:36px">
@@ -377,15 +417,16 @@
             ${CATALOG_FUNCTIONS.map((f) => `<button type="button" class="pill ${f === mFn ? "active" : ""}" data-mfn="${safe(f)}">${safe(f)}</button>`).join("")}
           </div>
           <div class="suite-bar" style="margin-bottom:6px">
-            <span>${shown.length} tracks shown · ${allSongs.length} in catalog</span>
-            <span>avidius.web.app Wedding Music Library</span>
+            <span>${shown.length} tracks shown · Click any song to play</span>
+            <span>avidius.web.app catalog</span>
           </div>
-          <div class="suite-list" style="max-height:280px">
+          <div class="suite-list" style="max-height:220px">
             ${shown
-              .map((sg) => {
+              .map((sg, idx) => {
                 const fav = extra.favorites.includes(sg.title);
-                return `<div class="ledger-row" style="grid-template-columns:1.5fr 0.8fr 0.65fr auto">
-                  <div><strong>${safe(sg.title)}</strong><small style="display:block;color:var(--ink-dim)">${safe(sg.artist || "")}</small></div>
+                const isActive = idx === mActiveIdx;
+                return `<div class="ledger-row m-track-row ${isActive ? "active" : ""}" data-play-idx="${idx}" style="grid-template-columns:1.5fr 0.8fr 0.65fr auto">
+                  <div><strong>${isActive && mPlaying ? "▶ " : ""}${safe(sg.title)}</strong><small style="display:block;color:var(--ink-dim)">${safe(sg.artist || "")}</small></div>
                   <span class="muted">${safe(sg.fn)}</span>
                   <span class="chip">${safe(sg.mood)}</span>
                   <button type="button" class="tile-run" data-fav-song="${safe(sg.title)}">${fav ? "Saved" : "Save"}</button>
@@ -577,23 +618,113 @@
         notify("CSV exported");
       });
 
-      /* Soundtrack filters, favorites & add song */
+      /* Soundtrack player, filters, favorites & add song */
+      function getShownSongs() {
+        const all = [...(extra.customSongs || []), ...CATALOG_SONGS];
+        const q = mQuery.trim().toLowerCase();
+        return all.filter((sg) => {
+          if (mFn !== "All functions" && sg.fn !== mFn) return false;
+          if (mMood !== "All moods" && sg.mood !== mMood) return false;
+          if (mFavOnly && !extra.favorites.includes(sg.title)) return false;
+          if (q && !`${sg.title} ${sg.artist} ${sg.fn} ${sg.mood}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+      }
+      function startPlay() {
+        const list = getShownSongs();
+        const sg = list[mActiveIdx];
+        if (!sg) return;
+        mPlaying = true;
+        stopMockTimer();
+        if (mAudio) { mAudio.pause(); mAudio = null; }
+        if (sg.url) {
+          mAudio = new Audio(sg.url);
+          mAudio.play().catch(() => {});
+          mAudio.ontimeupdate = () => {
+            if (!mAudio || !mAudio.duration) return;
+            mProgress = Math.min(100, (mAudio.currentTime / mAudio.duration) * 100);
+            const f = document.getElementById("mProgFill");
+            if (f) f.style.width = `${mProgress}%`;
+          };
+          mAudio.onended = () => {
+            if (mAutoNext) { mActiveIdx = (mActiveIdx + 1) % list.length; mProgress = 0; startPlay(); render("soundtrack"); }
+            else { mPlaying = false; render("soundtrack"); }
+          };
+        } else {
+          mTimer = setInterval(() => {
+            if (!mPlaying) return;
+            mProgress += 2;
+            if (mProgress >= 100) {
+              mProgress = 0;
+              if (mAutoNext && list.length > 1) { mActiveIdx = (mActiveIdx + 1) % list.length; render("soundtrack"); }
+              else { mPlaying = false; stopMockTimer(); render("soundtrack"); }
+              return;
+            }
+            const f = document.getElementById("mProgFill");
+            if (f) f.style.width = `${mProgress}%`;
+          }, 300);
+        }
+        render("soundtrack");
+      }
+      form.querySelectorAll("[data-play-idx]").forEach((row) =>
+        row.addEventListener("click", (ev) => {
+          if (ev.target.closest("[data-fav-song]")) return;
+          mActiveIdx = Number(row.dataset.playIdx);
+          mProgress = 0;
+          startPlay();
+        })
+      );
+      document.getElementById("mPlayBtn")?.addEventListener("click", () => {
+        if (mPlaying) {
+          mPlaying = false;
+          stopMockTimer();
+          if (mAudio) mAudio.pause();
+          render("soundtrack");
+        } else {
+          startPlay();
+        }
+      });
+      document.getElementById("mPrevBtn")?.addEventListener("click", () => {
+        const list = getShownSongs();
+        if (!list.length) return;
+        mActiveIdx = (mActiveIdx - 1 + list.length) % list.length;
+        mProgress = 0;
+        startPlay();
+      });
+      document.getElementById("mNextBtn")?.addEventListener("click", () => {
+        const list = getShownSongs();
+        if (!list.length) return;
+        mActiveIdx = (mActiveIdx + 1) % list.length;
+        mProgress = 0;
+        startPlay();
+      });
+      document.getElementById("mAutoNextChk")?.addEventListener("change", (ev) => {
+        mAutoNext = ev.target.checked;
+      });
+      document.getElementById("mCopyLinkBtn")?.addEventListener("click", () => {
+        const sg = getShownSongs()[mActiveIdx];
+        if (!sg) return;
+        navigator.clipboard?.writeText(ytUrl(sg)).catch(() => {});
+        notify("YouTube link copied");
+      });
       form.querySelectorAll("[data-mfn]").forEach((b) =>
-        b.addEventListener("click", () => { mFn = b.dataset.mfn; render("soundtrack"); })
+        b.addEventListener("click", () => { mFn = b.dataset.mfn; mActiveIdx = 0; render("soundtrack"); })
       );
       document.getElementById("mMoodSel")?.addEventListener("change", (ev) => {
         mMood = ev.target.value;
+        mActiveIdx = 0;
         render("soundtrack");
       });
       document.getElementById("mFavToggle")?.addEventListener("click", () => {
         mFavOnly = !mFavOnly;
+        mActiveIdx = 0;
         render("soundtrack");
       });
       let mSearchT;
       document.getElementById("mSearchInp")?.addEventListener("input", (ev) => {
         mQuery = ev.target.value;
         clearTimeout(mSearchT);
-        mSearchT = setTimeout(() => render("soundtrack"), 180);
+        mSearchT = setTimeout(() => { mActiveIdx = 0; render("soundtrack"); }, 180);
       });
       document.getElementById("mAddSongBtn")?.addEventListener("click", () => {
         const t = prompt("Song title:");
@@ -601,14 +732,17 @@
         const artist = prompt("Artist:") || "Custom Track";
         const fn = mFn !== "All functions" ? mFn : (prompt("Wedding function (e.g. Varmala, Sangeet):") || "Wedding");
         const mood = mMood !== "All moods" ? mMood : "Romantic";
+        const url = prompt("Optional MP3 URL (leave blank for YouTube preview):") || "";
         if (!Array.isArray(extra.customSongs)) extra.customSongs = [];
-        extra.customSongs.unshift({ title: t.trim(), artist: artist.trim(), fn: fn.trim(), mood });
+        extra.customSongs.unshift({ title: t.trim(), artist: artist.trim(), fn: fn.trim(), mood, url: url.trim() });
         saveExtra();
+        mActiveIdx = 0;
         render("soundtrack");
         notify("Song added");
       });
       form.querySelectorAll("[data-fav-song]").forEach((b) =>
-        b.addEventListener("click", () => {
+        b.addEventListener("click", (ev) => {
+          ev.stopPropagation();
           const title = b.dataset.favSong;
           const i = extra.favorites.indexOf(title);
           if (i >= 0) extra.favorites.splice(i, 1);
