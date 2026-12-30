@@ -1,0 +1,556 @@
+/* =========================================================
+   AVIDIUS Glass OS — Full Feature Suite (avidius.web.app)
+   Revisions · Inquiries · Studios · Expenses · Reports · Trash · Settings · CSV Export
+   Uses Glass OS locked window & all 6 global themes (no legacy CSS).
+   ========================================================= */
+
+(function () {
+  const DEFAULT_DATA = {
+    revisions: [
+      {
+        id: "rev1",
+        project: "Sharma & Verma",
+        priority: "High",
+        due: "Dec 24",
+        resolved: false,
+        items: [
+          { id: "c1", text: "Trim sangeet intro by 4 seconds", done: false },
+          { id: "c2", text: "Warm skin tone on bridal entry clip", done: true },
+        ],
+      },
+      {
+        id: "rev2",
+        project: "Royal Udaipur",
+        priority: "Normal",
+        due: "Dec 28",
+        resolved: false,
+        items: [{ id: "c3", text: "Lower crowd noise during vows", done: false }],
+      },
+    ],
+    inquiries: [
+      { id: "inq1", name: "Kapoor & Singh", phone: "9876543210", services: "Highlight + Reels", budget: 72000, stage: "Proposal sent", followUp: "Today" },
+      { id: "inq2", name: "Joshi Destination", phone: "9826012345", services: "Full Wedding Film", budget: 115000, stage: "Contacted", followUp: "Dec 31" },
+      { id: "inq3", name: "Verma Reception", phone: "9900112233", services: "Teaser Cut", budget: 38000, stage: "New", followUp: "Jan 02" },
+    ],
+    studios: [
+      { id: "st1", name: "AVIDIUS Studio", city: "Raipur", rateNote: "₹28,000 / Full Wedding" },
+      { id: "st2", name: "Momment Innovator", city: "Raipur", rateNote: "₹35,000 / Highlight + Film" },
+      { id: "st3", name: "Direct Client", city: "India", rateNote: "Custom package" },
+    ],
+    expenses: [
+      { id: "ex1", title: "4TB External SSD Backup", amount: 9500, category: "Business", date: "Dec 18" },
+      { id: "ex2", title: "Music Licensing Pack", amount: 4200, category: "Reimbursable", date: "Dec 21" },
+    ],
+    trash: [],
+    settings: {
+      companyName: "AVIDIUS — Wedding Video Editing",
+      ownerName: "Satish Tiwari",
+      city: "Raipur, CG",
+      phone: "+91-7772999955",
+      upiId: "avidius@upi",
+      targetProjects: 15,
+      targetRevenue: 500000,
+    },
+    favorites: ["Kudmayi (Acoustic)", "Ranjha Reprise"],
+  };
+
+  function loadExtra() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("avidius_extra_v1") || "null");
+      if (saved && typeof saved === "object") {
+        return {
+          ...DEFAULT_DATA,
+          ...saved,
+          settings: { ...DEFAULT_DATA.settings, ...(saved.settings || {}) },
+        };
+      }
+    } catch (_) {}
+    return structuredClone(DEFAULT_DATA);
+  }
+
+  const extra = loadExtra();
+  window.AvidiusExtra = extra;
+
+  function saveExtra() {
+    try {
+      localStorage.setItem("avidius_extra_v1", JSON.stringify(extra));
+    } catch (_) {}
+    if (window.AvidiusCloud && window.AvidiusCloud.getCurrentUser()) {
+      window.AvidiusCloud.saveCloudState({ extra }).catch(() => {});
+    }
+  }
+
+  function safe(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+  function inr(n) {
+    return "₹" + Number(n || 0).toLocaleString("en-IN");
+  }
+  function notify(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window.__modToastT);
+    window.__modToastT = setTimeout(() => el.classList.remove("show"), 2000);
+  }
+
+  /* Reusable wide Glass OS modal */
+  function openSuiteModal(activeSection = "revisions") {
+    const modal = document.getElementById("crudModal");
+    const title = document.getElementById("crudTitle");
+    const sub = document.getElementById("crudSub");
+    const form = document.getElementById("crudForm");
+    if (!modal || !form) return;
+    modal.querySelector(".auth-card")?.classList.add("wide", "suite-wide");
+
+    const sections = [
+      ["revisions", "Revisions"],
+      ["inquiries", "Inquiries"],
+      ["studios", "Studios"],
+      ["expenses", "Expenses"],
+      ["reports", "Reports"],
+      ["soundtrack", "Soundtrack"],
+      ["trash", "Trash"],
+      ["settings", "Settings"],
+    ];
+
+    function render(sec) {
+      title.textContent = "Studio Workspace";
+      sub.textContent = "All AVIDIUS tools · Saved locally and synced to Firebase.";
+      const nav = `<div class="suite-tabs">${sections
+        .map(
+          ([id, lbl]) =>
+            `<button type="button" class="pill ${id === sec ? "active" : ""}" data-suite-tab="${id}">${lbl}${id === "trash" && extra.trash.length ? ` (${extra.trash.length})` : ""}</button>`
+        )
+        .join("")}</div>`;
+
+      let body = "";
+      if (sec === "revisions") {
+        const openCount = extra.revisions.filter((r) => !r.resolved).length;
+        body = `
+          <div class="suite-bar">
+            <span>${openCount} open · ${extra.revisions.length - openCount} resolved</span>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="np-manual-btn" id="revExportPremiere">Export for Premiere</button>
+              <button type="button" class="np-manual-btn" id="revAddBtn">+ New revision</button>
+            </div>
+          </div>
+          <div class="suite-list">
+            ${extra.revisions
+              .map(
+                (r) => `
+              <div class="suite-card">
+                <div class="suite-card-head">
+                  <div><strong>${safe(r.project)}</strong><small>Due ${safe(r.due)} · ${safe(r.priority)}</small></div>
+                  <div style="display:flex;gap:6px">
+                    <button type="button" class="tile-run" data-rev-toggle="${r.id}">${r.resolved ? "Reopen" : "Resolve"}</button>
+                    <button type="button" class="np-manual-btn" data-rev-del="${r.id}">Trash</button>
+                  </div>
+                </div>
+                <div class="suite-checks">
+                  ${r.items
+                    .map(
+                      (c) => `<label class="np-fn" style="width:100%"><input type="checkbox" data-rev-chk="${r.id}:${c.id}" ${c.done ? "checked" : ""}/>${safe(c.text)}</label>`
+                    )
+                    .join("")}
+                </div>
+              </div>`
+              )
+              .join("") || `<div class="suite-empty">No revisions yet.</div>`}
+          </div>`;
+      } else if (sec === "inquiries") {
+        body = `
+          <div class="suite-bar">
+            <span>${extra.inquiries.length} inquiries in pipeline</span>
+            <button type="button" class="np-manual-btn" id="inqAddBtn">+ Add inquiry</button>
+          </div>
+          <div class="suite-list">
+            ${extra.inquiries
+              .map(
+                (q) => `
+              <div class="ledger-row" style="grid-template-columns:1.4fr 0.8fr 0.8fr auto">
+                <div><strong>${safe(q.name)}</strong><small style="display:block;color:var(--ink-dim)">${safe(q.services)} · Follow-up ${safe(q.followUp)}</small></div>
+                <strong>${inr(q.budget)}</strong>
+                <span class="chip">${safe(q.stage)}</span>
+                <div style="display:flex;gap:6px">
+                  <button type="button" class="tile-run" data-inq-wa="${q.id}">WhatsApp</button>
+                  <button type="button" class="np-manual-btn" data-inq-del="${q.id}">Trash</button>
+                </div>
+              </div>`
+              )
+              .join("") || `<div class="suite-empty">No inquiries yet.</div>`}
+          </div>`;
+      } else if (sec === "studios") {
+        body = `
+          <div class="suite-bar">
+            <span>${extra.studios.length} partner studios</span>
+            <button type="button" class="np-manual-btn" id="stAddBtn">+ Add studio</button>
+          </div>
+          <div class="suite-list">
+            ${extra.studios
+              .map(
+                (st) => `
+              <div class="ledger-row" style="grid-template-columns:1.3fr 1fr auto">
+                <div><strong>${safe(st.name)}</strong><small style="display:block;color:var(--ink-dim)">${safe(st.city)}</small></div>
+                <span class="muted">${safe(st.rateNote)}</span>
+                <button type="button" class="np-manual-btn" data-st-del="${st.id}">Trash</button>
+              </div>`
+              )
+              .join("") || `<div class="suite-empty">No studios yet.</div>`}
+          </div>`;
+      } else if (sec === "expenses") {
+        const tot = extra.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+        const reimb = extra.expenses.filter((e) => e.category === "Reimbursable").reduce((s, e) => s + Number(e.amount || 0), 0);
+        body = `
+          <div class="suite-bar">
+            <span>Total ${inr(tot)} · Reimbursable ${inr(reimb)}</span>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="np-manual-btn" id="csvExportBtn">Export CSV</button>
+              <button type="button" class="np-manual-btn" id="exAddBtn">+ Add expense</button>
+            </div>
+          </div>
+          <div class="suite-list">
+            ${extra.expenses
+              .map(
+                (e) => `
+              <div class="ledger-row" style="grid-template-columns:1.4fr 0.8fr 0.8fr auto">
+                <div><strong>${safe(e.title)}</strong><small style="display:block;color:var(--ink-dim)">${safe(e.date)}</small></div>
+                <strong>${inr(e.amount)}</strong>
+                <span class="chip">${safe(e.category)}</span>
+                <button type="button" class="np-manual-btn" data-ex-del="${e.id}">Trash</button>
+              </div>`
+              )
+              .join("") || `<div class="suite-empty">No expenses recorded.</div>`}
+          </div>`;
+      } else if (sec === "reports") {
+        const invs = (window.state?.invoices || []);
+        const rec = invs.filter((i) => i.status === "paid").reduce((s, i) => s + Number(i.amount || 0), 0);
+        const pend = invs.filter((i) => i.status === "due").reduce((s, i) => s + Number(i.amount || 0), 0);
+        const exSum = extra.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+        const net = rec - exSum;
+        const revPct = Math.min(100, Math.round(((rec + pend) / Math.max(1, extra.settings.targetRevenue)) * 100));
+        body = `
+          <div class="suite-kpi-grid">
+            <div class="suite-kpi"><span>Collected</span><strong>${inr(rec)}</strong></div>
+            <div class="suite-kpi"><span>Pending dues</span><strong>${inr(pend)}</strong></div>
+            <div class="suite-kpi"><span>Expenses</span><strong>${inr(exSum)}</strong></div>
+            <div class="suite-kpi"><span>Net cash</span><strong>${inr(net)}</strong></div>
+          </div>
+          <div class="suite-card" style="margin-top:10px">
+            <div class="suite-card-head">
+              <strong>Season Revenue Target (${inr(extra.settings.targetRevenue)})</strong>
+              <strong>${revPct}%</strong>
+            </div>
+            <div class="bo-prog-track" style="margin:10px 0 4px"><div class="bo-prog-fill" style="width:${revPct}%"></div></div>
+            <small style="color:var(--ink-dim)">Booked: ${inr(rec + pend)} · Target projects: ${extra.settings.targetProjects}</small>
+          </div>
+          <div style="margin-top:10px;display:flex;justify-content:flex-end">
+            <button type="button" class="np-manual-btn" id="csvExportBtn">Export Ledger CSV</button>
+          </div>`;
+      } else if (sec === "soundtrack") {
+        const songs = [
+          { title: "Kudmayi (Acoustic)", fn: "Bride entry", mood: "Romantic" },
+          { title: "Din Shagna Da", fn: "Varmala", mood: "Emotional" },
+          { title: "Ranjha Reprise", fn: "Wedding", mood: "Cinematic" },
+          { title: "Kesariya Loft", fn: "Mehendi", mood: "Romantic" },
+          { title: "Sangeet Brass Drop", fn: "Sangeet", mood: "Party" },
+          { title: "Royal Shehnai Theme", fn: "Baraat", mood: "Royal" },
+          { title: "Tera Ban Jaunga", fn: "Pre-Wedding", mood: "Romantic" },
+          { title: "Kabira Encore", fn: "Bidaai", mood: "Emotional" },
+        ];
+        body = `
+          <div class="suite-list">
+            ${songs
+              .map((sg) => {
+                const fav = extra.favorites.includes(sg.title);
+                return `<div class="ledger-row" style="grid-template-columns:1.4fr 0.8fr 0.7fr auto">
+                  <strong>${sg.title}</strong>
+                  <span class="muted">${sg.fn}</span>
+                  <span class="chip">${sg.mood}</span>
+                  <button type="button" class="tile-run" data-fav-song="${safe(sg.title)}">${fav ? "Saved" : "Save"}</button>
+                </div>`;
+              })
+              .join("")}
+          </div>`;
+      } else if (sec === "trash") {
+        body = `
+          <div class="suite-bar">
+            <span>${extra.trash.length} deleted items</span>
+            ${extra.trash.length ? `<button type="button" class="np-manual-btn" id="emptyTrashBtn">Empty trash</button>` : ""}
+          </div>
+          <div class="suite-list">
+            ${extra.trash
+              .map(
+                (t, idx) => `
+              <div class="ledger-row" style="grid-template-columns:1.4fr 0.7fr auto">
+                <strong>${safe(t.label)}</strong>
+                <span class="chip">${safe(t.type)}</span>
+                <div style="display:flex;gap:6px">
+                  <button type="button" class="tile-run" data-restore="${idx}">Restore</button>
+                  <button type="button" class="np-manual-btn" data-purge="${idx}">Delete</button>
+                </div>
+              </div>`
+              )
+              .join("") || `<div class="suite-empty">Trash is empty.</div>`}
+          </div>`;
+      } else if (sec === "settings") {
+        const s = extra.settings;
+        body = `
+          <div class="np-grid">
+            <div class="np-field"><label>Company name</label><input id="setCompany" value="${safe(s.companyName)}" /></div>
+            <div class="np-field"><label>Owner name</label><input id="setOwner" value="${safe(s.ownerName)}" /></div>
+            <div class="np-field"><label>City</label><input id="setCity" value="${safe(s.city)}" /></div>
+            <div class="np-field"><label>Phone / WhatsApp</label><input id="setPhone" value="${safe(s.phone)}" /></div>
+            <div class="np-field"><label>UPI ID (for billing)</label><input id="setUpi" value="${safe(s.upiId)}" /></div>
+            <div class="np-field"><label>Season Revenue Target (₹)</label><input id="setTarget" type="number" value="${Number(s.targetRevenue)}" /></div>
+          </div>
+          <div class="suite-bar" style="margin-top:12px">
+            <div style="display:flex;gap:8px">
+              <button type="button" class="np-manual-btn" id="backupNowBtn">Download JSON</button>
+              <label class="np-manual-btn" style="display:inline-flex;align-items:center;cursor:pointer">Restore JSON<input type="file" id="restoreJsonInp" accept=".json" style="display:none"/></label>
+            </div>
+            <button type="button" class="btn-cream-full" style="width:auto;padding:0 20px" id="saveSettingsBtn">Save settings</button>
+          </div>`;
+      }
+
+      form.innerHTML = nav + body;
+      form.onsubmit = (e) => e.preventDefault();
+
+      /* Nav switches */
+      form.querySelectorAll("[data-suite-tab]").forEach((b) =>
+        b.addEventListener("click", () => render(b.dataset.suiteTab))
+      );
+
+      /* Revisions actions */
+      form.querySelectorAll("[data-rev-chk]").forEach((chk) =>
+        chk.addEventListener("change", () => {
+          const [rid, cid] = chk.dataset.revChk.split(":");
+          const r = extra.revisions.find((x) => x.id === rid);
+          const c = r?.items.find((x) => x.id === cid);
+          if (c) { c.done = chk.checked; saveExtra(); }
+        })
+      );
+      form.querySelectorAll("[data-rev-toggle]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const r = extra.revisions.find((x) => x.id === b.dataset.revToggle);
+          if (r) { r.resolved = !r.resolved; saveExtra(); render("revisions"); }
+        })
+      );
+      form.querySelectorAll("[data-rev-del]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const idx = extra.revisions.findIndex((x) => x.id === b.dataset.revDel);
+          if (idx >= 0) {
+            const [item] = extra.revisions.splice(idx, 1);
+            extra.trash.unshift({ type: "Revision", label: item.project, data: item });
+            saveExtra(); render("revisions"); notify("Moved to Trash");
+          }
+        })
+      );
+      document.getElementById("revAddBtn")?.addEventListener("click", () => {
+        const proj = prompt("Project name for revision:");
+        if (!proj) return;
+        const note = prompt("First correction note:") || "Review timeline cut";
+        extra.revisions.unshift({
+          id: "rev" + Date.now(),
+          project: proj.trim(),
+          priority: "High",
+          due: "Soon",
+          resolved: false,
+          items: [{ id: "c" + Date.now(), text: note.trim(), done: false }],
+        });
+        saveExtra(); render("revisions"); notify("Revision added");
+      });
+      document.getElementById("revExportPremiere")?.addEventListener("click", () => {
+        const txt = extra.revisions
+          .map((r) => `=== ${r.project} (${r.priority}) ===\n` + r.items.map((c) => `[${c.done ? "x" : " "}] ${c.text}`).join("\n"))
+          .join("\n\n");
+        navigator.clipboard?.writeText(txt).catch(() => {});
+        notify("Copied Premiere checklist");
+      });
+
+      /* Inquiries actions */
+      document.getElementById("inqAddBtn")?.addEventListener("click", () => {
+        const name = prompt("Couple / Client name:");
+        if (!name) return;
+        const budget = Number(prompt("Estimated budget (INR):") || 50000);
+        extra.inquiries.unshift({
+          id: "inq" + Date.now(),
+          name: name.trim(),
+          phone: "",
+          services: "Wedding Film",
+          budget,
+          stage: "New",
+          followUp: "Tomorrow",
+        });
+        saveExtra(); render("inquiries"); notify("Inquiry added");
+      });
+      form.querySelectorAll("[data-inq-wa]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const q = extra.inquiries.find((x) => x.id === b.dataset.inqWa);
+          if (!q) return;
+          const msg = `Hi ${q.name}, thank you for contacting ${extra.settings.companyName}. Package estimate for ${q.services}: ${inr(q.budget)}.`;
+          navigator.clipboard?.writeText(msg).catch(() => {});
+          notify("WhatsApp draft copied");
+        })
+      );
+      form.querySelectorAll("[data-inq-del]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const idx = extra.inquiries.findIndex((x) => x.id === b.dataset.inqDel);
+          if (idx >= 0) {
+            const [item] = extra.inquiries.splice(idx, 1);
+            extra.trash.unshift({ type: "Inquiry", label: item.name, data: item });
+            saveExtra(); render("inquiries"); notify("Moved to Trash");
+          }
+        })
+      );
+
+      /* Studios actions */
+      document.getElementById("stAddBtn")?.addEventListener("click", () => {
+        const name = prompt("Partner studio name:");
+        if (!name) return;
+        const city = prompt("City:") || "Raipur";
+        extra.studios.push({ id: "st" + Date.now(), name: name.trim(), city: city.trim(), rateNote: "Custom rate" });
+        saveExtra(); render("studios"); notify("Studio added");
+      });
+      form.querySelectorAll("[data-st-del]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const idx = extra.studios.findIndex((x) => x.id === b.dataset.stDel);
+          if (idx >= 0) {
+            const [item] = extra.studios.splice(idx, 1);
+            extra.trash.unshift({ type: "Studio", label: item.name, data: item });
+            saveExtra(); render("studios"); notify("Moved to Trash");
+          }
+        })
+      );
+
+      /* Expenses actions */
+      document.getElementById("exAddBtn")?.addEventListener("click", () => {
+        const t = prompt("Expense description:");
+        if (!t) return;
+        const amt = Number(prompt("Amount (INR):") || 0);
+        const cat = confirm("Is this Reimbursable (charged to studio)? OK = Yes, Cancel = Business cost") ? "Reimbursable" : "Business";
+        extra.expenses.unshift({ id: "ex" + Date.now(), title: t.trim(), amount: amt, category: cat, date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" }) });
+        saveExtra(); render("expenses"); notify("Expense added");
+      });
+      form.querySelectorAll("[data-ex-del]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const idx = extra.expenses.findIndex((x) => x.id === b.dataset.exDel);
+          if (idx >= 0) {
+            const [item] = extra.expenses.splice(idx, 1);
+            extra.trash.unshift({ type: "Expense", label: item.title, data: item });
+            saveExtra(); render("expenses"); notify("Moved to Trash");
+          }
+        })
+      );
+
+      /* CSV Export */
+      document.getElementById("csvExportBtn")?.addEventListener("click", () => {
+        const rows = [["Type", "Title", "Amount", "Category/Status"]];
+        extra.expenses.forEach((e) => rows.push(["Expense", e.title, e.amount, e.category]));
+        const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `avidius-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        notify("CSV exported");
+      });
+
+      /* Soundtrack favorites */
+      form.querySelectorAll("[data-fav-song]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const title = b.dataset.favSong;
+          const i = extra.favorites.indexOf(title);
+          if (i >= 0) extra.favorites.splice(i, 1);
+          else extra.favorites.push(title);
+          saveExtra(); render("soundtrack");
+        })
+      );
+
+      /* Trash restore / purge */
+      form.querySelectorAll("[data-restore]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const idx = Number(b.dataset.restore);
+          const [it] = extra.trash.splice(idx, 1);
+          if (!it) return;
+          if (it.type === "Revision") extra.revisions.unshift(it.data);
+          if (it.type === "Inquiry") extra.inquiries.unshift(it.data);
+          if (it.type === "Studio") extra.studios.unshift(it.data);
+          if (it.type === "Expense") extra.expenses.unshift(it.data);
+          saveExtra(); render("trash"); notify("Restored");
+        })
+      );
+      form.querySelectorAll("[data-purge]").forEach((b) =>
+        b.addEventListener("click", () => {
+          extra.trash.splice(Number(b.dataset.purge), 1);
+          saveExtra(); render("trash"); notify("Deleted permanently");
+        })
+      );
+      document.getElementById("emptyTrashBtn")?.addEventListener("click", () => {
+        if (!confirm("Permanently empty Trash?")) return;
+        extra.trash = [];
+        saveExtra(); render("trash"); notify("Trash emptied");
+      });
+
+      /* Settings save & JSON backup/restore */
+      document.getElementById("saveSettingsBtn")?.addEventListener("click", () => {
+        extra.settings.companyName = document.getElementById("setCompany").value.trim();
+        extra.settings.ownerName = document.getElementById("setOwner").value.trim();
+        extra.settings.city = document.getElementById("setCity").value.trim();
+        extra.settings.phone = document.getElementById("setPhone").value.trim();
+        extra.settings.upiId = document.getElementById("setUpi").value.trim();
+        extra.settings.targetRevenue = Number(document.getElementById("setTarget").value || 500000);
+        saveExtra();
+        notify("Settings saved");
+      });
+      document.getElementById("backupNowBtn")?.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(extra, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `avidius-studio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        notify("Backup downloaded");
+      });
+      document.getElementById("restoreJsonInp")?.addEventListener("change", (ev) => {
+        const f = ev.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const parsed = JSON.parse(String(r.result || "{}"));
+            Object.assign(extra, parsed);
+            saveExtra(); render("settings"); notify("Backup restored");
+          } catch (_) {
+            notify("Invalid JSON file");
+          }
+        };
+        r.readAsText(f);
+      });
+    }
+
+    render(activeSection);
+    modal.hidden = false;
+  }
+
+  /* Expose + bind top-right Notification bell to open Studio Workspace (Revisions) */
+  window.openAvidiusSuite = openSuiteModal;
+  document.getElementById("notifBtn")?.addEventListener("click", (e) => {
+    e.stopImmediatePropagation();
+    openSuiteModal("revisions");
+  });
+  /* Upgrade existing dock buttons to open full suite directly on the matching section */
+  document.getElementById("dockInquiries")?.addEventListener("click", (e) => {
+    e.stopImmediatePropagation();
+    openSuiteModal("inquiries");
+  });
+  document.getElementById("dockMusic")?.addEventListener("click", (e) => {
+    e.stopImmediatePropagation();
+    openSuiteModal("soundtrack");
+  });
+})();

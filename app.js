@@ -1421,6 +1421,9 @@ function mountGlobalSwatches() {
   });
 }
 
+/* Expose live state for modules.js (Reports, Search, CSV) */
+window.state = state;
+
 /* Boot straight into pure Running Projects Slideshow with global theme */
 applyGlobalTheme(state.boTheme || "golden");
 mountGlobalSwatches();
