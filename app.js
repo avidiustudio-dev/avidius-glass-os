@@ -1232,6 +1232,10 @@ window.addEventListener("resize", moveNavSlider);
 syncChrome();
 renderView(false);
 openSlideshow(0);
+requestAnimationFrame(() => moveNavSlider());
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => moveNavSlider());
+}
 
 /* ================= FIREBASE CLOUD AUTH & SYNC ================= */
 let authMode = "signin";
