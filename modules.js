@@ -101,7 +101,7 @@
   }
 
   /* Reusable wide Glass OS modal */
-  function openSuiteModal(activeSection = "revisions") {
+  function openSuiteModal(activeSection = "revisions", solo = false) {
     const modal = document.getElementById("crudModal");
     const title = document.getElementById("crudTitle");
     const sub = document.getElementById("crudSub");
@@ -120,15 +120,32 @@
       ["settings", "Settings"],
     ];
 
+    const soloTitles = {
+      soundtrack: ["Wedding Music Library", "Curated tracks by wedding function and mood."],
+      inquiries: ["Inquiries & Bookings", "Leads pipeline and WhatsApp follow-ups."],
+      studios: ["Partner Studios", "Studio directory and rate notes."],
+      expenses: ["Expenses Tracker", "Business and reimbursable studio costs."],
+      revisions: ["Revisions & Feedback", "Open corrections and Premiere checklist."],
+      reports: ["Reports & Targets", "Season revenue, cashflow and targets."],
+      settings: ["Settings & Trash", "Studio details, UPI ID, backups and restore."],
+    };
+
     function render(sec) {
-      title.textContent = "Studio Workspace";
-      sub.textContent = "All AVIDIUS tools · Saved locally and synced to Firebase.";
-      const nav = `<div class="suite-tabs">${sections
-        .map(
-          ([id, lbl]) =>
-            `<button type="button" class="pill ${id === sec ? "active" : ""}" data-suite-tab="${id}">${lbl}${id === "trash" && extra.trash.length ? ` (${extra.trash.length})` : ""}</button>`
-        )
-        .join("")}</div>`;
+      if (solo && soloTitles[sec]) {
+        title.textContent = soloTitles[sec][0];
+        sub.textContent = soloTitles[sec][1];
+      } else {
+        title.textContent = "Studio Workspace";
+        sub.textContent = "All AVIDIUS tools · Saved locally and synced to Firebase.";
+      }
+      const nav = solo
+        ? ""
+        : `<div class="suite-tabs">${sections
+            .map(
+              ([id, lbl]) =>
+                `<button type="button" class="pill ${id === sec ? "active" : ""}" data-suite-tab="${id}">${lbl}${id === "trash" && extra.trash.length ? ` (${extra.trash.length})` : ""}</button>`
+            )
+            .join("")}</div>`;
 
       let body = "";
       if (sec === "revisions") {
@@ -540,24 +557,24 @@
 
   /* Expose + bind top-right Notification bell to open Studio Workspace (Revisions) */
   window.openAvidiusSuite = openSuiteModal;
-  /* Top bar buttons */
-  document.getElementById("topRevisionsBtn")?.addEventListener("click", () => openSuiteModal("revisions"));
-  document.getElementById("topReportsBtn")?.addEventListener("click", () => openSuiteModal("reports"));
+  /* Top bar buttons (open clean focused solo view) */
+  document.getElementById("topRevisionsBtn")?.addEventListener("click", () => openSuiteModal("revisions", true));
+  document.getElementById("topReportsBtn")?.addEventListener("click", () => openSuiteModal("reports", true));
   document.getElementById("notifBtn")?.addEventListener("click", (e) => {
     e.stopImmediatePropagation();
-    openSuiteModal("revisions");
+    openSuiteModal("revisions", true);
   });
 
-  /* Left dock buttons */
+  /* Left dock buttons (open clean focused solo view — Music shows ONLY Music Library!) */
   document.getElementById("dockInquiries")?.addEventListener("click", (e) => {
     e.stopImmediatePropagation();
-    openSuiteModal("inquiries");
+    openSuiteModal("inquiries", true);
   });
-  document.getElementById("dockStudios")?.addEventListener("click", () => openSuiteModal("studios"));
-  document.getElementById("dockExpenses")?.addEventListener("click", () => openSuiteModal("expenses"));
+  document.getElementById("dockStudios")?.addEventListener("click", () => openSuiteModal("studios", true));
+  document.getElementById("dockExpenses")?.addEventListener("click", () => openSuiteModal("expenses", true));
   document.getElementById("dockMusic")?.addEventListener("click", (e) => {
     e.stopImmediatePropagation();
-    openSuiteModal("soundtrack");
+    openSuiteModal("soundtrack", true);
   });
-  document.getElementById("dockSettings")?.addEventListener("click", () => openSuiteModal("settings"));
+  document.getElementById("dockSettings")?.addEventListener("click", () => openSuiteModal("settings", false));
 })();
