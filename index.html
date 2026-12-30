@@ -36,7 +36,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
       </button>
       <div class="dock-divider"></div>
-      <button class="dock-btn" id="autoPlayBtn" title="Toggle Auto-Demo Tour">
+      <button class="dock-btn" id="autoPlayBtn" title="Fullscreen Slideshow">
         <svg id="playIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
       </button>
     </aside>
@@ -163,6 +163,51 @@
         </div>
       </div>
       <div class="gal-thumbs" id="galThumbs"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen 100svh Running Projects Slideshow -->
+  <div class="lxi-overlay" id="lxiOverlay" hidden aria-modal="true" role="dialog" aria-label="Running projects slideshow">
+    <div class="lxi-backdrop bw-matte" id="lxiBackdrop">
+      <div class="lxi-vignette"></div>
+    </div>
+
+    <div class="lxi-topbar">
+      <div class="brand-mark">A<span class="sep">|</span>D</div>
+      <div class="lxi-counter" id="lxiCounter">01 / 02</div>
+    </div>
+
+    <!-- Floating Control Rail (Prev / Play-Pause with Countdown Ring / Next / B&W / Close) -->
+    <aside class="lxi-rail" aria-label="Slideshow controls">
+      <button type="button" class="lxi-btn" id="lxiPrev" title="Previous (←)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button type="button" class="lxi-btn lxi-play" id="lxiPlay" title="Play / Pause (Space)">
+        <svg class="lxi-ring" viewBox="0 0 44 44">
+          <circle cx="22" cy="22" r="19" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+          <circle id="lxiRingArc" cx="22" cy="22" r="19" fill="none" stroke="#eae6dc" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span id="lxiPlayIcon"></span>
+      </button>
+      <button type="button" class="lxi-btn" id="lxiNext" title="Next (→)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button type="button" class="lxi-btn active" id="lxiBw" title="Toggle Matte B&amp;W / Color">B&amp;W</button>
+      <button type="button" class="lxi-btn" id="lxiClose" title="Exit (Esc)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </aside>
+
+    <!-- Bottom Editorial Title & Progress -->
+    <div class="lxi-content">
+      <div class="lxi-meta" id="lxiMeta">Running project · Due Dec 24</div>
+      <h2 class="lxi-title" id="lxiTitle">Sharma &amp; Verma</h2>
+      <p class="lxi-sub" id="lxiSub">3 deliverables · 2 editors</p>
+      <div class="lxi-progress-row">
+        <div class="lxi-bar"><div class="lxi-bar-fill" id="lxiBarFill"></div></div>
+        <strong id="lxiPct">75%</strong>
+      </div>
+      <div class="lxi-dots" id="lxiDots"></div>
     </div>
   </div>
 

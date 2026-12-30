@@ -570,7 +570,7 @@ function renderShowcase() {
           .join("")}
       </div>
       <div class="filter-actions">
-        <button class="round-btn ghost" title="Open Gallery">${ICONS.arrowUpRight}</button>
+        <button class="round-btn ghost" id="openSlideshowBtn" title="Fullscreen Running Projects Slideshow">${ICONS.arrowUpRight}</button>
         <button class="round-btn" title="Add">${ICONS.plus}</button>
       </div>
     </div>
@@ -995,8 +995,13 @@ function bindViewEvents() {
   const toggleFeaturedBtn = document.getElementById("toggleFeaturedBtn");
   if (toggleFeaturedBtn) {
     toggleFeaturedBtn.addEventListener("click", () => {
-      openGalleryModal("Royal Udaipur");
+      openSlideshow(0);
     });
+  }
+
+  const openSlideshowBtn = document.getElementById("openSlideshowBtn");
+  if (openSlideshowBtn) {
+    openSlideshowBtn.addEventListener("click", () => openSlideshow(0));
   }
 
   document.querySelectorAll(".tile-run").forEach((btn) => {
@@ -1054,22 +1059,148 @@ document.querySelectorAll(".dot-ind").forEach((b) => b.addEventListener("click",
 document.getElementById("notifBtn").addEventListener("click", () => showToast("2 pending OCR revisions · 3 invoices due"));
 document.getElementById("themeHintBtn").addEventListener("click", () => showToast("Connected: wededit-pro · v552"));
 
-/* Optional Auto-Demo Tour (loops just like the video!) */
-const autoPlayBtn = document.getElementById("autoPlayBtn");
-autoPlayBtn.addEventListener("click", () => {
-  state.autoPlay = !state.autoPlay;
-  autoPlayBtn.classList.toggle("playing", state.autoPlay);
-  if (state.autoPlay) {
-    showToast("Auto-Demo tour started");
-    state.autoTimer = setInterval(() => {
-      const i = (TABS.indexOf(state.tab) + 1) % TABS.length;
-      switchTab(TABS[i]);
-    }, 3200);
-  } else {
-    clearInterval(state.autoTimer);
-    showToast("Auto-Demo tour paused");
+/* ================= FULLSCREEN 100svh RUNNING PROJECTS SLIDESHOW ================= */
+const LXI_BACKDROPS = [
+  "radial-gradient(ellipse 58% 68% at 30% 30%, rgba(235, 202, 148, 0.54), transparent 64%), linear-gradient(135deg, #2d251e 0%, #5c4b3c 48%, #1a1714 100%)",
+  "radial-gradient(ellipse 55% 65% at 68% 34%, rgba(214, 198, 174, 0.48), transparent 62%), linear-gradient(135deg, #1b1d1c 0%, #44423c 52%, #141518 100%)",
+  "radial-gradient(ellipse 60% 55% at 48% 26%, rgba(244, 212, 150, 0.50), transparent 65%), linear-gradient(135deg, #271f1a 0%, #614935 45%, #161412 100%)",
+  "radial-gradient(ellipse 52% 68% at 28% 42%, rgba(228, 224, 214, 0.44), transparent 60%), linear-gradient(135deg, #202221 0%, #52504b 50%, #151514 100%)",
+];
+
+const lxiOverlay = document.getElementById("lxiOverlay");
+const lxiBackdrop = document.getElementById("lxiBackdrop");
+const lxiCounter = document.getElementById("lxiCounter");
+const lxiMeta = document.getElementById("lxiMeta");
+const lxiTitle = document.getElementById("lxiTitle");
+const lxiSub = document.getElementById("lxiSub");
+const lxiBarFill = document.getElementById("lxiBarFill");
+const lxiPct = document.getElementById("lxiPct");
+const lxiDots = document.getElementById("lxiDots");
+const lxiPlayIcon = document.getElementById("lxiPlayIcon");
+const lxiRingArc = document.getElementById("lxiRingArc");
+const lxiBw = document.getElementById("lxiBw");
+
+const LXI_CIRC = 2 * Math.PI * 19;
+const LXI_DURATION = 5000;
+let lxiIndex = 0;
+let lxiPlaying = true;
+let lxiElapsed = 0;
+let lxiRaf = null;
+let lxiLastTs = 0;
+
+if (lxiRingArc) {
+  lxiRingArc.setAttribute("stroke-dasharray", String(LXI_CIRC));
+  lxiRingArc.setAttribute("stroke-dashoffset", String(LXI_CIRC));
+}
+
+function updatePlayGlyph() {
+  if (!lxiPlayIcon) return;
+  lxiPlayIcon.innerHTML = lxiPlaying
+    ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`
+    : `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+}
+
+function renderSlide() {
+  const list = state.projects && state.projects.length ? state.projects : [];
+  if (!list.length) return;
+  lxiIndex = (lxiIndex + list.length) % list.length;
+  const p = list[lxiIndex];
+  const pct = p.total > 0 ? Math.min(100, Math.round((p.done / p.total) * 100)) : 0;
+
+  lxiCounter.textContent = `${String(lxiIndex + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")}`;
+  lxiMeta.textContent = `Running project · Due ${p.due}`;
+  lxiTitle.textContent = p.name;
+  lxiSub.textContent = `${p.sub} · ${p.done}/${p.total} cuts`;
+  lxiBarFill.style.width = `${pct}%`;
+  lxiPct.textContent = `${pct}%`;
+  lxiBackdrop.style.background = LXI_BACKDROPS[lxiIndex % LXI_BACKDROPS.length];
+
+  lxiDots.innerHTML = list
+    .map((_, i) => `<button type="button" class="lxi-dot ${i === lxiIndex ? "active" : ""}" data-lxi-dot="${i}" aria-label="Slide ${i + 1}"></button>`)
+    .join("");
+  lxiDots.querySelectorAll(".lxi-dot").forEach((b) => {
+    b.addEventListener("click", () => {
+      lxiIndex = Number(b.dataset.lxiDot);
+      lxiElapsed = 0;
+      renderSlide();
+    });
+  });
+}
+
+function lxiTick(ts) {
+  if (!lxiOverlay || lxiOverlay.hidden) return;
+  if (!lxiLastTs) lxiLastTs = ts;
+  const dt = ts - lxiLastTs;
+  lxiLastTs = ts;
+
+  if (lxiPlaying) {
+    lxiElapsed += dt;
+    if (lxiElapsed >= LXI_DURATION) {
+      lxiElapsed = 0;
+      lxiIndex += 1;
+      renderSlide();
+    }
+    const progress = Math.min(1, lxiElapsed / LXI_DURATION);
+    lxiRingArc.setAttribute("stroke-dashoffset", String(LXI_CIRC * (1 - progress)));
+  }
+  lxiRaf = requestAnimationFrame(lxiTick);
+}
+
+function openSlideshow(startIdx = 0) {
+  if (!lxiOverlay) return;
+  lxiIndex = startIdx;
+  lxiElapsed = 0;
+  lxiPlaying = true;
+  lxiLastTs = 0;
+  updatePlayGlyph();
+  renderSlide();
+  lxiOverlay.hidden = false;
+  cancelAnimationFrame(lxiRaf);
+  lxiRaf = requestAnimationFrame(lxiTick);
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}
+
+function closeSlideshow() {
+  if (!lxiOverlay) return;
+  lxiOverlay.hidden = true;
+  cancelAnimationFrame(lxiRaf);
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+document.getElementById("lxiPrev")?.addEventListener("click", () => { lxiIndex -= 1; lxiElapsed = 0; renderSlide(); });
+document.getElementById("lxiNext")?.addEventListener("click", () => { lxiIndex += 1; lxiElapsed = 0; renderSlide(); });
+document.getElementById("lxiPlay")?.addEventListener("click", () => {
+  lxiPlaying = !lxiPlaying;
+  lxiLastTs = 0;
+  updatePlayGlyph();
+});
+lxiBw?.addEventListener("click", () => {
+  const bw = lxiBackdrop.classList.toggle("bw-matte");
+  lxiBw.classList.toggle("active", bw);
+  lxiBw.textContent = bw ? "B&W" : "CLR";
+});
+document.getElementById("lxiClose")?.addEventListener("click", closeSlideshow);
+
+window.addEventListener("keydown", (e) => {
+  if (!lxiOverlay || lxiOverlay.hidden) return;
+  if (e.key === "Escape") closeSlideshow();
+  if (e.key === "ArrowRight") { lxiIndex += 1; lxiElapsed = 0; renderSlide(); }
+  if (e.key === "ArrowLeft") { lxiIndex -= 1; lxiElapsed = 0; renderSlide(); }
+  if (e.key === " ") {
+    e.preventDefault();
+    lxiPlaying = !lxiPlaying;
+    lxiLastTs = 0;
+    updatePlayGlyph();
   }
 });
+
+/* Left dock play button opens Fullscreen Running Projects Slideshow */
+const autoPlayBtn = document.getElementById("autoPlayBtn");
+autoPlayBtn.addEventListener("click", () => openSlideshow(0));
 
 window.addEventListener("resize", moveNavSlider);
 

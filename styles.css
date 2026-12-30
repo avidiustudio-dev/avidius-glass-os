@@ -1619,6 +1619,181 @@ html, body {
   .em-task { grid-template-columns: 1fr; }
 }
 
+/* ================= FULLSCREEN 100svh RUNNING PROJECTS SLIDESHOW (LXI) ================= */
+.lxi-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  height: 100svh;
+  width: 100vw;
+  background: #141518;
+  color: #f7f5f0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 36px;
+}
+.lxi-overlay[hidden] { display: none; }
+
+.lxi-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 58% 68% at 32% 30%, rgba(235, 202, 148, 0.52), transparent 64%),
+    radial-gradient(ellipse 46% 58% at 78% 40%, rgba(164, 128, 92, 0.36), transparent 66%),
+    linear-gradient(135deg, #2d251e 0%, #5c4b3c 48%, #1a1714 100%);
+  transition: filter 0.35s var(--ease), opacity 0.35s var(--ease);
+}
+.lxi-backdrop.bw-matte {
+  filter: grayscale(1) sepia(0.11) contrast(0.93) brightness(1.03);
+}
+.lxi-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16,16,15,0.28) 0%, rgba(16,16,15,0.12) 45%, rgba(16,16,15,0.78) 100%);
+}
+
+.lxi-topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lxi-counter {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(247,245,240,0.8);
+  font-variant-numeric: tabular-nums;
+}
+
+.lxi-rail {
+  position: fixed;
+  right: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 8px;
+  border-radius: 999px;
+  background: rgba(20, 20, 19, 0.68);
+  border: 1px solid rgba(255,255,255,0.14);
+}
+
+.lxi-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: rgba(247,245,240,0.82);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.16s var(--ease), color 0.16s var(--ease);
+}
+.lxi-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+.lxi-btn.active { background: var(--cream); color: #1a1a19; }
+
+.lxi-play { width: 44px; height: 44px; }
+.lxi-ring {
+  position: absolute;
+  inset: 0;
+  width: 44px;
+  height: 44px;
+  transform: rotate(-90deg);
+}
+
+.lxi-content {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+}
+.lxi-meta {
+  font-size: 13px;
+  color: var(--gold);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.lxi-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(44px, 6.5vw, 76px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: #f7f5f0;
+}
+.lxi-sub {
+  margin: 12px 0 20px;
+  font-size: 16px;
+  color: rgba(247,245,240,0.78);
+}
+
+.lxi-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 360px;
+  font-variant-numeric: tabular-nums;
+}
+.lxi-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.2);
+  overflow: hidden;
+}
+.lxi-bar-fill {
+  height: 100%;
+  width: 75%;
+  border-radius: 999px;
+  background: var(--cream);
+  transition: width 0.35s var(--ease);
+}
+
+.lxi-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+.lxi-dot {
+  border: 0;
+  height: 6px;
+  width: 6px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.32);
+  padding: 0;
+  cursor: pointer;
+  transition: width 0.25s var(--ease), background 0.2s var(--ease);
+}
+.lxi-dot.active { width: 28px; background: var(--cream); }
+
+@media (max-width: 760px) {
+  .lxi-overlay { padding: 20px; }
+  .lxi-rail {
+    top: 20px;
+    right: 20px;
+    transform: none;
+    flex-direction: row;
+    padding: 6px 8px;
+  }
+  .lxi-btn { width: 34px; height: 34px; }
+  .lxi-play { width: 38px; height: 38px; }
+  .lxi-ring { width: 38px; height: 38px; }
+}
+
 /* Responsive */
 @media (max-width: 1040px) {
   .stage { flex-direction: column-reverse; padding: 14px; }
