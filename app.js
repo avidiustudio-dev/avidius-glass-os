@@ -957,13 +957,10 @@ function bindViewEvents() {
 
   document.querySelectorAll(".bo-swatch[data-bo-theme]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.boTheme = btn.dataset.boTheme;
-      const shell = document.querySelector(".bo-shell");
-      if (shell) shell.setAttribute("data-theme", state.boTheme);
-      document.querySelectorAll(".bo-swatch").forEach((b) => b.classList.toggle("active", b === btn));
+      applyGlobalTheme(btn.dataset.boTheme);
       saveLocal();
       persistCloud();
-      showToast(`Theme → ${btn.title}`);
+      showToast(`App theme → ${btn.title.split(" (")[0]}`);
     });
   });
 
@@ -1288,7 +1285,37 @@ autoPlayBtn.addEventListener("click", () => openSlideshow(0));
 
 window.addEventListener("resize", moveNavSlider);
 
-/* Boot straight into pure Running Projects Slideshow */
+function applyGlobalTheme(themeId) {
+  const t = themeId || "golden";
+  state.boTheme = t;
+  document.body.setAttribute("data-theme", t);
+  const shell = document.querySelector(".bo-shell");
+  if (shell) shell.setAttribute("data-theme", t);
+  document.querySelectorAll(".bo-swatch").forEach((b) => {
+    b.classList.toggle("active", b.dataset.boTheme === t);
+  });
+}
+
+function mountGlobalSwatches() {
+  const wrap = document.getElementById("globalSwatches");
+  if (!wrap) return;
+  wrap.innerHTML = BO_THEMES.map(
+    (t) =>
+      `<button type="button" class="bo-swatch ${(state.boTheme || "golden") === t.id ? "active" : ""}" data-bo-theme="${t.id}" title="${t.label}" style="background:linear-gradient(135deg,${t.dot} 48%,${t.ring} 52%)"></button>`
+  ).join("");
+  wrap.querySelectorAll(".bo-swatch").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyGlobalTheme(btn.dataset.boTheme);
+      saveLocal();
+      persistCloud();
+      showToast(`App theme → ${btn.title.split(" (")[0]}`);
+    });
+  });
+}
+
+/* Boot straight into pure Running Projects Slideshow with global theme */
+applyGlobalTheme(state.boTheme || "golden");
+mountGlobalSwatches();
 syncChrome();
 renderView(false);
 openSlideshow(0);
