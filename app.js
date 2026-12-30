@@ -231,173 +231,183 @@ function circleGauge(pct, size = 62, stroke = 4) {
   return { r, c, offset };
 }
 
-/* ---------------- VIEW 1: OVERVIEW (Home Overview layout) ---------------- */
+/* ---------------- VIEW 1: OVERVIEW (Botanical Glass #0F231E + Champagne Gold #E4CFA0) ---------------- */
 function renderOverview() {
-  const g = circleGauge(86, 62, 4);
-  const days = ["M", "T", "W", "T", "F", "S", "S"];
-  const calCells = [];
-  for (let i = 0; i < days.length; i++) calCells.push(`<span class="lbl">${days[i]}</span>`);
-  for (let d = 1; d <= 31; d++) {
-    const cls = d === 24 ? "day active" : [14, 20, 27].includes(d) ? "day mark" : "day";
-    calCells.push(`<span class="${cls}" data-day="${d}">${d}</span>`);
-  }
+  const ap = state.projects.find((p) => p.id === state.activeProjectId) || state.projects[0];
+  const pct = ap.total > 0 ? Math.min(100, Math.round((ap.done / ap.total) * 100)) : 0;
+  const heroBg =
+    LXI_BACKDROPS[Math.max(0, state.projects.indexOf(ap)) % LXI_BACKDROPS.length] || LXI_BACKDROPS[0];
+  const received = state.invoices
+    .filter((i) => i.status === "paid")
+    .reduce((s, i) => s + Number(i.amount || 0), 0);
+  const dueSum = state.invoices
+    .filter((i) => i.status === "due")
+    .reduce((s, i) => s + Number(i.amount || 0), 0);
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const heights = [6,6,8,6,10,8,6,8,14,18,12,96];
 
   return `
-    <section class="view-header anim" style="--d:20ms">
-      <div>
-        <h1 class="view-title">Overview<small>AVIDIUS · Wedding Editing Workspace · v552</small></h1>
+    <div class="bo-shell anim" style="--d:20ms">
+      <div class="bo-subbar">
+        <div class="bo-season-bar">
+          <span class="bo-season-lbl">Wedding season</span>
+          ${["All seasons", "2027–28", "2026–27", "2025–26"]
+            .map((s, i) => `<button type="button" class="bo-pill ${i === 2 ? "active" : ""}" data-filter="${s}">${s}</button>`)
+            .join("")}
+        </div>
+        <button type="button" class="bo-cta" id="newProjBtn">+ New project</button>
       </div>
-      <div class="kpi-strip">
-        <div class="kpi-item">
-          <div class="mini-gauge">
-            <svg viewBox="0 0 62 62">
-              <circle class="g-track" cx="31" cy="31" r="${g.r}" fill="none" stroke-width="4"/>
-              <circle class="g-arc" cx="31" cy="31" r="${g.r}" fill="none" stroke-width="4"
-                stroke-dasharray="${g.c}" stroke-dashoffset="${g.c}" data-target-offset="${g.offset}"/>
-            </svg>
-            <span>86%</span>
+
+      <div class="bo-grid">
+        <div class="bo-left">
+          <!-- Hero Matte B&W Story Card -->
+          <div class="bo-hero">
+            <div class="bo-hero-bg" style="background-image:${heroBg.startsWith("url") ? heroBg : "none"}"></div>
+            <div class="bo-hero-scrim"></div>
+            <div class="bo-hero-top">
+              <div>
+                <span class="bo-chip active">Active desk · ${state.projects.length} projects</span>
+                <div class="bo-hero-filters">
+                  ${["All", "Running", "Due soon", "Revision", "Delivered"]
+                    .map((f, i) => `<button type="button" class="bo-chip ${i === 0 ? "active" : ""}" data-filter="${f}">${f}</button>`)
+                    .join("")}
+                </div>
+              </div>
+              <span class="bo-chip">Season 2026–27</span>
+            </div>
+            <div class="bo-hero-bot">
+              <div>
+                <div class="bo-hero-sub">AVIDIUS STUDIO</div>
+                <h2>${ap.name}</h2>
+              </div>
+              <span class="bo-chip active">${pct >= 100 ? "Delivered" : "Running"}</span>
+            </div>
           </div>
-          <div class="kpi-val">
-            <span>Studio capacity</span>
-            <strong>14<em>active</em></strong>
+
+          <!-- Stories List + Active Detail -->
+          <div class="bo-mid-split">
+            <div class="bo-card">
+              <div class="card-head">
+                <strong style="font-size:12px;color:#e4cfa0;letter-spacing:0.05em">Stories</strong>
+                <span style="font-size:11px;color:rgba(247,245,240,0.6)">${state.projects.length} shown</span>
+              </div>
+              <div class="bo-story-list">
+                ${state.projects
+                  .map((p) => {
+                    const pp = p.total > 0 ? Math.min(100, Math.round((p.done / p.total) * 100)) : 0;
+                    return `
+                    <button type="button" class="bo-story-row ${p.id === ap.id ? "active" : ""}" data-pick-proj="${p.id}">
+                      <div><strong>${p.name}</strong><small>Due ${p.due}</small></div>
+                      <span class="bo-badge">${pp >= 100 ? "Delivered" : "Editing"}</span>
+                    </button>`;
+                  })
+                  .join("")}
+              </div>
+            </div>
+
+            <div class="bo-card">
+              <div class="bo-detail-img" style="background-image:${heroBg.startsWith("url") ? heroBg : "none"}"></div>
+              <strong style="font-family:var(--font-serif);font-size:18px;font-weight:500">${ap.name}</strong>
+              <p style="margin:2px 0 8px;font-size:11px;color:rgba(247,245,240,0.65)">${ap.sub}</p>
+              <div style="display:flex;justify-content:space-between;font-size:13px">
+                <strong>${pct}%</strong>
+                <span style="color:#e4cfa0">${fmtINR(dueSum)} due</span>
+              </div>
+              <div class="bo-prog-track"><div class="bo-prog-fill" style="width:${pct}%"></div></div>
+              <div style="display:flex;gap:8px">
+                <button type="button" class="bo-cta" style="flex:1" id="copyUpdateBtn">Copy update</button>
+                <button type="button" class="bo-chip" id="openSlideshowBtn">Open</button>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="kpi-val">
-          <span>This month</span>
-          <strong>3,84,000<em>INR</em></strong>
-        </div>
-        <div class="kpi-val">
-          <span>Deliverables</span>
-          <strong>32<em>/36</em></strong>
-        </div>
-      </div>
-    </section>
 
-    <div class="filter-row anim" style="--d:90ms">
-      <div class="pills">
-        ${["All", "Weddings", "Teasers", "Reels", "Films", "Highlights"]
-          .map((p, i) => `<button class="pill ${i === 1 ? "active" : ""}" data-filter="${p}">${p}</button>`)
-          .join("")}
-        <button class="pill-add" title="Add filter">+</button>
-      </div>
-      <div class="filter-actions">
-        <button class="round-btn ghost" id="syncNowBtn" title="Sync Cloud">${ICONS.sync}</button>
-        <button class="round-btn" id="newProjBtn" title="New Project">${ICONS.plus}</button>
-      </div>
-    </div>
-
-    <div class="overview-grid">
-      <!-- Primary Dark Glass Card -->
-      <article class="card overview-main anim" style="--d:140ms">
-        ${(() => {
-          const ap = state.projects.find((p) => p.id === state.activeProjectId) || state.projects[0];
-          return `
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">${ap.name}</h2>
-            <p class="card-sub">${ap.sub} · Due ${ap.due}</p>
-          </div>
-          <div class="team-chips">
-            ${state.projects
-              .map(
-                (p) =>
-                  `<button type="button" class="proj-chip ${p.id === ap.id ? "active" : ""}" data-pick-proj="${p.id}">${p.name.split(" ")[0]}</button>`
-              )
-              .join("")}
-            <span class="chip gold">4K</span>
-          </div>
-        </div>`;
-        })()}
-
-        <div class="mid-three">
-          <div>
-            <div class="cal-head"><span>Schedule · Dec</span><span>2026</span></div>
-            <div class="cal-grid">${calCells.join("")}</div>
+        <div class="bo-right">
+          <div class="bo-card">
+            <div class="card-head">
+              <strong style="font-size:14px">Studio Overview</strong>
+              <span style="font-size:11px;color:#e4cfa0">Live</span>
+            </div>
+            <div class="bo-kpi-grid">
+              <div class="bo-kpi"><span>Received</span><strong>₹${fmtLakhs(received)}L</strong></div>
+              <div class="bo-kpi"><span>Invoices</span><strong>${state.invoices.length}</strong></div>
+              <div class="bo-kpi"><span>Projects</span><strong>${state.projects.length}</strong></div>
+              <div class="bo-kpi"><span>Completion</span><strong>${pct}%</strong></div>
+            </div>
           </div>
 
-          <div>
-            <div class="mode-label">Workflow stage</div>
-            <div class="mode-grid">
-              ${["Cut", "Color", "Audio", "Export"]
-                .map((m) => `<button class="mode-btn ${state.editMode === m ? "active" : ""}" data-mode="${m}">${m}</button>`)
+          <div class="bo-card">
+            <div class="card-head">
+              <div>
+                <span style="font-size:11px;color:#e4cfa0">Active Project</span>
+                <strong style="display:block;font-size:14px;margin-top:2px">${ap.name}</strong>
+              </div>
+              <strong style="font-size:13px;color:#e4cfa0">${pct}%</strong>
+            </div>
+            <div class="bo-steps">
+              <div class="bo-step done"><i></i>Footage</div>
+              <div class="bo-step ${pct >= 40 ? "done" : ""}"><i></i>Cut</div>
+              <div class="bo-step ${pct >= 70 ? "done" : ""}"><i></i>Review</div>
+              <div class="bo-step ${pct >= 100 ? "done" : ""}"><i></i>Done</div>
+            </div>
+          </div>
+
+          <div class="bo-card" style="flex:1">
+            <div class="card-head">
+              <strong style="font-size:14px">Recent Activity</strong>
+              <span style="font-size:11px;color:#e4cfa0">Accounts</span>
+            </div>
+            <div class="bo-act-list">
+              ${state.invoices
+                .slice(0, 4)
+                .map(
+                  (inv) => `
+                <div class="bo-act">
+                  <div><strong>${inv.status === "paid" ? "Received" : "Pending"} ${fmtINR(inv.amount)}</strong><small>${inv.client} · ${inv.desc}</small></div>
+                  <span style="font-size:10px;color:rgba(247,245,240,0.58)">${inv.status === "paid" ? "Paid" : "Due"}</span>
+                </div>`
+                )
                 .join("")}
             </div>
-            <div class="big-metric">24<span>/ 32 cuts done</span></div>
           </div>
+        </div>
+      </div>
 
-          <div>
-            <div class="mode-label">Deliverables by type</div>
-            <div class="bars-wrap">
-              <div class="bar-col">
-                <span class="bar-val">12</span>
-                <div class="bar-track"><div class="bar-fill cream" style="--h:88%;--bd:120ms"></div></div>
-                <span class="bar-lbl">Reels</span>
-              </div>
-              <div class="bar-col">
-                <span class="bar-val">8</span>
-                <div class="bar-track"><div class="bar-fill" style="--h:58%;--bd:180ms"></div></div>
-                <span class="bar-lbl">Teaser</span>
-              </div>
-              <div class="bar-col">
-                <span class="bar-val">5</span>
-                <div class="bar-track"><div class="bar-fill" style="--h:38%;--bd:240ms"></div></div>
-                <span class="bar-lbl">Film</span>
-              </div>
+      <div class="bo-bottom">
+        <div class="bo-card">
+          <strong style="font-size:14px">Deliverable Mix</strong>
+          <div class="bo-donut-wrap">
+            <div class="bo-donut">
+              <div class="bo-donut-num"><strong>${state.projects.length}</strong><span>FILMS</span></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+              <div><span style="color:#e4cfa0">●</span> Delivered <strong>60%</strong></div>
+              <div><span style="color:#4cc38a">●</span> In Editing <strong>20%</strong></div>
+              <div><span style="color:rgba(247,245,240,0.45)">●</span> Pending <strong>20%</strong></div>
             </div>
           </div>
         </div>
 
-        <div class="bottom-metrics">
-          <div class="b-metric"><span>Logged today</span><strong>6h<em>20m</em></strong></div>
-          <div class="b-metric"><span>Editors online</span><strong>4<em>/5</em></strong></div>
-          <div class="b-metric"><span>Ahead of plan</span><strong>14<em>%</em></strong></div>
-          <div class="b-metric"><span>Revisions open</span><strong>02<em>client</em></strong></div>
+        <div class="bo-card">
+          <div class="card-head">
+            <div>
+              <strong style="font-size:14px">Monthly Cashflow</strong>
+              <span style="display:block;font-size:11px;color:rgba(247,245,240,0.6)">12-mo total · Dec highlighted</span>
+            </div>
+            <span class="bo-chip active">Dec · ₹75k</span>
+          </div>
+          <div class="bo-cf-bars">
+            ${months
+              .map(
+                (m, i) => `
+              <div class="bo-cf-col">
+                <div class="bo-cf-track"><div class="bo-cf-fill ${i === 11 ? "gold" : ""}" style="height:${heights[i]}%"></div></div>
+                <span>${m}</span>
+              </div>`
+              )
+              .join("")}
+          </div>
         </div>
-      </article>
-
-      <!-- Right Two Signature Cream Cards -->
-      <div class="right-stack">
-        <article class="card cream cream-stat anim" style="--d:210ms">
-          <div class="card-head">
-            <div>
-              <h2 class="card-title">Render queue</h2>
-              <p class="card-sub">Exporting · 4K Master H.265</p>
-            </div>
-            <span class="card-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
-            </span>
-          </div>
-          <div class="cream-bottom">
-            <div>
-              <p class="card-sub" style="margin-bottom:6px">ETA · 38 min left</p>
-              <div class="cream-big" id="exportPct">${state.exportOn ? "62" : "00"}<em>%</em></div>
-            </div>
-            <div class="cream-controls">
-              <button class="toggle ${state.exportOn ? "on" : ""}" id="exportToggle" aria-label="Toggle render queue"></button>
-            </div>
-          </div>
-        </article>
-
-        <article class="card cream cream-stat anim" style="--d:280ms">
-          <div class="card-head">
-            <div>
-              <h2 class="card-title">Client showcase</h2>
-              <p class="card-sub">6 galleries · live preview</p>
-            </div>
-            <span class="card-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
-            </span>
-          </div>
-          <div class="cream-bottom">
-            <div>
-              <p class="card-sub" style="margin-bottom:6px">HTTPS · Role-isolated</p>
-              <div class="cream-big">${state.portalOn ? "24/7" : "OFF"}<em>${state.portalOn ? "live" : ""}</em></div>
-            </div>
-            <div class="cream-controls">
-              <button class="toggle ${state.portalOn ? "on" : ""}" id="portalToggle" aria-label="Toggle client showcase"></button>
-            </div>
-          </div>
-        </article>
       </div>
     </div>
   `;
@@ -925,13 +935,31 @@ function bindViewEvents() {
   const newProjBtn = document.getElementById("newProjBtn");
   if (newProjBtn) newProjBtn.addEventListener("click", openNewProjectModal);
 
-  document.querySelectorAll(".proj-chip[data-pick-proj]").forEach((btn) => {
+  document.querySelectorAll(".bo-story-row[data-pick-proj], .proj-chip[data-pick-proj]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.activeProjectId = btn.dataset.pickProj;
       saveLocal();
       renderView(false);
     });
   });
+
+  document.querySelectorAll(".bo-pill[data-filter], .bo-chip[data-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      btn.parentElement.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    });
+  });
+
+  const copyUpdateBtn = document.getElementById("copyUpdateBtn");
+  if (copyUpdateBtn) {
+    copyUpdateBtn.addEventListener("click", () => {
+      const ap = state.projects.find((p) => p.id === state.activeProjectId) || state.projects[0];
+      const pct = ap.total > 0 ? Math.min(100, Math.round((ap.done / ap.total) * 100)) : 0;
+      const msg = `${ap.name} update: ${pct}% completed (${ap.done}/${ap.total} cuts). Due ${ap.due}.`;
+      navigator.clipboard?.writeText(msg).catch(() => {});
+      showToast("Client update copied");
+    });
+  }
 
   const newInvBtn = document.getElementById("newInvBtn");
   if (newInvBtn) newInvBtn.addEventListener("click", openNewInvoiceModal);
