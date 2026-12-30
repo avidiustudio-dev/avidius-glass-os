@@ -116,7 +116,7 @@ function fmtLakhs(n) {
   return (Number(n || 0) / 100000).toFixed(2);
 }
 
-const TABS = ["overview", "projects", "showcase", "editors", "accounts"];
+const TABS = ["overview", "projects", "showcase", "editors", "accounts", "slideshow"];
 
 const ZONES = {
   main: {
@@ -1047,11 +1047,17 @@ function renderView() {
 
 function switchTab(next) {
   if (!TABS.includes(next)) return;
-  if (lxiOverlay && !lxiOverlay.hidden) closeSlideshow();
+  if (next === "slideshow") {
+    state.tab = "slideshow";
+    syncChrome();
+    openSlideshow(0);
+    return;
+  }
+  if (lxiOverlay && !lxiOverlay.hidden) closeSlideshow(false);
   if (next === state.tab) return;
   state.tab = next;
   syncChrome();
-  renderView(true);
+  renderView();
 }
 
 /* Global navigation listeners */
@@ -1163,7 +1169,7 @@ function openSlideshow(startIdx = 0) {
   lxiRaf = requestAnimationFrame(lxiTick);
 }
 
-function closeSlideshow() {
+function closeSlideshow(returnToOverview = false) {
   if (!lxiOverlay) return;
   lxiOverlay.hidden = true;
   lxiOverlay.classList.remove("is-fs");
@@ -1172,9 +1178,14 @@ function closeSlideshow() {
   if (document.fullscreenElement && document.exitFullscreen) {
     document.exitFullscreen().catch(() => {});
   }
+  if (returnToOverview && state.tab === "slideshow") {
+    state.tab = "overview";
+    syncChrome();
+    renderView();
+  }
 }
 
-document.getElementById("lxiBackBtn")?.addEventListener("click", closeSlideshow);
+document.getElementById("lxiBackBtn")?.addEventListener("click", () => closeSlideshow(true));
 document.getElementById("lxiExpand")?.addEventListener("click", () => {
   const fs = lxiOverlay.classList.toggle("is-fs");
   if (fs && document.documentElement.requestFullscreen) {
@@ -1196,11 +1207,11 @@ lxiBw?.addEventListener("click", () => {
   lxiBw.classList.toggle("active", bw);
   lxiBw.textContent = bw ? "B&W" : "CLR";
 });
-document.getElementById("lxiClose")?.addEventListener("click", closeSlideshow);
+document.getElementById("lxiClose")?.addEventListener("click", () => closeSlideshow(true));
 
 window.addEventListener("keydown", (e) => {
   if (!lxiOverlay || lxiOverlay.hidden) return;
-  if (e.key === "Escape") closeSlideshow();
+  if (e.key === "Escape") closeSlideshow(true);
   if (e.key === "ArrowRight") { lxiIndex += 1; lxiElapsed = 0; renderSlide(); }
   if (e.key === "ArrowLeft") { lxiIndex -= 1; lxiElapsed = 0; renderSlide(); }
   if (e.key === " ") {
