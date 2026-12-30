@@ -2288,6 +2288,18 @@ body[data-theme="lime"] .bg-vignette,
 body[data-theme="coral"] .bg-vignette {
   display: none;
 }
+body[data-theme="lime"] .bo-shell [style*="rgba(247,245,240"],
+body[data-theme="coral"] .bo-shell [style*="rgba(247,245,240"] {
+  color: var(--bo-muted) !important;
+}
+body[data-theme="lime"] .bo-shell [style*="color:#e4cfa0"],
+body[data-theme="coral"] .bo-shell [style*="color:#e4cfa0"] {
+  color: var(--bo-accent) !important;
+}
+body[data-theme="lime"] .glass-window.is-slideshow .topbar,
+body[data-theme="coral"] .glass-window.is-slideshow .topbar {
+  color: #f7f5f0;
+}
 .top-swatches { padding: 4px 6px; }
 @media (max-width: 1040px) { .top-swatches { display: none; } }
 
