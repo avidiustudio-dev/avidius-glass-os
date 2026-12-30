@@ -1273,7 +1273,55 @@ window.addEventListener("keydown", (e) => {
 
 /* Left dock play button opens Fullscreen Running Projects Slideshow */
 const autoPlayBtn = document.getElementById("autoPlayBtn");
-autoPlayBtn.addEventListener("click", () => openSlideshow(0));
+autoPlayBtn.addEventListener("click", () => {
+  state.tab = "slideshow";
+  syncChrome();
+  openSlideshow(0);
+  lxiOverlay.classList.add("is-fs");
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+});
+
+/* Unique Quick Actions on Left Floating Dock */
+document.getElementById("dockNewProject")?.addEventListener("click", openNewProjectModal);
+document.getElementById("dockNewInvoice")?.addEventListener("click", openNewInvoiceModal);
+document.getElementById("dockNewEditor")?.addEventListener("click", openNewEditorModal);
+document.getElementById("dockSync")?.addEventListener("click", async () => {
+  if (window.AvidiusCloud && window.AvidiusCloud.getCurrentUser()) {
+    try {
+      await window.AvidiusCloud.saveCloudState({
+        editMode: state.editMode,
+        exportOn: state.exportOn,
+        portalOn: state.portalOn,
+        selectedZone: state.selectedZone,
+        zoneMode: state.zoneMode,
+        deliverProgress: state.deliverProgress,
+        featuredLive: state.featuredLive,
+        showcaseSwitches: state.showcaseSwitches,
+        activeProjectId: state.activeProjectId,
+        activeEditorId: state.activeEditorId,
+        boTheme: state.boTheme,
+        projects: state.projects,
+        invoices: state.invoices,
+        editors: state.editors,
+      });
+      showToast("Cloud synced to Firestore");
+    } catch (_) {
+      showToast("Sync failed — check connection");
+    }
+  } else {
+    openAuthModal();
+  }
+});
+document.getElementById("dockThemeCycle")?.addEventListener("click", () => {
+  const idx = BO_THEMES.findIndex((t) => t.id === (state.boTheme || "golden"));
+  const next = BO_THEMES[(idx + 1) % BO_THEMES.length];
+  applyGlobalTheme(next.id);
+  saveLocal();
+  persistCloud();
+  showToast(`Theme → ${next.label.split(" (")[0]}`);
+});
 
 window.addEventListener("resize", moveNavSlider);
 
