@@ -540,17 +540,24 @@
 
   /* Expose + bind top-right Notification bell to open Studio Workspace (Revisions) */
   window.openAvidiusSuite = openSuiteModal;
+  /* Top bar buttons */
+  document.getElementById("topRevisionsBtn")?.addEventListener("click", () => openSuiteModal("revisions"));
+  document.getElementById("topReportsBtn")?.addEventListener("click", () => openSuiteModal("reports"));
   document.getElementById("notifBtn")?.addEventListener("click", (e) => {
     e.stopImmediatePropagation();
     openSuiteModal("revisions");
   });
-  /* Upgrade existing dock buttons to open full suite directly on the matching section */
+
+  /* Left dock buttons */
   document.getElementById("dockInquiries")?.addEventListener("click", (e) => {
     e.stopImmediatePropagation();
     openSuiteModal("inquiries");
   });
+  document.getElementById("dockStudios")?.addEventListener("click", () => openSuiteModal("studios"));
+  document.getElementById("dockExpenses")?.addEventListener("click", () => openSuiteModal("expenses"));
   document.getElementById("dockMusic")?.addEventListener("click", (e) => {
     e.stopImmediatePropagation();
     openSuiteModal("soundtrack");
   });
+  document.getElementById("dockSettings")?.addEventListener("click", () => openSuiteModal("settings"));
 })();
