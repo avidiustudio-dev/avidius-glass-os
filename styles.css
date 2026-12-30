@@ -1738,6 +1738,30 @@ html, body {
 }
 .ms-notes-area:focus { border-color: var(--cream); }
 
+.ms-yt-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: #000;
+}
+.ms-yt-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.ms-yt-empty {
+  padding: 14px 10px;
+  border-radius: 10px;
+  border: 1px dashed rgba(255,255,255,0.16);
+  font-size: 11px;
+  color: var(--ink-dim);
+  text-align: center;
+}
+
 /* Bottom Docked Transport Bar */
 .ms-transport {
   background: rgba(16, 17, 19, 0.86);

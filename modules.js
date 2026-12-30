@@ -54,7 +54,14 @@
     favorites: ["Kudmayi (Acoustic)", "Ranjha Reprise", "Arziyaan", "96 (Theme)"],
     customSongs: [],
     songNotes: {},
+    songYtUrls: {},
   };
+
+  function getYtId(url) {
+    if (!url) return "";
+    const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : "";
+  }
 
   const CATALOG_FUNCTIONS = [
     "All functions",
@@ -438,20 +445,33 @@
                 </div>
               </section>
 
-              <!-- Right Pane: Track Details & Editor Notes -->
+              <!-- Right Pane: Inline YouTube Player + Editor Notes -->
               <aside class="ms-pane">
-                <div class="ms-pane-head"><span>Editor notes</span><span>${now ? safe(now.mood) : ""}</span></div>
+                <div class="ms-pane-head"><span>Player &amp; notes</span><span>${now ? safe(now.mood) : ""}</span></div>
                 ${
                   now
-                    ? `<div style="font-size:12px">
-                        <strong style="display:block;font-size:14px">${safe(now.title)}</strong>
-                        <small style="color:var(--ink-dim)">${safe(now.artist || "")} · ${safe(now.fn)}</small>
-                      </div>
-                      <textarea class="ms-notes-area" id="msNoteArea" placeholder="Cue marks, beat drops, entry timestamps...">${safe(noteVal)}</textarea>
-                      <div style="display:flex;gap:6px">
-                        <a class="np-manual-btn" style="flex:1;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center" href="${ytUrl(now)}" target="_blank" rel="noopener">YouTube ↗</a>
-                        <button type="button" class="np-manual-btn" id="mCopyLinkBtn">Copy</button>
-                      </div>`
+                    ? (() => {
+                        const savedYt = extra.songYtUrls?.[now.title] || now.url || "";
+                        const vidId = getYtId(savedYt);
+                        return `<div style="font-size:12px">
+                          <strong style="display:block;font-size:13px">${safe(now.title)}</strong>
+                          <small style="color:var(--ink-dim)">${safe(now.artist || "")} · ${safe(now.fn)}</small>
+                        </div>
+                        ${
+                          vidId
+                            ? `<div class="ms-yt-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${vidId}?rel=0" title="${safe(now.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`
+                            : `<div class="ms-yt-empty">Paste a YouTube link below to play inline right here.</div>`
+                        }
+                        <div class="np-manual-row" style="margin-top:2px">
+                          <input type="url" id="msYtInp" value="${safe(savedYt)}" placeholder="Paste YouTube link..." style="height:32px;font-size:11px" />
+                          <button type="button" class="np-manual-btn" style="height:32px" id="msYtSaveBtn">Play</button>
+                        </div>
+                        <textarea class="ms-notes-area" style="min-height:64px" id="msNoteArea" placeholder="Cue marks, beat drops, entry timestamps...">${safe(noteVal)}</textarea>
+                        <div style="display:flex;gap:6px">
+                          <a class="np-manual-btn" style="flex:1;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center" href="${ytUrl(now)}" target="_blank" rel="noopener">Find on YouTube ↗</a>
+                          <button type="button" class="np-manual-btn" id="mCopyLinkBtn">Copy</button>
+                        </div>`;
+                      })()
                     : `<div class="suite-empty">Select a track</div>`
                 }
               </aside>
@@ -771,6 +791,21 @@
       form.querySelectorAll("[data-mfn]").forEach((b) =>
         b.addEventListener("click", () => { mFavOnly = false; mFn = b.dataset.mfn; mActiveIdx = 0; render("soundtrack"); })
       );
+      document.getElementById("msYtSaveBtn")?.addEventListener("click", () => {
+        const sg = getShownSongs()[mActiveIdx];
+        const raw = (document.getElementById("msYtInp")?.value || "").trim();
+        if (!sg || !raw) return;
+        const vid = getYtId(raw);
+        if (!vid) {
+          notify("Paste a valid YouTube link");
+          return;
+        }
+        if (!extra.songYtUrls) extra.songYtUrls = {};
+        extra.songYtUrls[sg.title] = raw;
+        saveExtra();
+        render("soundtrack");
+        notify("YouTube video ready inline");
+      });
       document.getElementById("msNoteArea")?.addEventListener("input", (ev) => {
         const sg = getShownSongs()[mActiveIdx];
         if (!sg) return;
