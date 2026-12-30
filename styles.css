@@ -164,12 +164,13 @@ html, body {
   margin: 2px 0;
 }
 
-/* Main Glass Window (compact balanced fit) */
+/* Main Glass Window (ONE locked size across ALL 6 tabs) */
 .glass-window {
   position: relative;
   overflow: hidden;
   width: min(1240px, calc(100vw - 110px));
-  min-height: 0;
+  height: min(740px, calc(100vh - 48px));
+  min-height: 600px;
   border-radius: var(--radius-window);
   background: var(--glass-shell);
   border: 1px solid var(--glass-border);
@@ -328,12 +329,17 @@ html, body {
   50%      { box-shadow: 0 0 0 7px rgba(142, 224, 164, 0.06); }
 }
 
-/* View Container */
+/* View Container (scrolls internally so outer window never resizes) */
 .view-container {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.18) transparent;
 }
 .view-container[hidden] {
   display: none !important;
