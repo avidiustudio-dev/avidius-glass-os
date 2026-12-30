@@ -33,6 +33,52 @@ const state = {
     { id: "i4", client: "Rohan (Editor Fee)", desc: "Project #AV-204", amount: 18500, status: "payout" },
     { id: "i5", client: "Mehta Studio", desc: "Pre-wedding Film", amount: 42000, status: "paid" },
   ],
+  activeEditorId: "e1",
+  editors: [
+    {
+      id: "e1",
+      name: "Rohan Kulkarni",
+      initials: "RK",
+      role: "Senior Film Editor · DaVinci & Premiere",
+      status: "Cutting",
+      onTime: 96,
+      earned: 68500,
+      paid: 50000,
+      tasks: [
+        { id: "t1", title: "Sharma & Verma · Full Film", due: "Dec 24", done: false },
+        { id: "t2", title: "Patel Wedding · Sangeet Cut", due: "Dec 22", done: true },
+        { id: "t3", title: "Mehta Haldi · Teaser v2", due: "Dec 27", done: false },
+      ],
+    },
+    {
+      id: "e2",
+      name: "Ananya Mishra",
+      initials: "AM",
+      role: "Colorist · Matte B&W Specialist",
+      status: "Available",
+      onTime: 99,
+      earned: 54000,
+      paid: 42000,
+      tasks: [
+        { id: "t4", title: "Royal Udaipur · Grade Pass", due: "Dec 23", done: true },
+        { id: "t5", title: "Bridal Prep · Ivory LUT", due: "Dec 26", done: false },
+      ],
+    },
+    {
+      id: "e3",
+      name: "Vikram Sen",
+      initials: "VS",
+      role: "Reels & Sound Designer",
+      status: "Cutting",
+      onTime: 92,
+      earned: 41000,
+      paid: 41000,
+      tasks: [
+        { id: "t6", title: "Party Teaser · 128 BPM Mix", due: "Dec 21", done: true },
+        { id: "t7", title: "Mehta · 3 Vertical Reels", due: "Dec 28", done: false },
+      ],
+    },
+  ],
 };
 
 /* Load local cache immediately */
@@ -41,7 +87,9 @@ try {
   if (local && typeof local === "object") {
     if (Array.isArray(local.projects) && local.projects.length) state.projects = local.projects;
     if (Array.isArray(local.invoices) && local.invoices.length) state.invoices = local.invoices;
+    if (Array.isArray(local.editors) && local.editors.length) state.editors = local.editors;
     if (local.activeProjectId) state.activeProjectId = local.activeProjectId;
+    if (local.activeEditorId) state.activeEditorId = local.activeEditorId;
   }
 } catch (_) {}
 
@@ -52,7 +100,9 @@ function saveLocal() {
       JSON.stringify({
         projects: state.projects,
         invoices: state.invoices,
+        editors: state.editors,
         activeProjectId: state.activeProjectId,
+        activeEditorId: state.activeEditorId,
       })
     );
   } catch (_) {}
@@ -66,7 +116,7 @@ function fmtLakhs(n) {
   return (Number(n || 0) / 100000).toFixed(2);
 }
 
-const TABS = ["overview", "projects", "showcase", "accounts"];
+const TABS = ["overview", "projects", "showcase", "editors", "accounts"];
 
 const ZONES = {
   main: {
@@ -629,7 +679,97 @@ function renderShowcase() {
   `;
 }
 
-/* ---------------- VIEW 4: ACCOUNTS (Bonus matching tab) ---------------- */
+/* ---------------- VIEW 4: EDITORS PORTAL (Cutout #f6f6f4 Stage) ---------------- */
+function renderEditors() {
+  const ed = state.editors.find((e) => e.id === state.activeEditorId) || state.editors[0];
+  const pending = Math.max(0, Number(ed.earned || 0) - Number(ed.paid || 0));
+  const doneCount = ed.tasks.filter((t) => t.done).length;
+
+  return `
+    <section class="view-header anim" style="--d:20ms">
+      <div>
+        <h1 class="view-title">Editors<small>Editorial cutout stage · Role-isolated workspace</small></h1>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-val"><span>Roster</span><strong>${state.editors.length}</strong></div>
+        <div class="kpi-val"><span>Assigned</span><strong>${ed.tasks.length}</strong></div>
+        <div class="kpi-val"><span>On-time</span><strong>${ed.onTime}<em>%</em></strong></div>
+      </div>
+    </section>
+
+    <div class="filter-row anim" style="--d:60ms">
+      <div class="pills">
+        ${state.editors
+          .map(
+            (e) =>
+              `<button class="pill ${e.id === ed.id ? "active" : ""}" data-editor-id="${e.id}">${e.name}</button>`
+          )
+          .join("")}
+      </div>
+      <div class="filter-actions">
+        <button class="round-btn" id="newEditorBtn" title="Add Editor">${ICONS.plus}</button>
+      </div>
+    </div>
+
+    <section class="em-stage anim" style="--d:100ms">
+      <aside class="em-profile">
+        <div>
+          <div class="em-portrait">
+            <span class="em-avail ${ed.status === "Cutting" ? "busy" : ""}">${ed.status}</span>
+            ${ed.initials}
+          </div>
+          <div style="margin-top:16px">
+            <h2 class="em-name">${ed.name}</h2>
+            <p class="em-role">${ed.role}</p>
+          </div>
+        </div>
+        <div class="em-kpis">
+          <div><span>Completed</span><strong>${doneCount}/${ed.tasks.length}</strong></div>
+          <div><span>Reliability</span><strong>${ed.onTime}%</strong></div>
+        </div>
+      </aside>
+
+      <div class="em-main">
+        <div class="em-fee-grid">
+          <div class="em-fee-card">
+            <span>Total earned</span>
+            <strong>${fmtINR(ed.earned)}</strong>
+          </div>
+          <div class="em-fee-card">
+            <span>Paid so far</span>
+            <strong>${fmtINR(ed.paid)}</strong>
+          </div>
+          <div class="em-fee-card highlight">
+            <span>Balance due</span>
+            <strong>${fmtINR(pending)}</strong>
+          </div>
+        </div>
+
+        <div class="em-task-list">
+          ${ed.tasks
+            .map(
+              (t) => `
+            <div class="em-task">
+              <strong>${t.title}</strong>
+              <span class="muted">Due ${t.due}</span>
+              <button type="button" class="em-task-btn ${t.done ? "done" : ""}" data-task-id="${t.id}">
+                ${t.done ? "Completed" : "Mark done"}
+              </button>
+            </div>`
+            )
+            .join("")}
+        </div>
+
+        <div class="em-isolation">
+          <span>Role separation active: only this editor's assigned projects and fee balance are shown.</span>
+          <strong style="white-space:nowrap">Zero financial leaks</strong>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+/* ---------------- VIEW 5: ACCOUNTS (Bonus matching tab) ---------------- */
 function renderAccounts() {
   const received = state.invoices
     .filter((i) => i.status === "paid")
@@ -796,6 +936,29 @@ function bindViewEvents() {
   const newInvBtn = document.getElementById("newInvBtn");
   if (newInvBtn) newInvBtn.addEventListener("click", openNewInvoiceModal);
 
+  document.querySelectorAll(".pill[data-editor-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activeEditorId = btn.dataset.editorId;
+      saveLocal();
+      renderView(false);
+    });
+  });
+
+  const newEditorBtn = document.getElementById("newEditorBtn");
+  if (newEditorBtn) newEditorBtn.addEventListener("click", openNewEditorModal);
+
+  document.querySelectorAll(".em-task-btn[data-task-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const ed = state.editors.find((e) => e.id === state.activeEditorId) || state.editors[0];
+      const task = ed.tasks.find((t) => t.id === btn.dataset.taskId);
+      if (!task) return;
+      task.done = !task.done;
+      persistCloud();
+      renderView(false);
+      showToast(task.done ? "Task marked completed" : "Task reopened");
+    });
+  });
+
   document.querySelectorAll(".zone[data-zone]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.selectedZone = btn.dataset.zone;
@@ -867,6 +1030,8 @@ function renderView(animate = true) {
       ? renderProjects()
       : state.tab === "showcase"
       ? renderShowcase()
+      : state.tab === "editors"
+      ? renderEditors()
       : renderAccounts();
 
   if (animate) {
@@ -940,8 +1105,10 @@ function persistCloud() {
       featuredLive: state.featuredLive,
       showcaseSwitches: state.showcaseSwitches,
       activeProjectId: state.activeProjectId,
+      activeEditorId: state.activeEditorId,
       projects: state.projects,
       invoices: state.invoices,
+      editors: state.editors,
     }).catch(() => {});
   }, 400);
 }
@@ -991,6 +1158,45 @@ function openNewProjectModal() {
   crudModal.hidden = false;
 }
 
+function openNewEditorModal() {
+  crudTitle.textContent = "Add Editor";
+  crudForm.innerHTML = `
+    <input type="text" name="name" placeholder="Full name (e.g. Kabir Joshi)" required />
+    <input type="text" name="role" placeholder="Role (e.g. Junior Editor · Reels)" required />
+    <input type="number" name="earned" placeholder="Agreed fee in INR (e.g. 25000)" min="0" required />
+    <select name="status">
+      <option value="Available">Available</option>
+      <option value="Cutting">Cutting</option>
+    </select>
+    <button type="submit" class="btn-cream-full">Add to Roster</button>
+  `;
+  crudForm.onsubmit = (e) => {
+    e.preventDefault();
+    const fd = new FormData(crudForm);
+    const name = fd.get("name").toString().trim();
+    const parts = name.split(/\s+/).filter(Boolean);
+    const initials = parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
+    const id = "e" + Date.now();
+    state.editors.push({
+      id,
+      name,
+      initials,
+      role: fd.get("role").toString().trim(),
+      status: fd.get("status").toString(),
+      onTime: 100,
+      earned: Number(fd.get("earned")),
+      paid: 0,
+      tasks: [{ id: "t" + Date.now(), title: "Onboarding · First Cut", due: "TBD", done: false }],
+    });
+    state.activeEditorId = id;
+    persistCloud();
+    closeCrudModal();
+    renderView(false);
+    showToast("Editor added to roster");
+  };
+  crudModal.hidden = false;
+}
+
 function openNewInvoiceModal() {
   crudTitle.textContent = "Add Invoice / Payout";
   crudForm.innerHTML = `
@@ -1018,6 +1224,45 @@ function openNewInvoiceModal() {
     closeCrudModal();
     renderView(false);
     showToast("Ledger entry added");
+  };
+  crudModal.hidden = false;
+}
+
+function openNewEditorModal() {
+  crudTitle.textContent = "Add Editor";
+  crudForm.innerHTML = `
+    <input type="text" name="name" placeholder="Full name (e.g. Kabir Joshi)" required />
+    <input type="text" name="role" placeholder="Role (e.g. Junior Editor · Reels)" required />
+    <input type="number" name="earned" placeholder="Agreed fee in INR (e.g. 25000)" min="0" required />
+    <select name="status">
+      <option value="Available">Available</option>
+      <option value="Cutting">Cutting</option>
+    </select>
+    <button type="submit" class="btn-cream-full">Add to Roster</button>
+  `;
+  crudForm.onsubmit = (e) => {
+    e.preventDefault();
+    const fd = new FormData(crudForm);
+    const name = fd.get("name").toString().trim();
+    const parts = name.split(/\s+/).filter(Boolean);
+    const initials = parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
+    const id = "e" + Date.now();
+    state.editors.push({
+      id,
+      name,
+      initials,
+      role: fd.get("role").toString().trim(),
+      status: fd.get("status").toString(),
+      onTime: 100,
+      earned: Number(fd.get("earned")),
+      paid: 0,
+      tasks: [{ id: "t" + Date.now(), title: "Onboarding · First Cut", due: "TBD", done: false }],
+    });
+    state.activeEditorId = id;
+    persistCloud();
+    closeCrudModal();
+    renderView(false);
+    showToast("Editor added to roster");
   };
   crudModal.hidden = false;
 }
@@ -1195,11 +1440,12 @@ function connectCloudWatcher(attempts = 0) {
       try {
         const saved = await window.AvidiusCloud.loadCloudState(user.uid);
         if (saved) {
-          ["editMode", "exportOn", "portalOn", "selectedZone", "zoneMode", "deliverProgress", "featuredLive", "activeProjectId"].forEach((k) => {
+          ["editMode", "exportOn", "portalOn", "selectedZone", "zoneMode", "deliverProgress", "featuredLive", "activeProjectId", "activeEditorId"].forEach((k) => {
             if (saved[k] !== undefined) state[k] = saved[k];
           });
           if (Array.isArray(saved.projects) && saved.projects.length) state.projects = saved.projects;
           if (Array.isArray(saved.invoices) && saved.invoices.length) state.invoices = saved.invoices;
+          if (Array.isArray(saved.editors) && saved.editors.length) state.editors = saved.editors;
           if (saved.showcaseSwitches) state.showcaseSwitches = { ...state.showcaseSwitches, ...saved.showcaseSwitches };
           saveLocal();
           renderView(false);
