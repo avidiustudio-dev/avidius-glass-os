@@ -198,14 +198,15 @@
     window.__modToastT = setTimeout(() => el.classList.remove("show"), 2000);
   }
 
-  /* Reusable wide Glass OS modal */
+  /* Render focused module directly INSIDE #viewContainer (NO separate popup modal!) */
   function openSuiteModal(activeSection = "revisions", solo = false) {
-    const modal = document.getElementById("crudModal");
-    const title = document.getElementById("crudTitle");
-    const sub = document.getElementById("crudSub");
-    const form = document.getElementById("crudForm");
-    if (!modal || !form) return;
-    modal.querySelector(".auth-card")?.classList.add("wide", "suite-wide");
+    const view = document.getElementById("viewContainer");
+    const lxi = document.getElementById("lxiOverlay");
+    const crud = document.getElementById("crudModal");
+    if (!view) return;
+    if (crud) crud.hidden = true;
+    if (lxi) { lxi.hidden = true; lxi.classList.remove("is-fs"); }
+    view.hidden = false;
 
     const sections = [
       ["revisions", "Revisions"],
@@ -219,23 +220,17 @@
     ];
 
     const soloTitles = {
-      soundtrack: ["Wedding Music Library", "Curated tracks by wedding function and mood."],
-      inquiries: ["Inquiries & Bookings", "Leads pipeline and WhatsApp follow-ups."],
-      studios: ["Partner Studios", "Studio directory and rate notes."],
-      expenses: ["Expenses Tracker", "Business and reimbursable studio costs."],
-      revisions: ["Revisions & Feedback", "Open corrections and Premiere checklist."],
-      reports: ["Reports & Targets", "Season revenue, cashflow and targets."],
-      settings: ["Settings & Trash", "Studio details, UPI ID, backups and restore."],
+      soundtrack: ["Music Library", "Curated tracks by wedding function and mood."],
+      inquiries: ["Inquiries", "Leads pipeline and WhatsApp follow-ups."],
+      studios: ["Studios", "Partner studio directory and rate notes."],
+      expenses: ["Expenses", "Business and reimbursable studio costs."],
+      revisions: ["Revisions", "Open corrections and Premiere checklist."],
+      reports: ["Reports", "Season revenue, cashflow and targets."],
+      settings: ["Settings", "Studio details, UPI ID, backups and trash."],
     };
 
     function render(sec) {
-      if (solo && soloTitles[sec]) {
-        title.textContent = soloTitles[sec][0];
-        sub.textContent = soloTitles[sec][1];
-      } else {
-        title.textContent = "Studio Workspace";
-        sub.textContent = "All AVIDIUS tools · Saved locally and synced to Firebase.";
-      }
+      const [hTitle, hSub] = soloTitles[sec] || ["Studio Workspace", "All AVIDIUS tools."];
       const nav = solo
         ? ""
         : `<div class="suite-tabs">${sections
@@ -475,8 +470,18 @@
           </div>`;
       }
 
-      form.innerHTML = nav + body;
-      form.onsubmit = (e) => e.preventDefault();
+      view.innerHTML = `
+        <section class="view-header anim" style="--d:20ms">
+          <div>
+            <h1 class="view-title">${hTitle}<small>${hSub}</small></h1>
+          </div>
+        </section>
+        <div class="card" style="flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden">
+          ${nav}
+          <div style="flex:1;overflow-y:auto;min-height:0">${body}</div>
+        </div>
+      `;
+      const form = view;
 
       /* Nav switches */
       form.querySelectorAll("[data-suite-tab]").forEach((b) =>
@@ -813,7 +818,6 @@
     }
 
     render(activeSection);
-    modal.hidden = false;
   }
 
   /* Expose + bind top-right Notification bell to open Studio Workspace (Revisions) */
