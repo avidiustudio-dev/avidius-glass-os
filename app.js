@@ -256,8 +256,9 @@ function renderOverview() {
   const theme = state.boTheme || "golden";
   const ap = state.projects.find((p) => p.id === state.activeProjectId) || state.projects[0];
   const pct = ap.total > 0 ? Math.min(100, Math.round((ap.done / ap.total) * 100)) : 0;
-  const heroBg =
-    LXI_BACKDROPS[Math.max(0, state.projects.indexOf(ap)) % LXI_BACKDROPS.length] || LXI_BACKDROPS[0];
+  const heroBg = ap.photo
+    ? `url('${ap.photo}')`
+    : LXI_BACKDROPS[Math.max(0, state.projects.indexOf(ap)) % LXI_BACKDROPS.length] || LXI_BACKDROPS[0];
   const received = state.invoices
     .filter((i) => i.status === "paid")
     .reduce((s, i) => s + Number(i.amount || 0), 0);
@@ -1179,7 +1180,7 @@ function renderSlide() {
   lxiSub.textContent = `${p.sub} · ${p.done}/${p.total} cuts`;
   lxiBarFill.style.width = `${pct}%`;
   lxiPct.textContent = `${pct}%`;
-  lxiBackdrop.style.backgroundImage = LXI_BACKDROPS[lxiIndex % LXI_BACKDROPS.length];
+  lxiBackdrop.style.backgroundImage = p.photo ? `url('${p.photo}')` : LXI_BACKDROPS[lxiIndex % LXI_BACKDROPS.length];
 
   lxiDots.innerHTML = list
     .map((_, i) => `<button type="button" class="lxi-dot ${i === lxiIndex ? "active" : ""}" data-lxi-dot="${i}" aria-label="Slide ${i + 1}"></button>`)
@@ -1407,7 +1408,10 @@ const crudForm = document.getElementById("crudForm");
 const crudCloseBtn = document.getElementById("crudCloseBtn");
 
 function closeCrudModal() {
-  if (crudModal) crudModal.hidden = true;
+  if (crudModal) {
+    crudModal.hidden = true;
+    crudModal.querySelector(".auth-card")?.classList.remove("wide");
+  }
 }
 if (crudCloseBtn) crudCloseBtn.addEventListener("click", closeCrudModal);
 if (crudModal) {
@@ -1417,30 +1421,179 @@ if (crudModal) {
 }
 
 function openNewProjectModal() {
-  crudTitle.textContent = "New Wedding Project";
+  crudTitle.textContent = "New wedding project";
+  document.getElementById("crudSub").textContent = "Your draft saves locally and syncs to Firebase when signed in.";
+  crudModal.querySelector(".auth-card")?.classList.add("wide");
+
+  const editorOpts = [
+    "Satish Tiwari",
+    ...state.editors.map((e) => e.name),
+  ].map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+
+  const baseFuncs = ["Full Wedding", "Haldi", "Mehndi", "Wedding", "Reception", "Sangeet", "Highlights"];
+
   crudForm.innerHTML = `
-    <input type="text" name="name" placeholder="Couple / Client name (e.g. Kapoor &amp; Singh)" required />
-    <input type="text" name="sub" placeholder="Deliverables &amp; team (e.g. 2 films · 2 editors)" required />
-    <input type="text" name="due" placeholder="Due date (e.g. Jan 12)" required />
-    <button type="submit" class="btn-cream-full">Save Project</button>
+    <div class="np-grid">
+      <div class="np-field">
+        <label>Couple / project name</label>
+        <input type="text" name="name" placeholder="e.g. Aarav &amp; Meera" required />
+      </div>
+      <div class="np-field">
+        <label>Studio</label>
+        <select name="studio">
+          <option value="AVIDIUS Studio">AVIDIUS Studio</option>
+          <option value="Momment Innovator">Momment Innovator</option>
+          <option value="Direct Client">Direct Client</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="np-field">
+        <label>Editing start date</label>
+        <input type="date" name="startDate" />
+      </div>
+      <div class="np-field">
+        <label>Delivery deadline</label>
+        <input type="date" name="dueDate" />
+      </div>
+      <div class="np-field">
+        <label>Studio amount (₹)</label>
+        <input type="number" name="studioAmount" placeholder="0" min="0" value="0" />
+      </div>
+      <div class="np-field">
+        <label>Project type</label>
+        <select name="projectType">
+          <option value="Wedding film">Wedding film</option>
+          <option value="Highlight + Teaser">Highlight + Teaser</option>
+          <option value="Reels Package">Reels Package</option>
+          <option value="Pre-wedding">Pre-wedding</option>
+          <option value="Full Documentary">Full Documentary</option>
+        </select>
+      </div>
+      <div class="np-field">
+        <label>Assign editor</label>
+        <select name="editor">${editorOpts}</select>
+      </div>
+      <div class="np-field">
+        <label>Editor fee (₹)</label>
+        <input type="number" name="editorFee" id="npEditorFee" min="0" value="0" />
+      </div>
+
+      <div class="np-field full">
+        <label>Functions</label>
+        <div class="np-funcs" id="npFuncs">
+          ${baseFuncs.map((f) => `<label class="np-fn"><input type="checkbox" name="funcs" value="${esc(f)}" />${esc(f)}</label>`).join("")}
+        </div>
+        <div class="np-manual-row">
+          <input type="text" id="npManualInput" placeholder="+ Manual function (e.g. Ring Ceremony)" />
+          <button type="button" class="np-manual-btn" id="npManualAddBtn">Add</button>
+        </div>
+      </div>
+
+      <div class="np-field full">
+        <div class="np-summary">
+          <span>Select only the functions each editor will work on.</span>
+          <span>Total editor fees <strong id="npFeeTotal">₹0</strong></span>
+        </div>
+      </div>
+
+      <div class="np-field full">
+        <label class="np-photo-drop">
+          <span id="npPhotoLabel">+ Add couple photo (JPG, PNG or WebP · up to 10 MB)</span>
+          <span class="chip">Browse</span>
+          <input type="file" name="photo" id="npPhotoInput" accept="image/jpeg,image/png,image/webp" />
+        </label>
+      </div>
+    </div>
+
+    <div class="np-actions">
+      <button type="button" class="auth-demo-btn" id="npCancelBtn">Cancel</button>
+      <button type="submit" class="btn-cream-full">Create project</button>
+    </div>
   `;
+
+  let uploadedPhoto = "";
+  const feeInput = document.getElementById("npEditorFee");
+  const feeTotal = document.getElementById("npFeeTotal");
+  feeInput?.addEventListener("input", () => {
+    feeTotal.textContent = fmtINR(Number(feeInput.value || 0));
+  });
+
+  document.getElementById("npManualAddBtn")?.addEventListener("click", () => {
+    const inp = document.getElementById("npManualInput");
+    const val = (inp?.value || "").trim();
+    if (!val) return;
+    const lbl = document.createElement("label");
+    lbl.className = "np-fn";
+    lbl.innerHTML = `<input type="checkbox" name="funcs" value="${esc(val)}" checked />${esc(val)}`;
+    document.getElementById("npFuncs")?.appendChild(lbl);
+    inp.value = "";
+  });
+
+  document.getElementById("npPhotoInput")?.addEventListener("change", (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      showToast("Photo must be under 10 MB");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      uploadedPhoto = String(reader.result || "");
+      document.getElementById("npPhotoLabel").textContent = `Photo selected: ${file.name}`;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("npCancelBtn")?.addEventListener("click", closeCrudModal);
+
   crudForm.onsubmit = (e) => {
     e.preventDefault();
     const fd = new FormData(crudForm);
+    const funcs = fd.getAll("funcs").map((x) => x.toString());
+    const rawDue = (fd.get("dueDate") || "").toString();
+    const dueLabel = rawDue
+      ? new Date(rawDue + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+      : "TBD";
+    const studio = (fd.get("studio") || "AVIDIUS Studio").toString();
+    const pType = (fd.get("projectType") || "Wedding film").toString();
+    const editor = (fd.get("editor") || "Satish Tiwari").toString();
+    const studioAmt = Number(fd.get("studioAmount") || 0);
+    const editorFee = Number(fd.get("editorFee") || 0);
     const id = "p" + Date.now();
+
     state.projects.unshift({
       id,
       name: fd.get("name").toString().trim(),
-      sub: fd.get("sub").toString().trim(),
-      due: fd.get("due").toString().trim(),
+      studio,
+      projectType: pType,
+      startDate: (fd.get("startDate") || "").toString(),
+      dueDate: rawDue,
+      due: dueLabel,
+      studioAmount: studioAmt,
+      editor,
+      editorFee,
+      functions: funcs,
+      photo: uploadedPhoto || "",
+      sub: `${pType} · ${funcs.length ? funcs.length + " functions" : "Full scope"} · ${editor}`,
       done: 0,
-      total: 12,
+      total: Math.max(4, funcs.length || 4),
     });
+
+    if (studioAmt > 0) {
+      state.invoices.unshift({
+        id: "i" + Date.now(),
+        client: fd.get("name").toString().trim(),
+        desc: `${pType} (${studio})`,
+        amount: studioAmt,
+        status: "due",
+      });
+    }
+
     state.activeProjectId = id;
     persistCloud();
     closeCrudModal();
-    renderView(false);
-    showToast("Project saved");
+    renderView();
+    showToast("Project created");
   };
   crudModal.hidden = false;
 }
