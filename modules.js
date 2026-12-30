@@ -51,8 +51,92 @@
       targetProjects: 15,
       targetRevenue: 500000,
     },
-    favorites: ["Kudmayi (Acoustic)", "Ranjha Reprise"],
+    favorites: ["Kudmayi (Acoustic)", "Ranjha Reprise", "Arziyaan", "96 (Theme)"],
+    customSongs: [],
   };
+
+  const CATALOG_FUNCTIONS = [
+    "All functions",
+    "Pre-Wedding",
+    "Engagement",
+    "Mehendi",
+    "Sangeet",
+    "Baraat",
+    "Groom Entry",
+    "Bride entry",
+    "Varmala",
+    "Pheras",
+    "Wedding",
+    "Bidaai",
+    "Reception",
+    "Same Day Edit",
+  ];
+
+  const CATALOG_MOODS = ["All moods", "Romantic", "Emotional", "Royal", "Sufi", "Party", "Cinematic"];
+
+  const CATALOG_SONGS = [
+    { title: "Alfaaz", artist: "Hamza Malik", fn: "Pre-Wedding", mood: "Romantic" },
+    { title: "All That's Left (Cinematic)", artist: "Voyageur", fn: "Pre-Wedding", mood: "Romantic" },
+    { title: "Andes", artist: "Max LL", fn: "Pre-Wedding", mood: "Romantic" },
+    { title: "Arrival", artist: "HEALER", fn: "Pre-Wedding", mood: "Romantic" },
+    { title: "Baavre Ho Gaye", artist: "Suzonn", fn: "Pre-Wedding", mood: "Romantic" },
+    { title: "Haareya", artist: "Arijit Singh", fn: "Pre-Wedding", mood: "Romantic" },
+    { title: "A Thousand Years", artist: "JohnMichaelHowell", fn: "Engagement", mood: "Romantic" },
+    { title: "Aarzu", artist: "Noor, Khan Madhurxo", fn: "Engagement", mood: "Romantic" },
+    { title: "Agar Ho Tum Reprise", artist: "Adarsh Rao", fn: "Engagement", mood: "Romantic" },
+    { title: "Ammiye", artist: "T-Series", fn: "Engagement", mood: "Romantic" },
+    { title: "96 (Theme)", artist: "Govind Vasantha", fn: "Bride entry", mood: "Romantic" },
+    { title: "Agar Ho Tum Reprise", artist: "Adarsh Rao", fn: "Bride entry", mood: "Romantic" },
+    { title: "Aisa Milan", artist: "Release", fn: "Bride entry", mood: "Romantic" },
+    { title: "Arziyaan", artist: "The Wedding Filmer", fn: "Bride entry", mood: "Romantic" },
+    { title: "Baagay", artist: "The Wedding Filmer", fn: "Mehendi", mood: "Party" },
+    { title: "Beawar", artist: "Raniwala 1881", fn: "Mehendi", mood: "Party" },
+    { title: "Khayaal", artist: "Lost Stories", fn: "Mehendi", mood: "Party" },
+    { title: "Malang", artist: "Noor Chahal", fn: "Mehendi", mood: "Party" },
+    { title: "Mehendi", artist: "Aishwarya Bhandari Official", fn: "Mehendi", mood: "Party" },
+    { title: "9XM House of Dance Set 7", artist: "DJ Shilpi Sharma", fn: "Sangeet", mood: "Party" },
+    { title: "Ae Ajnabee", artist: "Aditya Rikhari, Ravator, Kutle Khan", fn: "Sangeet", mood: "Party" },
+    { title: "Aao Ri Sajni", artist: "Adarsh Ajmera", fn: "Same Day Edit", mood: "Party" },
+    { title: "Agar Ho Tum Reprise", artist: "Adarsh Rao", fn: "Same Day Edit", mood: "Party" },
+    { title: "Aisa Milan", artist: "Release", fn: "Same Day Edit", mood: "Party" },
+    { title: "Andes", artist: "Max LL", fn: "Same Day Edit", mood: "Party" },
+    { title: "A Life Worth Living (Kesariyo)", artist: "Shashwat Sachdev, Chotu Khan", fn: "Baraat", mood: "Royal" },
+    { title: "Aroma", artist: "Diljit Dosanjh", fn: "Baraat", mood: "Royal" },
+    { title: "Beriaan", artist: "Hari & Sukhmani", fn: "Baraat", mood: "Royal" },
+    { title: "Bin Tere", artist: "Tanishk Bagchi", fn: "Baraat", mood: "Royal" },
+    { title: "DESAAN DA RAJA", artist: "Abhinav Mishra World", fn: "Baraat", mood: "Royal" },
+    { title: "Anuv Jain X Lost Stories", artist: "Coke Studio India", fn: "Groom Entry", mood: "Royal" },
+    { title: "Haske chali lado rani", artist: "Maanya", fn: "Groom Entry", mood: "Royal" },
+    { title: "Ishq Da Chehra", artist: "T-Series", fn: "Groom Entry", mood: "Royal" },
+    { title: "Kashni", artist: "Omega Originals", fn: "Groom Entry", mood: "Royal" },
+    { title: "Aao Ri Sajni", artist: "Adarsh Ajmera", fn: "Varmala", mood: "Royal" },
+    { title: "Aao Ri Sajni", artist: "Shubham Saurabh Music", fn: "Varmala", mood: "Royal" },
+    { title: "Ae Ajnabee", artist: "Aditya Rikhari, Ravator, Kutle Khan", fn: "Varmala", mood: "Royal" },
+    { title: "Agar Ho Tum Reprise", artist: "Adarsh Rao", fn: "Varmala", mood: "Royal" },
+    { title: "Aahista Aahista", artist: "Raahi", fn: "Pheras", mood: "Cinematic" },
+    { title: "Arziyaan", artist: "The Wedding Filmer", fn: "Pheras", mood: "Cinematic" },
+    { title: "Baag Sunehra (Bridal Version)", artist: "Lost Stories", fn: "Pheras", mood: "Cinematic" },
+    { title: "Buddham Saranam Gacchami", artist: "Gaurav Raina", fn: "Pheras", mood: "Cinematic" },
+    { title: "Darmiyaan", artist: "T-Series", fn: "Pheras", mood: "Cinematic" },
+    { title: "Aahista Aahista", artist: "Raahi", fn: "Wedding", mood: "Cinematic" },
+    { title: "Andes", artist: "Max LL", fn: "Wedding", mood: "Cinematic" },
+    { title: "Anuv Jain X Lost Stories", artist: "Coke Studio India", fn: "Wedding", mood: "Cinematic" },
+    { title: "Arziyaan", artist: "The Wedding Filmer", fn: "Wedding", mood: "Cinematic" },
+    { title: "Aarzu", artist: "Noor, Khan Madhurxo", fn: "Reception", mood: "Cinematic" },
+    { title: "Ae Ajnabee", artist: "Aditya Rikhari, Ravator, Kutle Khan", fn: "Reception", mood: "Cinematic" },
+    { title: "Back To Black (Afro Edit)", artist: "VESCU", fn: "Reception", mood: "Cinematic" },
+    { title: "Beriaan", artist: "Hari & Sukhmani", fn: "Reception", mood: "Cinematic" },
+    { title: "96 (Theme)", artist: "Govind Vasantha", fn: "Bidaai", mood: "Emotional" },
+    { title: "Betiyan", artist: "Shelly Khatri Taluja", fn: "Bidaai", mood: "Emotional" },
+    { title: "Bidaai", artist: "Warner Music India", fn: "Bidaai", mood: "Emotional" },
+    { title: "Maaye Ni", artist: "SonyMusicIndiaVEVO", fn: "Bidaai", mood: "Emotional" },
+    { title: "Shagnaa", artist: "Neeti Mohan", fn: "Bidaai", mood: "Emotional" },
+  ];
+
+  let mFn = "All functions";
+  let mMood = "All moods";
+  let mFavOnly = false;
+  let mQuery = "";
 
   function loadExtra() {
     try {
@@ -271,29 +355,43 @@
             <button type="button" class="np-manual-btn" id="csvExportBtn">Export Ledger CSV</button>
           </div>`;
       } else if (sec === "soundtrack") {
-        const songs = [
-          { title: "Kudmayi (Acoustic)", fn: "Bride entry", mood: "Romantic" },
-          { title: "Din Shagna Da", fn: "Varmala", mood: "Emotional" },
-          { title: "Ranjha Reprise", fn: "Wedding", mood: "Cinematic" },
-          { title: "Kesariya Loft", fn: "Mehendi", mood: "Romantic" },
-          { title: "Sangeet Brass Drop", fn: "Sangeet", mood: "Party" },
-          { title: "Royal Shehnai Theme", fn: "Baraat", mood: "Royal" },
-          { title: "Tera Ban Jaunga", fn: "Pre-Wedding", mood: "Romantic" },
-          { title: "Kabira Encore", fn: "Bidaai", mood: "Emotional" },
-        ];
+        const allSongs = [...(extra.customSongs || []), ...CATALOG_SONGS];
+        const q = mQuery.trim().toLowerCase();
+        const shown = allSongs.filter((sg) => {
+          if (mFn !== "All functions" && sg.fn !== mFn) return false;
+          if (mMood !== "All moods" && sg.mood !== mMood) return false;
+          if (mFavOnly && !extra.favorites.includes(sg.title)) return false;
+          if (q && !`${sg.title} ${sg.artist} ${sg.fn} ${sg.mood}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
         body = `
-          <div class="suite-list">
-            ${songs
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+            <input type="text" id="mSearchInp" value="${safe(mQuery)}" placeholder="Search song, artist, function..." style="flex:1;min-width:180px;height:36px" />
+            <select id="mMoodSel" style="width:auto;height:36px">
+              ${CATALOG_MOODS.map((m) => `<option value="${m}" ${m === mMood ? "selected" : ""}>${m}</option>`).join("")}
+            </select>
+            <button type="button" class="pill ${mFavOnly ? "active" : ""}" id="mFavToggle">Favorites</button>
+            <button type="button" class="np-manual-btn" id="mAddSongBtn">+ Add song</button>
+          </div>
+          <div class="suite-tabs" style="margin-bottom:8px;max-height:76px;overflow-y:auto">
+            ${CATALOG_FUNCTIONS.map((f) => `<button type="button" class="pill ${f === mFn ? "active" : ""}" data-mfn="${safe(f)}">${safe(f)}</button>`).join("")}
+          </div>
+          <div class="suite-bar" style="margin-bottom:6px">
+            <span>${shown.length} tracks shown · ${allSongs.length} in catalog</span>
+            <span>avidius.web.app Wedding Music Library</span>
+          </div>
+          <div class="suite-list" style="max-height:280px">
+            ${shown
               .map((sg) => {
                 const fav = extra.favorites.includes(sg.title);
-                return `<div class="ledger-row" style="grid-template-columns:1.4fr 0.8fr 0.7fr auto">
-                  <strong>${sg.title}</strong>
-                  <span class="muted">${sg.fn}</span>
-                  <span class="chip">${sg.mood}</span>
+                return `<div class="ledger-row" style="grid-template-columns:1.5fr 0.8fr 0.65fr auto">
+                  <div><strong>${safe(sg.title)}</strong><small style="display:block;color:var(--ink-dim)">${safe(sg.artist || "")}</small></div>
+                  <span class="muted">${safe(sg.fn)}</span>
+                  <span class="chip">${safe(sg.mood)}</span>
                   <button type="button" class="tile-run" data-fav-song="${safe(sg.title)}">${fav ? "Saved" : "Save"}</button>
                 </div>`;
               })
-              .join("")}
+              .join("") || `<div class="suite-empty">No songs match these filters.</div>`}
           </div>`;
       } else if (sec === "trash") {
         body = `
@@ -479,7 +577,36 @@
         notify("CSV exported");
       });
 
-      /* Soundtrack favorites */
+      /* Soundtrack filters, favorites & add song */
+      form.querySelectorAll("[data-mfn]").forEach((b) =>
+        b.addEventListener("click", () => { mFn = b.dataset.mfn; render("soundtrack"); })
+      );
+      document.getElementById("mMoodSel")?.addEventListener("change", (ev) => {
+        mMood = ev.target.value;
+        render("soundtrack");
+      });
+      document.getElementById("mFavToggle")?.addEventListener("click", () => {
+        mFavOnly = !mFavOnly;
+        render("soundtrack");
+      });
+      let mSearchT;
+      document.getElementById("mSearchInp")?.addEventListener("input", (ev) => {
+        mQuery = ev.target.value;
+        clearTimeout(mSearchT);
+        mSearchT = setTimeout(() => render("soundtrack"), 180);
+      });
+      document.getElementById("mAddSongBtn")?.addEventListener("click", () => {
+        const t = prompt("Song title:");
+        if (!t) return;
+        const artist = prompt("Artist:") || "Custom Track";
+        const fn = mFn !== "All functions" ? mFn : (prompt("Wedding function (e.g. Varmala, Sangeet):") || "Wedding");
+        const mood = mMood !== "All moods" ? mMood : "Romantic";
+        if (!Array.isArray(extra.customSongs)) extra.customSongs = [];
+        extra.customSongs.unshift({ title: t.trim(), artist: artist.trim(), fn: fn.trim(), mood });
+        saveExtra();
+        render("soundtrack");
+        notify("Song added");
+      });
       form.querySelectorAll("[data-fav-song]").forEach((b) =>
         b.addEventListener("click", () => {
           const title = b.dataset.favSong;
