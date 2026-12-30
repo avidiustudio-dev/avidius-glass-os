@@ -509,7 +509,7 @@
                   ${CATALOG_MOODS.map((m) => `<option value="${m}" ${m === mMood ? "selected" : ""}>${m}</option>`).join("")}
                 </select>
               </div>
-              <div class="st-row" style="overflow-x:auto;flex-wrap:nowrap">
+              <div class="st-row st-fn-scroll">
                 <span class="st-lbl">Functions · ${Math.max(0, fnChips.length - 1)}</span>
                 ${fnChips.map((f) => `<button type="button" class="pill ${f === mFn ? "active" : ""}" data-mfn="${safe(f)}">${safe(f)}</button>`).join("")}
               </div>
@@ -519,7 +519,7 @@
             <div class="st-main">
               <div class="st-left">
                 <!-- Hero Scenic Player / Inline YouTube Stage -->
-                <div class="st-hero">
+                <div class="st-hero" style="${now && getArt(now) ? `background-image:url('${getArt(now)}')` : ""}">
                   ${
                     vidId && mPlaying
                       ? `<iframe src="https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&rel=0" title="${safe(now.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
