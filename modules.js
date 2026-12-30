@@ -134,6 +134,7 @@
     { title: "Shagnaa", artist: "Neeti Mohan", fn: "Bidaai", mood: "Emotional" },
   ];
 
+  let mSource = "Wedding Music Library";
   let mFn = "All functions";
   let mMood = "All moods";
   let mFavOnly = false;
@@ -365,7 +366,13 @@
             <button type="button" class="np-manual-btn" id="csvExportBtn">Export Ledger CSV</button>
           </div>`;
       } else if (sec === "soundtrack") {
-        const allSongs = [...(extra.customSongs || []), ...CATALOG_SONGS];
+        const libSources = ["My library", "Wedding Music Library", "WedLibrary Directory", "Satish Songs"];
+        const allSongs =
+          mSource === "My library"
+            ? [...(extra.customSongs || [])]
+            : mSource === "Satish Songs"
+            ? [...(extra.customSongs || []), ...CATALOG_SONGS.filter((s) => extra.favorites.includes(s.title))]
+            : [...(extra.customSongs || []), ...CATALOG_SONGS];
         const q = mQuery.trim().toLowerCase();
         const shown = allSongs.filter((sg) => {
           if (mFn !== "All functions" && sg.fn !== mFn) return false;
@@ -382,6 +389,9 @@
 
         body = `
           <div class="ms-shell">
+            <div class="ms-sources">
+              ${libSources.map((src) => `<button type="button" class="ms-src-btn ${src === mSource ? "active" : ""}" data-msrc="${safe(src)}">${safe(src)}</button>`).join("")}
+            </div>
             <div class="ms-panes">
               <!-- Left Pane: Wedding Function Categories -->
               <aside class="ms-pane">
@@ -755,6 +765,9 @@
         navigator.clipboard?.writeText(ytUrl(sg)).catch(() => {});
         notify("YouTube link copied");
       });
+      form.querySelectorAll("[data-msrc]").forEach((b) =>
+        b.addEventListener("click", () => { mSource = b.dataset.msrc; mActiveIdx = 0; render("soundtrack"); })
+      );
       form.querySelectorAll("[data-mfn]").forEach((b) =>
         b.addEventListener("click", () => { mFavOnly = false; mFn = b.dataset.mfn; mActiveIdx = 0; render("soundtrack"); })
       );

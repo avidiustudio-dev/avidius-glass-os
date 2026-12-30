@@ -1577,6 +1577,34 @@ html, body {
   min-height: 0;
   font-variant-numeric: tabular-nums;
 }
+.ms-sources {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(18, 19, 21, 0.7);
+  border: 1px solid rgba(255,255,255,0.09);
+}
+.ms-src-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
+}
+.ms-src-btn:hover { color: var(--ink); background: rgba(255,255,255,0.05); }
+.ms-src-btn.active {
+  background: rgba(255,255,255,0.1);
+  border-color: var(--cream);
+  color: var(--cream);
+}
 .ms-panes {
   display: grid;
   grid-template-columns: 205px 1.45fr 235px;
