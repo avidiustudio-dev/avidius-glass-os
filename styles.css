@@ -331,6 +331,9 @@ html, body {
   flex-direction: column;
   gap: 16px;
 }
+.view-container[hidden] {
+  display: none !important;
+}
 
 /* Staggered Entrance Animation (fast & GPU-light) */
 .anim {
