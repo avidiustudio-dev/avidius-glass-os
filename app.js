@@ -90,6 +90,7 @@ try {
     if (Array.isArray(local.editors) && local.editors.length) state.editors = local.editors;
     if (local.activeProjectId) state.activeProjectId = local.activeProjectId;
     if (local.activeEditorId) state.activeEditorId = local.activeEditorId;
+    if (local.boTheme) state.boTheme = local.boTheme;
   }
 } catch (_) {}
 
@@ -103,6 +104,7 @@ function saveLocal() {
         editors: state.editors,
         activeProjectId: state.activeProjectId,
         activeEditorId: state.activeEditorId,
+        boTheme: state.boTheme,
       })
     );
   } catch (_) {}
@@ -231,8 +233,18 @@ function circleGauge(pct, size = 62, stroke = 4) {
   return { r, c, offset };
 }
 
-/* ---------------- VIEW 1: OVERVIEW (Botanical Glass #0F231E + Champagne Gold #E4CFA0) ---------------- */
+const BO_THEMES = [
+  { id: "botanical", label: "Botanical", dot: "#0f231e", ring: "#e4cfa0" },
+  { id: "obsidian", label: "Obsidian", dot: "#17181b", ring: "#eae6dc" },
+  { id: "midnight", label: "Midnight", dot: "#0f1b33", ring: "#c9dcff" },
+  { id: "burgundy", label: "Burgundy", dot: "#281219", ring: "#ecc6bc" },
+  { id: "espresso", label: "Espresso", dot: "#241a13", ring: "#e0ad84" },
+  { id: "slate", label: "Slate", dot: "#162028", ring: "#a6d4c4" },
+];
+
+/* ---------------- VIEW 1: OVERVIEW (6 Switchable Editorial Themes) ---------------- */
 function renderOverview() {
+  const theme = state.boTheme || "botanical";
   const ap = state.projects.find((p) => p.id === state.activeProjectId) || state.projects[0];
   const pct = ap.total > 0 ? Math.min(100, Math.round((ap.done / ap.total) * 100)) : 0;
   const heroBg =
@@ -247,7 +259,7 @@ function renderOverview() {
   const heights = [6,6,8,6,10,8,6,8,14,18,12,96];
 
   return `
-    <div class="bo-shell anim" style="--d:20ms">
+    <div class="bo-shell anim" data-theme="${theme}" style="--d:20ms">
       <div class="bo-subbar">
         <div class="bo-season-bar">
           <span class="bo-season-lbl">Wedding season</span>
@@ -255,7 +267,15 @@ function renderOverview() {
             .map((s, i) => `<button type="button" class="bo-pill ${i === 2 ? "active" : ""}" data-filter="${s}">${s}</button>`)
             .join("")}
         </div>
-        <button type="button" class="bo-cta" id="newProjBtn">+ New project</button>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="bo-swatches" role="group" aria-label="Color theme">
+            ${BO_THEMES.map(
+              (t) =>
+                `<button type="button" class="bo-swatch ${t.id === theme ? "active" : ""}" data-bo-theme="${t.id}" title="${t.label}" style="background:linear-gradient(135deg,${t.dot} 48%,${t.ring} 52%)"></button>`
+            ).join("")}
+          </div>
+          <button type="button" class="bo-cta" id="newProjBtn">+ New project</button>
+        </div>
       </div>
 
       <div class="bo-grid">
@@ -935,6 +955,18 @@ function bindViewEvents() {
   const newProjBtn = document.getElementById("newProjBtn");
   if (newProjBtn) newProjBtn.addEventListener("click", openNewProjectModal);
 
+  document.querySelectorAll(".bo-swatch[data-bo-theme]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.boTheme = btn.dataset.boTheme;
+      const shell = document.querySelector(".bo-shell");
+      if (shell) shell.setAttribute("data-theme", state.boTheme);
+      document.querySelectorAll(".bo-swatch").forEach((b) => b.classList.toggle("active", b === btn));
+      saveLocal();
+      persistCloud();
+      showToast(`Theme → ${btn.title}`);
+    });
+  });
+
   document.querySelectorAll(".bo-story-row[data-pick-proj], .proj-chip[data-pick-proj]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.activeProjectId = btn.dataset.pickProj;
@@ -1580,7 +1612,7 @@ function connectCloudWatcher(attempts = 0) {
       try {
         const saved = await window.AvidiusCloud.loadCloudState(user.uid);
         if (saved) {
-          ["editMode", "exportOn", "portalOn", "selectedZone", "zoneMode", "deliverProgress", "featuredLive", "activeProjectId", "activeEditorId"].forEach((k) => {
+          ["editMode", "exportOn", "portalOn", "selectedZone", "zoneMode", "deliverProgress", "featuredLive", "activeProjectId", "activeEditorId", "boTheme"].forEach((k) => {
             if (saved[k] !== undefined) state[k] = saved[k];
           });
           if (Array.isArray(saved.projects) && saved.projects.length) state.projects = saved.projects;
