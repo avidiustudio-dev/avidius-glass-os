@@ -9,6 +9,7 @@
       ".firebaserc",
       "firestore.rules",
       "deploy.bat",
+      "push.bat",
       "**/.*",
       "**/node_modules/**"
     ],

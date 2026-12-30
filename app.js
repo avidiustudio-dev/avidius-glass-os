@@ -1022,7 +1022,7 @@ function bindViewEvents() {
   });
 }
 
-function renderView(animate = true) {
+function renderView() {
   const html =
     state.tab === "overview"
       ? renderOverview()
@@ -1034,19 +1034,10 @@ function renderView(animate = true) {
       ? renderEditors()
       : renderAccounts();
 
-  if (animate) {
-    viewContainer.classList.add("view-exit");
-    setTimeout(() => {
-      viewContainer.innerHTML = html;
-      viewContainer.classList.remove("view-exit");
-      bindViewEvents();
-      animateArcs();
-    }, 180);
-  } else {
-    viewContainer.innerHTML = html;
-    bindViewEvents();
-    animateArcs();
-  }
+  viewContainer.innerHTML = html;
+  viewContainer.classList.remove("view-exit");
+  bindViewEvents();
+  animateArcs();
 }
 
 function switchTab(next) {
@@ -1154,45 +1145,6 @@ function openNewProjectModal() {
     closeCrudModal();
     renderView(false);
     showToast("Project saved");
-  };
-  crudModal.hidden = false;
-}
-
-function openNewEditorModal() {
-  crudTitle.textContent = "Add Editor";
-  crudForm.innerHTML = `
-    <input type="text" name="name" placeholder="Full name (e.g. Kabir Joshi)" required />
-    <input type="text" name="role" placeholder="Role (e.g. Junior Editor · Reels)" required />
-    <input type="number" name="earned" placeholder="Agreed fee in INR (e.g. 25000)" min="0" required />
-    <select name="status">
-      <option value="Available">Available</option>
-      <option value="Cutting">Cutting</option>
-    </select>
-    <button type="submit" class="btn-cream-full">Add to Roster</button>
-  `;
-  crudForm.onsubmit = (e) => {
-    e.preventDefault();
-    const fd = new FormData(crudForm);
-    const name = fd.get("name").toString().trim();
-    const parts = name.split(/\s+/).filter(Boolean);
-    const initials = parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
-    const id = "e" + Date.now();
-    state.editors.push({
-      id,
-      name,
-      initials,
-      role: fd.get("role").toString().trim(),
-      status: fd.get("status").toString(),
-      onTime: 100,
-      earned: Number(fd.get("earned")),
-      paid: 0,
-      tasks: [{ id: "t" + Date.now(), title: "Onboarding · First Cut", due: "TBD", done: false }],
-    });
-    state.activeEditorId = id;
-    persistCloud();
-    closeCrudModal();
-    renderView(false);
-    showToast("Editor added to roster");
   };
   crudModal.hidden = false;
 }

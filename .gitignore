@@ -1,5 +1,6 @@
 # Local shortcuts & OS files
 deploy.bat
+push.bat
 .DS_Store
 Thumbs.db
 *.log
