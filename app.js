@@ -1164,7 +1164,7 @@ function openSlideshow(startIdx = 0) {
   renderSlide();
   if (viewContainer) viewContainer.hidden = true;
   lxiOverlay.hidden = false;
-  lxiOverlay.classList.add("is-fs");
+  lxiOverlay.classList.remove("is-fs");
   cancelAnimationFrame(lxiRaf);
   lxiRaf = requestAnimationFrame(lxiTick);
 }
