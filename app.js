@@ -5,7 +5,7 @@
    ========================================================= */
 
 const state = {
-  tab: "overview",
+  tab: "slideshow",
   editMode: "Cut",
   exportOn: true,
   portalOn: true,
@@ -1228,9 +1228,10 @@ autoPlayBtn.addEventListener("click", () => openSlideshow(0));
 
 window.addEventListener("resize", moveNavSlider);
 
-/* Boot */
+/* Boot straight into pure Running Projects Slideshow */
 syncChrome();
 renderView(false);
+openSlideshow(0);
 
 /* ================= FIREBASE CLOUD AUTH & SYNC ================= */
 let authMode = "signin";
