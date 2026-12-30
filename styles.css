@@ -1654,10 +1654,10 @@ html, body {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background:
-    radial-gradient(ellipse 58% 68% at 32% 30%, rgba(235, 202, 148, 0.52), transparent 64%),
-    radial-gradient(ellipse 46% 58% at 78% 40%, rgba(164, 128, 92, 0.36), transparent 66%),
-    linear-gradient(135deg, #2d251e 0%, #5c4b3c 48%, #1a1714 100%);
+  background-color: #1a1714;
+  background-size: cover;
+  background-position: center 22%;
+  background-repeat: no-repeat;
   transition: filter 0.35s var(--ease), opacity 0.35s var(--ease);
 }
 .lxi-backdrop.bw-matte {
@@ -1666,7 +1666,7 @@ html, body {
 .lxi-vignette {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(16,16,15,0.28) 0%, rgba(16,16,15,0.12) 45%, rgba(16,16,15,0.78) 100%);
+  background: linear-gradient(180deg, rgba(16,16,15,0.28) 0%, rgba(16,16,15,0.12) 40%, rgba(16,16,15,0.82) 100%);
 }
 .lxi-topbar {
   position: relative;

@@ -1069,8 +1069,8 @@ document.getElementById("themeHintBtn").addEventListener("click", () => showToas
 
 /* ================= FULLSCREEN 100svh RUNNING PROJECTS SLIDESHOW ================= */
 const LXI_BACKDROPS = [
-  "radial-gradient(ellipse 58% 68% at 30% 30%, rgba(235, 202, 148, 0.54), transparent 64%), linear-gradient(135deg, #2d251e 0%, #5c4b3c 48%, #1a1714 100%)",
-  "radial-gradient(ellipse 55% 65% at 68% 34%, rgba(214, 198, 174, 0.48), transparent 62%), linear-gradient(135deg, #1b1d1c 0%, #44423c 52%, #141518 100%)",
+  `url("https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=jpg&q=80&w=1920&auto=format&fit=crop")`,
+  `url("https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=jpg&q=80&w=1920&auto=format&fit=crop")`,
   "radial-gradient(ellipse 60% 55% at 48% 26%, rgba(244, 212, 150, 0.50), transparent 65%), linear-gradient(135deg, #271f1a 0%, #614935 45%, #161412 100%)",
   "radial-gradient(ellipse 52% 68% at 28% 42%, rgba(228, 224, 214, 0.44), transparent 60%), linear-gradient(135deg, #202221 0%, #52504b 50%, #151514 100%)",
 ];
@@ -1121,7 +1121,7 @@ function renderSlide() {
   lxiSub.textContent = `${p.sub} · ${p.done}/${p.total} cuts`;
   lxiBarFill.style.width = `${pct}%`;
   lxiPct.textContent = `${pct}%`;
-  lxiBackdrop.style.background = LXI_BACKDROPS[lxiIndex % LXI_BACKDROPS.length];
+  lxiBackdrop.style.backgroundImage = LXI_BACKDROPS[lxiIndex % LXI_BACKDROPS.length];
 
   lxiDots.innerHTML = list
     .map((_, i) => `<button type="button" class="lxi-dot ${i === lxiIndex ? "active" : ""}" data-lxi-dot="${i}" aria-label="Slide ${i + 1}"></button>`)
