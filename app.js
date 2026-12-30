@@ -234,17 +234,17 @@ function circleGauge(pct, size = 62, stroke = 4) {
 }
 
 const BO_THEMES = [
-  { id: "botanical", label: "Botanical", dot: "#0f231e", ring: "#e4cfa0" },
-  { id: "obsidian", label: "Obsidian", dot: "#17181b", ring: "#eae6dc" },
-  { id: "midnight", label: "Midnight", dot: "#0f1b33", ring: "#c9dcff" },
-  { id: "burgundy", label: "Burgundy", dot: "#281219", ring: "#ecc6bc" },
-  { id: "espresso", label: "Espresso", dot: "#241a13", ring: "#e0ad84" },
-  { id: "slate", label: "Slate", dot: "#162028", ring: "#a6d4c4" },
+  { id: "golden", label: "Golden Black (#080908 · #FFC900)", dot: "#080908", ring: "#ffc900" },
+  { id: "lime", label: "Lime Ivory (#FAF8F3 · #CDF22B)", dot: "#faf8f3", ring: "#cdf22b" },
+  { id: "coral", label: "Coral Teal (#F3EEE8 · #17645F · #FF6845)", dot: "#17645f", ring: "#ff6845" },
+  { id: "botanical", label: "Botanical (#0F231E · #E4CFA0)", dot: "#0f231e", ring: "#e4cfa0" },
+  { id: "burgundy", label: "Burgundy (#281219 · #ECC6BC)", dot: "#281219", ring: "#ecc6bc" },
+  { id: "slate", label: "Slate (#162028 · #A6D4C4)", dot: "#162028", ring: "#a6d4c4" },
 ];
 
 /* ---------------- VIEW 1: OVERVIEW (6 Switchable Editorial Themes) ---------------- */
 function renderOverview() {
-  const theme = state.boTheme || "botanical";
+  const theme = state.boTheme || "golden";
   const ap = state.projects.find((p) => p.id === state.activeProjectId) || state.projects[0];
   const pct = ap.total > 0 ? Math.min(100, Math.round((ap.done / ap.total) * 100)) : 0;
   const heroBg =
