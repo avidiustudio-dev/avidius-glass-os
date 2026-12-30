@@ -1046,7 +1046,9 @@ function renderView() {
 }
 
 function switchTab(next) {
-  if (!TABS.includes(next) || next === state.tab) return;
+  if (!TABS.includes(next)) return;
+  if (lxiOverlay && !lxiOverlay.hidden) closeSlideshow();
+  if (next === state.tab) return;
   state.tab = next;
   syncChrome();
   renderView(true);
@@ -1154,22 +1156,33 @@ function openSlideshow(startIdx = 0) {
   lxiLastTs = 0;
   updatePlayGlyph();
   renderSlide();
+  if (viewContainer) viewContainer.hidden = true;
   lxiOverlay.hidden = false;
+  lxiOverlay.classList.remove("is-fs");
   cancelAnimationFrame(lxiRaf);
   lxiRaf = requestAnimationFrame(lxiTick);
-  if (document.documentElement.requestFullscreen) {
-    document.documentElement.requestFullscreen().catch(() => {});
-  }
 }
 
 function closeSlideshow() {
   if (!lxiOverlay) return;
   lxiOverlay.hidden = true;
+  lxiOverlay.classList.remove("is-fs");
+  if (viewContainer) viewContainer.hidden = false;
   cancelAnimationFrame(lxiRaf);
   if (document.fullscreenElement && document.exitFullscreen) {
     document.exitFullscreen().catch(() => {});
   }
 }
+
+document.getElementById("lxiBackBtn")?.addEventListener("click", closeSlideshow);
+document.getElementById("lxiExpand")?.addEventListener("click", () => {
+  const fs = lxiOverlay.classList.toggle("is-fs");
+  if (fs && document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else if (!fs && document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+});
 
 document.getElementById("lxiPrev")?.addEventListener("click", () => { lxiIndex -= 1; lxiElapsed = 0; renderSlide(); });
 document.getElementById("lxiNext")?.addEventListener("click", () => { lxiIndex += 1; lxiElapsed = 0; renderSlide(); });
