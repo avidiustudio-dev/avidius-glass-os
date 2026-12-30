@@ -234,7 +234,7 @@ function circleGauge(pct, size = 62, stroke = 4) {
 }
 
 const BO_THEMES = [
-  { id: "golden", label: "Golden Black (#080908 · #FFC900)", dot: "#080908", ring: "#ffc900" },
+  { id: "golden", label: "Obsidian Champagne (#0B0C0E · #E4CFA0)", dot: "#0b0c0e", ring: "#e4cfa0" },
   { id: "lime", label: "Lime Ivory (#FAF8F3 · #CDF22B)", dot: "#faf8f3", ring: "#cdf22b" },
   { id: "coral", label: "Coral Teal (#F3EEE8 · #17645F · #FF6845)", dot: "#17645f", ring: "#ff6845" },
   { id: "botanical", label: "Botanical (#0F231E · #E4CFA0)", dot: "#0f231e", ring: "#e4cfa0" },
