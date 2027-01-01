@@ -15,6 +15,7 @@
       --obs: #111110;
       --gold: #c9a86a;
       --gold-soft: #e4cfa0;
+      --accent: #a67c32;
       --muted: #6c6a63;
       --hair: rgba(39, 39, 37, 0.12);
       --serif: "Bodoni Moda", Georgia, serif;
@@ -37,8 +38,26 @@
     body[data-mode="dark"] {
       --alabaster: #000000;
       --sumi: #f5f5f2;
+      --accent: #e4cfa0;
       --muted: #9e9b93;
       --hair: rgba(245, 245, 242, 0.14);
+    }
+    /* Surgical impact color accents across both modes */
+    .eyebrow, .reel-eyebrow, .wf-num, .reel-index, .pkg-tier { color: var(--accent) !important; }
+    .reel-dot.active { background: var(--accent) !important; }
+    .ba-handle { background: var(--accent) !important; color: #0b0b0a !important; }
+    .ba-line { background: var(--accent) !important; }
+    .topic-pill.active { background: var(--accent) !important; border-color: var(--accent) !important; color: #0b0b0a !important; }
+    .t-num { color: var(--sumi); }
+    .t-stat:first-child .t-num { color: var(--accent); }
+    /* 100% pure Black & White photography in Pure Black Dark Mode */
+    body[data-mode="dark"] .tk-hero-bg img,
+    body[data-mode="dark"] .reel-photo img,
+    body[data-mode="dark"] .reel-photo:hover img,
+    body[data-mode="dark"] .tk-interlude img,
+    body[data-mode="dark"] .tk-outro img,
+    body[data-mode="dark"] .ba-wrap img {
+      filter: grayscale(1) contrast(1.06) brightness(0.92) !important;
     }
     body[data-mode="dark"] .sweep-btn { background: #f5f5f2; color: #050505; }
     body[data-mode="dark"] .sweep-btn.light {
