@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AVIDIUS — Wedding Cinema Launch Showcase</title>
+  <link rel="icon" type="image/svg+xml" href="app-icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --obs: #0b0d10;
+      --cream: #f3ede3;
+      --gold: #e4cfa0;
+      --ink: #f5f3ef;
+      --muted: rgba(245, 243, 239, 0.62);
+      --serif: "Bodoni Moda", Georgia, serif;
+      --ui: "Outfit", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--obs);
+      color: var(--ink);
+      font-family: var(--ui);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Floating Pill Navbar */
+    .p-nav {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 8px 10px 8px 18px;
+      border-radius: 999px;
+      background: rgba(16, 18, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--ink);
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+    .p-nav.light {
+      background: rgba(243, 237, 227, 0.88);
+      border-color: rgba(20, 21, 23, 0.14);
+      color: #141518;
+    }
+    .p-brand { font-size: 13px; letter-spacing: 0.16em; font-weight: 500; }
+    .p-brand span { color: var(--gold); margin: 0 3px; }
+    .p-nav.light .p-brand span { color: #8c6b2d; }
+    .p-nav a {
+      text-decoration: none;
+      color: inherit;
+      font-size: 12px;
+      opacity: 0.78;
+      white-space: nowrap;
+    }
+    .p-nav a:hover { opacity: 1; }
+    .p-cta {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #141518 !important;
+      font-weight: 600;
+      opacity: 1 !important;
+    }
+
+    /* Section 1: Hero with 3D Mouse Tilt */
+    .hero {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 110px 24px 64px;
+      text-align: center;
+      position: relative;
+      background:
+        radial-gradient(ellipse 60% 45% at 50% 18%, rgba(228, 207, 160, 0.12), transparent 65%),
+        var(--obs);
+    }
+    .hero-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(44px, 7.2vw, 96px);
+      font-weight: 500;
+      line-height: 0.98;
+      letter-spacing: -0.025em;
+      max-width: 960px;
+    }
+    .hero p {
+      margin: 22px auto 34px;
+      max-width: 520px;
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .hero-stage {
+      perspective: 1100px;
+      width: min(880px, 92vw);
+    }
+    .hero-frame {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      will-change: transform;
+      background: #141518;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.55);
+    }
+    .hero-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      filter: grayscale(1) sepia(0.11) contrast(0.94) brightness(1.02);
+      display: block;
+    }
+    .hero-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 50%, rgba(11, 13, 16, 0.6) 100%);
+    }
+
+    /* Section 2: Sticky Per-Character Scroll Reveal */
+    .reveal-track {
+      height: 220vh;
+      position: relative;
+      background: var(--obs);
+    }
+    .reveal-pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+    }
+    .reveal-text {
+      max-width: 920px;
+      font-family: var(--serif);
+      font-size: clamp(32px, 5vw, 64px);
+      font-weight: 400;
+      line-height: 1.16;
+      letter-spacing: -0.015em;
+      text-align: center;
+    }
+    .reveal-text .ch {
+      color: rgba(245, 243, 239, 0.18);
+      transition: color 0.12s linear;
+    }
+    .reveal-text .ch.lit {
+      color: #f5f3ef;
+    }
+    .reveal-text .ch.accent.lit {
+      color: var(--gold);
+    }
+
+    /* Section 3: Depth-Layered Parallax Drift */
+    .drift-track {
+      height: 240vh;
+      position: relative;
+      background: linear-gradient(180deg, #0b0d10 0%, #111316 100%);
+    }
+    .drift-pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .drift-word {
+      font-family: var(--serif);
+      font-size: clamp(54px, 11vw, 150px);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      color: rgba(245, 243, 239, 0.92);
+      transform: translate3d(calc((var(--p, 0) - 0.5) * -18vw), 0, 0);
+      will-change: transform;
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .drift-card {
+      position: absolute;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.48);
+      will-change: transform;
+    }
+    .drift-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      filter: grayscale(1) sepia(0.11) contrast(0.93) brightness(1.03);
+      display: block;
+    }
+    .dc-1 {
+      width: min(320px, 34vw);
+      aspect-ratio: 4 / 3;
+      left: 8%;
+      top: 16%;
+      z-index: 1;
+      transform: translate3d(0, calc((var(--p, 0) - 0.5) * -140px), 0) rotate(-4deg);
+    }
+    .dc-2 {
+      width: min(340px, 36vw);
+      aspect-ratio: 4 / 3;
+      right: 7%;
+      bottom: 14%;
+      z-index: 3;
+      transform: translate3d(0, calc((var(--p, 0) - 0.5) * -220px), 0) rotate(3deg);
+    }
+    .dc-3 {
+      width: min(230px, 28vw);
+      aspect-ratio: 1 / 1;
+      right: 22%;
+      top: 12%;
+      z-index: 1;
+      transform: translate3d(0, calc((var(--p, 0) - 0.5) * 120px), 0) rotate(6deg);
+    }
+
+    /* Section 4: Warm Cream Editorial Contrast */
+    .cream-sec {
+      background: var(--cream);
+      color: #141518;
+      padding: 120px 24px;
+    }
+    .cream-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .cream-inner h2 {
+      margin: 0 0 14px;
+      font-family: var(--serif);
+      font-size: clamp(36px, 5vw, 60px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    .cream-lead {
+      max-width: 560px;
+      font-size: 16px;
+      color: #4f4b43;
+      margin: 0 0 48px;
+      line-height: 1.55;
+    }
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .pillar {
+      background: #ffffff;
+      border: 1px solid rgba(20, 21, 23, 0.08);
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .pillar .p-num { font-size: 12px; color: #8c6b2d; font-weight: 600; letter-spacing: 0.08em; }
+    .pillar h3 { margin: 10px 0 8px; font-family: var(--serif); font-size: 24px; font-weight: 500; }
+    .pillar p { margin: 0; font-size: 14px; color: #545048; line-height: 1.55; }
+
+    /* Section 5: Final Obsidian CTA */
+    .outro {
+      min-height: 80svh;
+      background: var(--obs);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 24px;
+    }
+    .outro h2 {
+      margin: 0 0 18px;
+      font-family: var(--serif);
+      font-size: clamp(48px, 10vw, 130px);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+    }
+    .outro p {
+      margin: 0 0 32px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .btn-launch {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 32px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #141518;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .btn-launch:hover { background: #eddcb4; }
+
+    @media (max-width: 820px) {
+      .pillars { grid-template-columns: 1fr; }
+      .p-nav a.hide-m { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-frame, .drift-word, .drift-card { transform: none !important; }
+      .reveal-text .ch { color: #f5f3ef !important; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="p-nav" id="pNav">
+    <div class="p-brand">A<span>|</span>D</div>
+    <a class="hide-m" href="#story">Story</a>
+    <a class="hide-m" href="#craft">Craft</a>
+    <a class="hide-m" href="#workspace">Workspace</a>
+    <a class="p-cta" href="index.html">Open App →</a>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-eyebrow">AVIDIUS · Wedding Editing Workspace</div>
+    <h1>Wedding cinema, crafted to stay timeless.</h1>
+    <p>A cloud-synced studio platform uniting project pipelines, matte silver-gelatin galleries, 2,630 wedding tracks, and instant UPI invoicing.</p>
+    <div class="hero-stage">
+      <div class="hero-frame" id="heroTilt">
+        <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=80&w=1600&auto=format&fit=crop" alt="AVIDIUS wedding editorial frame" />
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal-track" id="story" data-track>
+    <div class="reveal-pin">
+      <div class="reveal-text" id="revealText">Every wedding frame should feel calm, intentional, and unforgettable — from the first cut to final delivery.</div>
+    </div>
+  </section>
+
+  <section class="drift-track" id="craft" data-track>
+    <div class="drift-pin">
+      <div class="drift-card dc-1">
+        <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=78&w=1000&auto=format&fit=crop" alt="Indian wedding couple portrait" />
+      </div>
+      <div class="drift-card dc-3">
+        <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=78&w=800&auto=format&fit=crop" alt="Garland ceremony detail" />
+      </div>
+      <h2 class="drift-word">Take a closer look.</h2>
+      <div class="drift-card dc-2">
+        <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=78&w=1000&auto=format&fit=crop" alt="Timeless wedding frame" />
+      </div>
+    </div>
+  </section>
+
+  <section class="cream-sec" id="workspace">
+    <div class="cream-inner">
+      <h2>Built for boutique editing teams.</h2>
+      <p class="cream-lead">Everything your studio needs to run multiple weddings without spreadsheets, scattered chats, or missed deadlines.</p>
+      <div class="pillars">
+        <div class="pillar">
+          <span class="p-num">01</span>
+          <h3>Pipeline &amp; Kanban</h3>
+          <p>Switch cleanly between Pipeline Map, Strips, Cards, and Board views with inline stage tracking and live editor balances.</p>
+        </div>
+        <div class="pillar">
+          <span class="p-num">02</span>
+          <h3>2,630-Song Studio</h3>
+          <p>Curated across 3 wedding libraries with real album covers, playable audio previews, inline YouTube links, and project playlists.</p>
+        </div>
+        <div class="pillar">
+          <span class="p-num">03</span>
+          <h3>Instant Billing &amp; Cloud</h3>
+          <p>Generate A4 PDF invoices with live scannable UPI QR codes, WhatsApp reminders, and Firebase Firestore cloud sync.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="outro">
+    <h2>AVIDIUS</h2>
+    <p>Raipur, CG, India · Cloud-synced Glass OS Workspace</p>
+    <a class="btn-launch" href="index.html">Open Workspace →</a>
+  </section>
+
+  <script>
+    /* Per-character split for scroll-reveal headline */
+    const revealEl = document.getElementById("revealText");
+    const raw = revealEl.textContent;
+    const accentStart = raw.indexOf("calm");
+    const accentEnd = raw.indexOf("unforgettable") + "unforgettable".length;
+    revealEl.innerHTML = [...raw]
+      .map((ch, i) => `<span class="ch ${i >= accentStart && i < accentEnd ? "accent" : ""}">${ch === " " ? " " : ch}</span>`)
+      .join("");
+    const chars = [...revealEl.querySelectorAll(".ch")];
+
+    const tracks = [...document.querySelectorAll("[data-track]")];
+    const creamSec = document.getElementById("workspace");
+    const nav = document.getElementById("pNav");
+    let ticking = false;
+
+    function updateScroll() {
+      ticking = false;
+      const vh = window.innerHeight;
+
+      tracks.forEach((tr) => {
+        const r = tr.getBoundingClientRect();
+        const total = Math.max(1, r.height - vh);
+        const p = Math.max(0, Math.min(1, -r.top / total));
+        tr.style.setProperty("--p", p.toFixed(4));
+
+        if (tr.id === "story") {
+          const litCount = Math.round(p * chars.length);
+          chars.forEach((c, idx) => c.classList.toggle("lit", idx < litCount));
+        }
+      });
+
+      const cr = creamSec.getBoundingClientRect();
+      nav.classList.toggle("light", cr.top < 72 && cr.bottom > 72);
+    }
+
+    window.addEventListener("scroll", () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateScroll);
+      }
+    }, { passive: true });
+    updateScroll();
+
+    /* Smooth subtle 3D mouse tilt on hero frame */
+    const heroTilt = document.getElementById("heroTilt");
+    let tx = 0, ty = 0, cx = 0, cy = 0;
+    window.addEventListener("pointermove", (e) => {
+      tx = ((e.clientX / window.innerWidth) - 0.5) * 6;
+      ty = ((e.clientY / window.innerHeight) - 0.5) * -5;
+    }, { passive: true });
+    function tiltLoop() {
+      cx += (tx - cx) * 0.08;
+      cy += (ty - cy) * 0.08;
+      heroTilt.style.setProperty("--ry", `${cx.toFixed(2)}deg`);
+      heroTilt.style.setProperty("--rx", `${cy.toFixed(2)}deg`);
+      requestAnimationFrame(tiltLoop);
+    }
+    tiltLoop();
+  </script>
+</body>
+</html>
