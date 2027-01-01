@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AVIDIUS — Timeless Wedding Cinema</title>
-  <link rel="icon" type="image/svg+xml" href="app-icon.svg" />
+  <link rel="icon" type="image/png" href="assets/logo-dark.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -71,23 +71,47 @@
       transform: translateY(-100%);
     }
 
-    /* Top-left difference monogram */
+    /* Top-left difference logo */
     .tk-logo {
       position: fixed;
-      top: 24px;
-      left: 28px;
+      top: 18px;
+      left: 24px;
       z-index: 90;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
       text-decoration: none;
-      color: #ffffff;
       mix-blend-mode: difference;
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.18em;
     }
-    .tk-logo .bar { opacity: 0.7; font-weight: 300; }
+    .tk-logo img {
+      height: 54px;
+      width: auto;
+      display: block;
+    }
+    .tk-drawer-logo {
+      height: 64px;
+      width: auto;
+      display: block;
+      margin: 0 0 18px;
+      opacity: 0.92;
+    }
+    .tk-outro-logo {
+      height: 86px;
+      width: auto;
+      display: block;
+      margin: 0 auto 22px;
+      opacity: 0.9;
+    }
+    .tk-foot-brand {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+    .tk-foot-brand img {
+      height: 70px;
+      width: auto;
+      display: block;
+    }
 
     /* Top-right floating corner controls */
     .tk-corner {
@@ -1271,8 +1295,10 @@
   </style>
 </head>
 <body>
-  <!-- Collapsing Difference Monogram -->
-  <a class="tk-logo" href="#top">A<span class="bar">|</span>D</a>
+  <!-- Top-left Difference Brand Logo -->
+  <a class="tk-logo" href="#top" aria-label="AVIDIUS Home">
+    <img src="assets/logo-white.png" alt="AVIDIUS" />
+  </a>
 
   <!-- Floating Corner Controls -->
   <div class="tk-corner">
@@ -1293,6 +1319,7 @@
       <a href="#contact">Enquire</a>
       <a href="index.html">Open Workspace →</a>
     </nav>
+    <img class="tk-drawer-logo" src="assets/logo-white.png" alt="AVIDIUS" />
     <div class="tk-drawer-meta">
       <span>Raipur, CG · India</span>
       <span id="drawerClock">IST</span>
@@ -1621,6 +1648,7 @@
   <section class="tk-outro">
     <img src="assets/sangeet-lights.jpg" alt="Your story awaits" style="object-position: center 50%" />
     <div class="tk-outro-inner">
+      <img class="tk-outro-logo" src="assets/logo-white.png" alt="AVIDIUS" />
       <h2><em>Your</em> Story <em>Awaits</em></h2>
       <a class="sweep-btn gold" href="#contact">
         <span class="sweep-inner"><span>Enquire Now</span><span>Enquire Now</span></span>
@@ -1631,7 +1659,10 @@
   <!-- Minimal Hairline Footer with Live Raipur IST Clock -->
   <footer class="tk-footer">
     <div class="tk-foot-top">
-      <h3>Crafted for boutique wedding studios.</h3>
+      <div class="tk-foot-brand">
+        <img src="assets/logo-dark.png" alt="AVIDIUS" />
+        <h3>Crafted for boutique wedding studios.</h3>
+      </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <a class="sweep-btn" href="index.html">
           <span class="sweep-inner"><span>Open Glass OS App</span><span>Open Glass OS App</span></span>
