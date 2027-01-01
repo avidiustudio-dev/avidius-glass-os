@@ -11,6 +11,9 @@ const state = {
   portalOn: true,
   selectedZone: "main",
   zoneMode: "Cut",
+  projView: "map",
+  accSubTab: "transactions",
+  accMethod: "All",
   deliverProgress: 75,
   featuredLive: true,
   showcaseSwitches: {
@@ -565,17 +568,86 @@ function renderProjects() {
 
     <div class="filter-row anim" style="--d:90ms">
       <div class="pills">
-        ${["All", "Post", "Color", "Audio", "Reels", "Archive"]
-          .map((p, i) => `<button class="pill ${i === 0 ? "active" : ""}" data-filter="${p}">${p}</button>`)
+        ${[
+          ["map", "Pipeline Map"],
+          ["strips", "Strips"],
+          ["cards", "Cards"],
+          ["board", "Board (Kanban)"],
+        ]
+          .map(([id, lbl]) => `<button class="pill ${(state.projView || "map") === id ? "active" : ""}" data-pview="${id}">${lbl}</button>`)
           .join("")}
       </div>
       <div class="filter-actions">
-        <button class="round-btn ghost" title="Search">${ICONS.search}</button>
-        <button class="round-btn" title="Add">${ICONS.plus}</button>
+        <button class="round-btn ghost" id="projSearchBtn" title="Search">${ICONS.search}</button>
+        <button class="round-btn" id="projAddBtn" title="New Project">${ICONS.plus}</button>
       </div>
     </div>
 
-    <div class="projects-grid">
+    ${(() => {
+      const pv = state.projView || "map";
+      const stages = ["Pending", "Editing", "Review", "Revision", "Delivered"];
+      if (pv === "board") {
+        return `<div class="pj-board anim" style="--d:110ms">
+          ${stages
+            .map((st) => {
+              const items = state.projects.filter((p) => (p.stage || "Editing") === st);
+              return `<div class="pj-col">
+                <div class="pj-col-head"><span>${st}</span><span class="chip">${items.length}</span></div>
+                ${items
+                  .map(
+                    (p) => `<div class="pj-kcard">
+                      <strong>${esc(p.name)}</strong>
+                      <small>${esc(p.sub || "")} · Due ${esc(p.due)}</small>
+                      <select data-pstage="${p.id}" style="height:28px;font-size:11px;border-radius:8px;background:rgba(255,255,255,0.06);color:var(--ink);border:1px solid rgba(255,255,255,0.12);padding:0 6px">
+                        ${stages.map((s) => `<option value="${s}" ${(p.stage || "Editing") === s ? "selected" : ""}>${s}</option>`).join("")}
+                      </select>
+                    </div>`
+                  )
+                  .join("") || `<small style="color:var(--ink-dim);padding:6px">Empty</small>`}
+              </div>`;
+            })
+            .join("")}
+        </div>`;
+      }
+      if (pv === "strips") {
+        return `<div class="pj-strips anim" style="--d:110ms">
+          ${state.projects
+            .map((p) => {
+              const pp = p.total > 0 ? Math.min(100, Math.round((p.done / p.total) * 100)) : 0;
+              return `<div class="pj-strip">
+                <div><strong>${esc(p.name)}</strong><small style="display:block;color:var(--ink-dim)">${esc(p.sub || "")}</small></div>
+                <span class="muted">Due ${esc(p.due)} · ${pp}%</span>
+                <span class="chip">${esc(p.stage || "Editing")}</span>
+                <select data-pstage="${p.id}" style="height:30px;font-size:11px;border-radius:999px;background:rgba(255,255,255,0.06);color:var(--ink);border:1px solid rgba(255,255,255,0.14);padding:0 10px">
+                  ${stages.map((s) => `<option value="${s}" ${(p.stage || "Editing") === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </div>`;
+            })
+            .join("")}
+        </div>`;
+      }
+      if (pv === "cards") {
+        return `<div class="pj-cards-grid anim" style="--d:110ms">
+          ${state.projects
+            .map((p) => {
+              const pp = p.total > 0 ? Math.min(100, Math.round((p.done / p.total) * 100)) : 0;
+              return `<article class="card">
+                <div class="card-head"><div><h3 class="card-title">${esc(p.name)}</h3><p class="card-sub">Due ${esc(p.due)}</p></div><span class="chip">${esc(p.stage || "Editing")}</span></div>
+                <p style="font-size:12px;color:var(--ink-muted);margin:10px 0 6px">${esc(p.sub || "")}</p>
+                <div class="bo-prog-track"><div class="bo-prog-fill" style="width:${pp}%"></div></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-dim)">
+                  <span>${p.done}/${p.total} cuts (${pp}%)</span>
+                  <button type="button" class="np-manual-btn" style="height:26px;padding:0 10px" data-pick-focus="${p.id}">Open</button>
+                </div>
+              </article>`;
+            })
+            .join("")}
+        </div>`;
+      }
+      return "";
+    })()}
+
+    <div class="projects-grid" ${(state.projView || "map") !== "map" ? "hidden" : ""}>
       <article class="card floorplan-card anim" style="--d:140ms">
         <div class="card-head">
           <div>
@@ -883,9 +955,12 @@ function renderEditors() {
             <span>Paid so far</span>
             <strong>${fmtINR(ed.paid)}</strong>
           </div>
-          <div class="em-fee-card highlight">
-            <span>Balance due</span>
-            <strong>${fmtINR(pending)}</strong>
+          <div class="em-fee-card highlight" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div>
+              <span>Balance due</span>
+              <strong>${fmtINR(pending)}</strong>
+            </div>
+            <button type="button" class="bo-cta" style="padding:7px 12px" id="edRecordPayBtn">Record pay</button>
           </div>
         </div>
 
@@ -935,39 +1010,85 @@ function renderAccounts() {
 
     <div class="filter-row anim" style="--d:90ms">
       <div class="pills">
-        ${["All", "Invoices", "Studio dues", "Payouts", "Expenses"]
-          .map((p, i) => `<button class="pill ${i === 0 ? "active" : ""}" data-filter="${p}">${p}</button>`)
+        ${[
+          ["transactions", "Transactions"],
+          ["dues", "Studio dues"],
+          ["payouts", "Editor payouts"],
+          ["profit", "Profit & margin"],
+          ["audit", "Audit & checks"],
+        ]
+          .map(([id, lbl]) => `<button class="pill ${(state.accSubTab || "transactions") === id ? "active" : ""}" data-acc-sub="${id}">${lbl}</button>`)
           .join("")}
       </div>
       <div class="filter-actions">
+        <button class="round-btn ghost" id="accCsvBtn" title="Export CSV">↓</button>
         <button class="round-btn" id="newInvBtn" title="Add Invoice">${ICONS.plus}</button>
       </div>
     </div>
 
     <div class="accounts-grid">
       <article class="card anim" style="--d:140ms">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Recent ledger</h2>
-            <p class="card-sub">Click any row to toggle Paid / Due status</p>
+        ${(() => {
+          const st = state.accSubTab || "transactions";
+          const payoutsSum = state.invoices.filter((i) => i.status === "payout").reduce((s, i) => s + Number(i.amount || 0), 0);
+          const exSum = (window.AvidiusExtra?.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0);
+          const profit = received - payoutsSum - exSum;
+          const margin = received > 0 ? Math.round((profit / received) * 100) : 0;
+
+          if (st === "profit") {
+            return `<div class="card-head"><div><h2 class="card-title">Profit &amp; margin</h2><p class="card-sub">Live reconciliation across invoices, editor fees &amp; expenses</p></div><span class="chip">${margin}% margin</span></div>
+              <div class="acc-summary-grid" style="margin-top:12px">
+                <div class="suite-kpi"><span>Collected</span><strong>${fmtINR(received)}</strong></div>
+                <div class="suite-kpi"><span>Editor payouts</span><strong>${fmtINR(payoutsSum)}</strong></div>
+                <div class="suite-kpi"><span>Expenses</span><strong>${fmtINR(exSum)}</strong></div>
+                <div class="suite-kpi"><span>Net profit</span><strong>${fmtINR(profit)}</strong></div>
+              </div>`;
+          }
+          if (st === "audit") {
+            const dups = state.invoices.filter((v, idx, arr) => arr.findIndex((x) => x.client === v.client && x.amount === v.amount) !== idx);
+            return `<div class="card-head"><div><h2 class="card-title">Audit &amp; checks</h2><p class="card-sub">Reconciliation &amp; duplicate entry verification</p></div><span class="chip">${dups.length ? dups.length + " flags" : "Clean"}</span></div>
+              <div class="ledger-list">
+                <div class="ledger-row" style="grid-template-columns:1fr auto"><strong>Total ledger entries checked</strong><span class="chip">${state.invoices.length}</span></div>
+                <div class="ledger-row" style="grid-template-columns:1fr auto"><strong>Potential duplicate invoices</strong><span class="chip">${dups.length}</span></div>
+                <div class="ledger-row" style="grid-template-columns:1fr auto"><strong>Unpaid client balance</strong><strong>${fmtINR(pending)}</strong></div>
+                <div class="ledger-row" style="grid-template-columns:1fr auto"><strong>Editor payout balance</strong><strong>${fmtINR(payoutsSum)}</strong></div>
+              </div>`;
+          }
+
+          const list =
+            st === "dues"
+              ? state.invoices.filter((i) => i.status === "due")
+              : st === "payouts"
+              ? state.invoices.filter((i) => i.status === "payout")
+              : state.invoices;
+
+          return `<div class="card-head">
+            <div>
+              <h2 class="card-title">${st === "dues" ? "Studio dues" : st === "payouts" ? "Editor payouts" : "Recent ledger"}</h2>
+              <p class="card-sub">Click any row to toggle Paid / Due status</p>
+            </div>
+            <span class="chip">${list.length} entries</span>
           </div>
-          <span class="chip">Dec 2026</span>
-        </div>
-        <div class="ledger-list">
-          ${state.invoices
-            .map(
-              (inv) => `
-            <div class="ledger-row" data-inv-id="${inv.id}" style="grid-template-columns:1.25fr 0.95fr 0.65fr auto auto auto">
-              <strong>${esc(inv.client)}</strong>
-              <span class="muted">${esc(inv.desc)}</span>
-              <strong>${fmtINR(inv.amount)}</strong>
-              <span class="status-pill ${inv.status === "paid" ? "paid" : "due"}">${inv.status === "paid" ? "Paid" : inv.status === "payout" ? "Payout" : "Due"}</span>
-              <button type="button" class="np-manual-btn" style="height:26px;padding:0 9px;font-size:11px" data-inv-pdf="${inv.id}" title="Print A4 PDF Invoice with UPI QR">PDF</button>
-              <button type="button" class="np-manual-btn" style="height:26px;padding:0 9px;font-size:11px" data-inv-wa="${inv.id}" title="Copy WhatsApp reminder">WA</button>
-            </div>`
-            )
-            .join("")}
-        </div>
+          <div class="ledger-list">
+            ${
+              list.length
+                ? list
+                    .map(
+                      (inv) => `
+                  <div class="ledger-row" data-inv-id="${inv.id}" style="grid-template-columns:1.25fr 0.95fr 0.65fr auto auto auto">
+                    <strong>${esc(inv.client)}</strong>
+                    <span class="muted">${esc(inv.desc)}</span>
+                    <strong>${fmtINR(inv.amount)}</strong>
+                    <span class="status-pill ${inv.status === "paid" ? "paid" : "due"}">${inv.status === "paid" ? "Paid" : inv.status === "payout" ? "Payout" : "Due"}</span>
+                    <button type="button" class="np-manual-btn" style="height:26px;padding:0 9px;font-size:11px" data-inv-pdf="${inv.id}" title="Print A4 PDF Invoice with UPI QR">PDF</button>
+                    <button type="button" class="np-manual-btn" style="height:26px;padding:0 9px;font-size:11px" data-inv-wa="${inv.id}" title="Copy WhatsApp reminder">WA</button>
+                  </div>`
+                    )
+                    .join("")
+                : `<div class="suite-empty">No entries in this view.</div>`
+            }
+          </div>`;
+        })()}
       </article>
 
       <div class="right-stack">
@@ -1030,6 +1151,53 @@ function animateArcs() {
 
 /* Wire view-specific interactive events */
 function bindViewEvents() {
+  document.querySelectorAll("[data-pview]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.projView = btn.dataset.pview;
+      renderView(false);
+    });
+  });
+
+  document.querySelectorAll("[data-pstage]").forEach((sel) => {
+    sel.addEventListener("change", () => {
+      const p = state.projects.find((x) => x.id === sel.dataset.pstage);
+      if (!p) return;
+      p.stage = sel.value;
+      if (p.stage === "Delivered") p.done = p.total;
+      persistCloud();
+      renderView(false);
+      showToast(`${p.name} → ${p.stage}`);
+    });
+  });
+
+  document.querySelectorAll("[data-pick-focus]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activeProjectId = btn.dataset.pickFocus;
+      switchTab("overview");
+    });
+  });
+
+  document.getElementById("projAddBtn")?.addEventListener("click", openNewProjectModal);
+  document.getElementById("projSearchBtn")?.addEventListener("click", () => document.getElementById("dockSearch")?.click());
+
+  document.querySelectorAll("[data-acc-sub]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.accSubTab = btn.dataset.accSub;
+      renderView(false);
+    });
+  });
+
+  document.getElementById("accCsvBtn")?.addEventListener("click", () => {
+    const rows = [["Client", "Description", "Amount", "Status"]];
+    state.invoices.forEach((i) => rows.push([i.client, i.desc, i.amount, i.status]));
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = `avidius-accounts-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    showToast("Accounts CSV exported");
+  });
+
   document.querySelectorAll(".pill[data-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
       btn.parentElement.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
@@ -1203,6 +1371,26 @@ function bindViewEvents() {
       renderView(false);
       showToast(task.done ? "Task marked completed" : "Task reopened");
     });
+  });
+
+  document.getElementById("edRecordPayBtn")?.addEventListener("click", () => {
+    const ed = state.editors.find((e) => e.id === state.activeEditorId) || state.editors[0];
+    if (!ed) return;
+    const due = Math.max(0, Number(ed.earned || 0) - Number(ed.paid || 0));
+    const amt = Number(prompt(`Record payment to ${ed.name} (INR):`, String(due || 5000)));
+    if (!amt || amt <= 0) return;
+    ed.paid = Number(ed.paid || 0) + amt;
+    state.invoices.unshift({
+      id: "i" + Date.now(),
+      client: `${ed.name} (Editor Fee)`,
+      desc: "Editor payout · UPI",
+      amount: amt,
+      method: "UPI",
+      status: "payout",
+    });
+    persistCloud();
+    renderView(false);
+    showToast(`Paid ${fmtINR(amt)} to ${ed.name}`);
   });
 
   document.querySelectorAll(".zone[data-zone]").forEach((btn) => {

@@ -3011,6 +3011,79 @@ body[data-theme="coral"] .glass-window.is-slideshow .topbar {
 .bo-mini-act:hover { background: var(--bo-accent); color: var(--bo-accent-ink); }
 @media (max-width: 900px) { .bo-desk-row { grid-template-columns: 1fr; } }
 
+/* ================= PHASE A: PROJECTS BOARD / ACCOUNTS SUB-TABS ================= */
+.pj-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(175px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.pj-col {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 220px;
+}
+.pj-col-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.pj-kcard {
+  background: var(--glass-card);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pj-kcard strong { font-size: 12px; color: var(--ink); }
+.pj-kcard small { font-size: 10px; color: var(--ink-dim); }
+.pj-strips { display: flex; flex-direction: column; gap: 8px; }
+.pj-strip {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 0.7fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--glass-card);
+  border: 1px solid rgba(255,255,255,0.09);
+  font-size: 13px;
+}
+.pj-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.acc-subtabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.acc-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+@media (max-width: 900px) {
+  .acc-summary-grid { grid-template-columns: repeat(2, 1fr); }
+  .pj-strip { grid-template-columns: 1fr; }
+}
+
 /* Responsive */
 @media (max-width: 1040px) {
   .stage { flex-direction: column-reverse; padding: 14px; }
