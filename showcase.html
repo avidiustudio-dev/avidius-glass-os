@@ -335,13 +335,15 @@
       cursor: pointer;
     }
 
-    /* Architectural Ma Philosophy with Gold-Foil Silhouette & Animated Display */
+    /* Architectural Ma Philosophy with Animated Gold-Foil Silhouette & Display */
     .ma-sec {
       position: relative;
       padding: clamp(110px, 14vw, 180px) 28px clamp(100px, 12vw, 150px);
       max-width: 1180px;
       margin: 0 auto;
       --mp: 0.5;
+      --pmx: 0;
+      --pmy: 0;
     }
     .ma-stage {
       position: relative;
@@ -356,10 +358,26 @@
       width: min(440px, 68vw);
       height: auto;
       z-index: 0;
-      opacity: 0.92;
+      opacity: 0;
       pointer-events: none;
-      transform: translate3d(0, calc((var(--mp) - 0.5) * -54px), 0) rotate(calc((var(--mp) - 0.5) * 14deg)) scale(calc(0.96 + var(--mp) * 0.08));
-      will-change: transform;
+      transform:
+        translate3d(calc(var(--pmx) * -32px), calc((var(--mp) - 0.5) * -72px + var(--pmy) * -22px), 0)
+        rotate(calc((var(--mp) - 0.5) * 28deg))
+        scale(calc(0.92 + var(--mp) * 0.14));
+      transition: opacity 0.9s var(--ease);
+      will-change: transform, opacity;
+    }
+    .ma-sec.is-in .ma-foil {
+      opacity: 0.94;
+    }
+    .ma-foil g {
+      transform-origin: 200px 200px;
+      animation: foilBreathe 12s ease-in-out infinite alternate;
+    }
+    @keyframes foilBreathe {
+      0% { transform: rotate(-5deg) scale(0.97); }
+      50% { transform: rotate(4deg) scale(1.03); }
+      100% { transform: rotate(9deg) scale(0.99); }
     }
     .ma-display {
       position: relative;
@@ -376,11 +394,31 @@
     }
     .ma-display span {
       display: block;
-      will-change: transform;
+      opacity: 0;
+      transition: opacity 0.85s var(--ease), transform 0.9s var(--ease);
+      will-change: transform, opacity;
     }
-    .ma-display .l1 { transform: translate3d(calc((0.5 - var(--mp)) * -52px), 0, 0); }
-    .ma-display .l2 { transform: translate3d(calc((0.5 - var(--mp)) * 28px), 0, 0); }
-    .ma-display .l3 { transform: translate3d(calc((0.5 - var(--mp)) * -64px), 0, 0); }
+    .ma-sec.is-in .ma-display span { opacity: 1; }
+    .ma-sec .ma-display .l1 { transform: translate3d(calc((0.5 - var(--mp)) * -84px + var(--pmx) * 22px), 28px, 0); }
+    .ma-sec .ma-display .l2 { transform: translate3d(calc((0.5 - var(--mp)) * 56px + var(--pmx) * -14px), 28px, 0); transition-delay: 0.12s; }
+    .ma-sec .ma-display .l3 { transform: translate3d(calc((0.5 - var(--mp)) * -96px + var(--pmx) * 28px), 28px, 0); transition-delay: 0.24s; }
+    .ma-sec.is-in .ma-display .l1 { transform: translate3d(calc((0.5 - var(--mp)) * -84px + var(--pmx) * 22px), 0, 0); }
+    .ma-sec.is-in .ma-display .l2 { transform: translate3d(calc((0.5 - var(--mp)) * 56px + var(--pmx) * -14px), 0, 0); }
+    .ma-sec.is-in .ma-display .l3 { transform: translate3d(calc((0.5 - var(--mp)) * -96px + var(--pmx) * 28px), 0, 0); }
+    .ma-copy > * {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0);
+      transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+    }
+    .ma-sec.is-in .ma-copy > * {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    .ma-sec.is-in .ma-copy > *:nth-child(2) { transition-delay: 0.16s; }
+    @media (prefers-reduced-motion: reduce) {
+      .ma-foil g { animation: none; }
+      .ma-foil, .ma-display span, .ma-copy > * { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
 
     .ma-copy {
       display: grid;
@@ -1847,6 +1885,26 @@
     window.addEventListener("scroll", onScrollSections, { passive: true });
     updateSectionProgress(maSec, "--mp");
     updateSectionProgress(interlude, "--ip");
+
+    /* Philosophy staggered reveal + interactive cursor parallax */
+    if (maSec) {
+      const maObs = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) maSec.classList.add("is-in");
+        });
+      }, { threshold: 0.2 });
+      maObs.observe(maSec);
+      maSec.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse" || reduced) return;
+        const r = maSec.getBoundingClientRect();
+        maSec.style.setProperty("--pmx", (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+        maSec.style.setProperty("--pmy", (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+      }, { passive: true });
+      maSec.addEventListener("pointerleave", () => {
+        maSec.style.setProperty("--pmx", "0");
+        maSec.style.setProperty("--pmy", "0");
+      });
+    }
 
     /* Live Raipur IST Clock */
     function updateClock() {
