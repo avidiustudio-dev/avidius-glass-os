@@ -464,40 +464,156 @@
       height: 100svh;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      padding: 48px clamp(28px, 6vw, 88px);
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: clamp(40px, 6vh, 64px) clamp(28px, 6vw, 84px);
       background: var(--alabaster);
+    }
+    .reel-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--hair);
+    }
+    .reel-eyebrow {
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .reel-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .reel-dot {
+      width: 24px;
+      height: 3px;
+      border: 0;
+      padding: 0;
+      border-radius: 999px;
+      background: rgba(39, 39, 37, 0.16);
+      cursor: pointer;
+      transition: background 0.28s ease, width 0.28s var(--ease);
+    }
+    .reel-dot.active {
+      width: 40px;
+      background: var(--sumi);
+    }
+    .reel-main {
+      width: 100%;
+      margin: 24px 0;
     }
     .reel-index {
       font-size: 11px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       font-variant-numeric: tabular-nums;
     }
     .reel-title {
-      margin: 0 0 28px;
+      margin: 0 0 12px;
       font-family: var(--serif);
       font-style: italic;
-      font-size: clamp(36px, 4.4vw, 62px);
+      font-size: clamp(34px, 4.2vw, 58px);
       font-weight: 400;
       line-height: 1.05;
       transition: opacity 0.28s ease;
     }
+    .reel-logline {
+      margin: 0 0 26px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #4b4942;
+      max-width: 430px;
+    }
     .reel-specs {
+      width: 100%;
       border-top: 1px solid var(--hair);
-      margin-bottom: 28px;
     }
     .reel-spec {
       display: flex;
       justify-content: space-between;
-      padding: 12px 0;
+      padding: 11px 0;
       border-bottom: 1px solid var(--hair);
       font-size: 13px;
     }
     .reel-spec span { color: var(--muted); }
     .reel-spec strong { font-weight: 500; }
+    .reel-foot {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .reel-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .reel-credit {
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* 4-Step White-Label Workflow Strip */
+    .wf-sec {
+      padding: 96px 28px;
+      max-width: 1180px;
+      margin: 0 auto;
+      border-top: 1px solid var(--hair);
+    }
+    .wf-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      border-top: 1px solid var(--hair);
+    }
+    .wf-step {
+      padding: 28px 24px 12px 0;
+      border-right: 1px solid var(--hair);
+      margin-right: 24px;
+    }
+    .wf-step:last-child {
+      border-right: 0;
+      margin-right: 0;
+      padding-right: 0;
+    }
+    .wf-num {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      display: block;
+      margin-bottom: 14px;
+    }
+    .wf-step h3 {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--sumi);
+    }
+    .wf-step p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #4b4942;
+    }
+    @media (max-width: 900px) {
+      .wf-grid { grid-template-columns: 1fr 1fr; gap: 20px; border-top: 0; }
+      .wf-step { border-right: 0; border-top: 1px solid var(--hair); margin-right: 0; padding: 20px 0 0; }
+    }
+    @media (max-width: 560px) {
+      .wf-grid { grid-template-columns: 1fr; }
+    }
 
     .split-right {
       display: flex;
@@ -1219,16 +1335,39 @@
   <!-- 3. Sticky 50/50 Split-Screen Case-Study Reel -->
   <section class="split-reel" id="reel">
     <aside class="split-left">
-      <div class="reel-index" id="reelIdx">01 / 03</div>
-      <h2 class="reel-title" id="reelTitle">Palace Highlight</h2>
-      <div class="reel-specs">
-        <div class="reel-spec"><span>Client</span><strong id="reelVenue">NDA · Confidential</strong></div>
-        <div class="reel-spec"><span>Format</span><strong id="reelFormat">Highlight · Full Film</strong></div>
-        <div class="reel-spec"><span>Grade &amp; Cut</span><strong id="reelGrade">Matte B&amp;W · 24 fps</strong></div>
+      <div class="reel-top">
+        <span class="reel-eyebrow">Featured Case Study · NDA Safe</span>
+        <div class="reel-dots" id="reelDots" aria-label="Case study slides">
+          <button type="button" class="reel-dot active" data-jump="0" aria-label="Slide 1"></button>
+          <button type="button" class="reel-dot" data-jump="1" aria-label="Slide 2"></button>
+          <button type="button" class="reel-dot" data-jump="2" aria-label="Slide 3"></button>
+        </div>
       </div>
-      <a class="sweep-btn" href="index.html">
-        <span class="sweep-inner"><span>Open Workspace →</span><span>Open Workspace →</span></span>
-      </a>
+
+      <div class="reel-main">
+        <div class="reel-index" id="reelIdx">01 / 03</div>
+        <h2 class="reel-title" id="reelTitle">Palace Highlight</h2>
+        <p class="reel-logline" id="reelLogline">Three days of palace vows shaped around unhurried silence, natural ambient audio, and a restrained matte monochrome finish.</p>
+        <div class="reel-specs">
+          <div class="reel-spec"><span>Client</span><strong id="reelVenue">NDA · Confidential</strong></div>
+          <div class="reel-spec"><span>Format</span><strong id="reelFormat">Highlight · Full Film</strong></div>
+          <div class="reel-spec"><span>Grade &amp; Cut</span><strong id="reelGrade">Matte B&amp;W · 24 fps</strong></div>
+          <div class="reel-spec"><span>Turnaround</span><strong id="reelTurn">10 Business Days</strong></div>
+          <div class="reel-spec"><span>Delivery</span><strong id="reelDeliv">4K Archival Master</strong></div>
+        </div>
+      </div>
+
+      <div class="reel-foot">
+        <div class="reel-actions">
+          <a class="sweep-btn" href="#contact">
+            <span class="sweep-inner"><span>Request Sample →</span><span>Request Sample →</span></span>
+          </a>
+          <a class="sweep-btn light" href="index.html">
+            <span class="sweep-inner"><span>Open Workspace →</span><span>Open Workspace →</span></span>
+          </a>
+        </div>
+        <span class="reel-credit">Post-production by AVIDIUS · Lead Edit: Satish Tiwari</span>
+      </div>
     </aside>
 
     <div class="split-right">
@@ -1412,6 +1551,39 @@
           </button>
         </div></div></div>
       </article>
+    </div>
+  </section>
+
+  <!-- 4a. 4-Step White-Label Workflow Strip -->
+  <section class="wf-sec" id="workflow" aria-label="White-label workflow">
+    <div class="sec-head" style="margin-bottom:28px">
+      <div>
+        <span class="eyebrow">How We Work · 100% Confidential</span>
+        <h2>White-label workflow.</h2>
+      </div>
+      <p style="margin:0;max-width:340px;font-size:13.5px;color:var(--muted);">Built for boutique studios that need reliable, invisible post-production without chasing deadlines.</p>
+    </div>
+    <div class="wf-grid">
+      <div class="wf-step">
+        <span class="wf-num">01</span>
+        <h3>Raw Transfer</h3>
+        <p>Send proxies or camera cards via Drive, Dropbox, or hard drive. Logged by drive code and backup date.</p>
+      </div>
+      <div class="wf-step">
+        <span class="wf-num">02</span>
+        <h3>Story &amp; Sound Cut</h3>
+        <p>Dialogue-first narrative assembly and clean audio mix before a single transition or LUT touches the timeline.</p>
+      </div>
+      <div class="wf-step">
+        <span class="wf-num">03</span>
+        <h3>Matte Grade &amp; Review</h3>
+        <p>Signature silver-gelatin or warm color finish with two calm, timecoded revision rounds included.</p>
+      </div>
+      <div class="wf-step">
+        <span class="wf-num">04</span>
+        <h3>4K Master + NDA Wipe</h3>
+        <p>Clean unbranded 4K delivery straight to your studio. Working copies are wiped safely after sign-off.</p>
+      </div>
     </div>
   </section>
 
@@ -1651,32 +1823,51 @@
       e.target.textContent = isColor ? "Switch to Matte B&W" : "Switch to Original Color";
     });
 
-    /* Sticky Split-Screen Reel cross-fade */
+    /* Sticky Split-Screen Reel cross-fade + clickable dots */
     const REELS = [
-      { idx: "01 / 03", title: "Palace Highlight", venue: "NDA · Confidential", format: "Highlight · Full Film", grade: "Matte B&W · 24 fps" },
-      { idx: "02 / 03", title: "Destination Teaser", venue: "NDA · Confidential", format: "Teaser · Reels", grade: "Silver-Gelatin · 24 fps" },
-      { idx: "03 / 03", title: "Sangeet Multi-Cam", venue: "NDA · Confidential", format: "Sangeet · Beat Cut", grade: "Color + B&W · 30 fps" },
+      { idx: "01 / 03", title: "Palace Highlight", logline: "Three days of palace vows shaped around unhurried silence, natural ambient audio, and a restrained matte monochrome finish.", venue: "NDA · Confidential", format: "Highlight · Full Film", grade: "Matte B&W · 24 fps", turn: "10 Business Days", deliv: "4K Archival Master" },
+      { idx: "02 / 03", title: "Destination Teaser", logline: "A tight cinematic teaser scored to classical strings and courtyard acoustics — crafted for stillness and instant replay.", venue: "NDA · Confidential", format: "Teaser · Reels", grade: "Silver-Gelatin · 24 fps", turn: "5 Business Days", deliv: "4K + Vertical 9:16" },
+      { idx: "03 / 03", title: "Sangeet Multi-Cam", logline: "Four-camera stage sync with crisp percussion cuts, clean live applause layering, and balanced skin tones under stage lights.", venue: "NDA · Confidential", format: "Sangeet · Beat Cut", grade: "Color + B&W · 30 fps", turn: "8 Business Days", deliv: "4K Master + Reels" },
     ];
     const rEls = {
       idx: document.getElementById("reelIdx"),
       title: document.getElementById("reelTitle"),
+      logline: document.getElementById("reelLogline"),
       venue: document.getElementById("reelVenue"),
       format: document.getElementById("reelFormat"),
       grade: document.getElementById("reelGrade"),
+      turn: document.getElementById("reelTurn"),
+      deliv: document.getElementById("reelDeliv"),
     };
+    const rDots = [...document.querySelectorAll("#reelDots .reel-dot")];
+    const rPhotos = [...document.querySelectorAll(".reel-photo")];
+    function setActiveReel(i) {
+      const d = REELS[i];
+      if (!d) return;
+      rEls.idx.textContent = d.idx;
+      rEls.title.textContent = d.title;
+      rEls.logline.textContent = d.logline;
+      rEls.venue.textContent = d.venue;
+      rEls.format.textContent = d.format;
+      rEls.grade.textContent = d.grade;
+      rEls.turn.textContent = d.turn;
+      rEls.deliv.textContent = d.deliv;
+      rDots.forEach((dot, idx) => dot.classList.toggle("active", idx === i));
+    }
+    rDots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const i = Number(dot.dataset.jump);
+        setActiveReel(i);
+        if (rPhotos[i]) rPhotos[i].scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
     const obs = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;
-        const d = REELS[Number(en.target.dataset.reel)];
-        if (!d) return;
-        rEls.idx.textContent = d.idx;
-        rEls.title.textContent = d.title;
-        rEls.venue.textContent = d.venue;
-        rEls.format.textContent = d.format;
-        rEls.grade.textContent = d.grade;
+        setActiveReel(Number(en.target.dataset.reel));
       });
     }, { threshold: 0.55 });
-    document.querySelectorAll(".reel-photo").forEach((p) => obs.observe(p));
+    rPhotos.forEach((p) => obs.observe(p));
 
     /* Before/After film grade slider */
     const baRange = document.getElementById("baRange");
