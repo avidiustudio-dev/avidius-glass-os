@@ -714,10 +714,138 @@
       color: var(--alabaster);
       border-color: var(--sumi);
     }
-    .film-grid {
+    /* Interactive Image-Free Film Archive Ledger */
+    .film-ledger {
+      border-top: 1px solid var(--hair);
+    }
+    .ledger-row {
+      border-bottom: 1px solid var(--hair);
+      transition: background 0.25s ease;
+    }
+    .ledger-row[hidden] { display: none; }
+    .ledger-row:hover,
+    .ledger-row.open {
+      background: rgba(39, 39, 37, 0.028);
+    }
+    .ledger-head {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-family: var(--ui);
+      text-align: left;
+      cursor: pointer;
+      padding: 26px 10px;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
+      grid-template-columns: 52px minmax(180px, 1.4fr) 120px minmax(130px, 0.9fr) 82px 68px 34px;
+      align-items: center;
+      gap: 16px;
+    }
+    .l-idx {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.08em;
+    }
+    .l-title {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(22px, 2.3vw, 30px);
+      font-weight: 400;
+      line-height: 1.1;
+      transition: transform 0.28s var(--ease);
+    }
+    .ledger-row:hover .l-title { transform: translateX(4px); }
+    .l-cat {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .l-venue {
+      font-size: 13.5px;
+      color: #4b4942;
+    }
+    .l-dur, .l-year {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .l-plus {
+      justify-self: end;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--hair);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      line-height: 1;
+      color: var(--sumi);
+      transition: transform 0.32s var(--ease), background 0.25s ease, color 0.25s ease;
+    }
+    .ledger-row.open .l-plus {
+      transform: rotate(45deg);
+      background: var(--sumi);
+      color: var(--alabaster);
+      border-color: var(--sumi);
+    }
+    .ledger-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.38s var(--ease);
+    }
+    .ledger-row.open .ledger-body {
+      grid-template-rows: 1fr;
+    }
+    .ledger-inner {
+      overflow: hidden;
+    }
+    .ledger-content {
+      padding: 4px 10px 30px 78px;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr auto;
+      gap: 28px;
+      align-items: end;
+    }
+    .l-note {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #3f3d38;
+      max-width: 420px;
+    }
+    .l-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 20px;
+      font-size: 12.5px;
+    }
+    .l-specs span {
+      display: block;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .l-specs strong {
+      font-weight: 500;
+      color: var(--sumi);
+    }
+    @media (max-width: 900px) {
+      .ledger-head {
+        grid-template-columns: 36px 1fr auto 32px;
+        gap: 10px;
+        padding: 20px 4px;
+      }
+      .l-venue, .l-year { display: none; }
+      .ledger-content {
+        padding: 0 4px 24px 4px;
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
     }
     .film-card {
       display: flex;
@@ -1137,66 +1265,149 @@
         <button type="button" class="film-tab" data-cat="sangeet">Sangeet</button>
       </div>
     </div>
-    <div class="film-grid" id="filmGrid">
-      <article class="film-card" data-cat="highlight">
-        <div class="film-thumb" data-tilt="7">
-          <div class="film-thumb-inner">
-            <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Sharma & Verma Highlight" />
-            <span class="film-dur">06:42</span>
+    <div class="film-ledger" id="filmLedger">
+      <article class="ledger-row open" data-cat="highlight">
+        <button type="button" class="ledger-head" aria-expanded="true">
+          <span class="l-idx">01</span>
+          <span class="l-title">Sharma &amp; Verma</span>
+          <span class="l-cat">Highlight</span>
+          <span class="l-venue">Raipur Palace</span>
+          <span class="l-dur">06:42</span>
+          <span class="l-year">2026</span>
+          <span class="l-plus">+</span>
+        </button>
+        <div class="ledger-body"><div class="ledger-inner"><div class="ledger-content">
+          <p class="l-note">Three days of palace vows shaped around unhurried silence, natural ambient audio, and a restrained matte silver-gelatin monochrome grade.</p>
+          <div class="l-specs">
+            <div><span>Pacing &amp; Sound</span><strong>Sound-first · 24 fps</strong></div>
+            <div><span>Color Grade</span><strong>Matte Silver-Gelatin</strong></div>
+            <div><span>Deliverables</span><strong>Highlight · Full Film</strong></div>
+            <div><span>Turnaround</span><strong>10 Business Days</strong></div>
           </div>
-        </div>
-        <div class="film-meta"><h3>Sharma &amp; Verma</h3><span>Highlight</span></div>
-        <p class="film-sub">Raipur Palace · Matte silver-gelatin grade</p>
+          <button type="button" class="sweep-btn light ledger-book" data-style="Sharma & Verma — Highlight (Matte B&W, Raipur Palace)">
+            <span class="sweep-inner"><span>Book Similar Style →</span><span>Book Similar Style →</span></span>
+          </button>
+        </div></div></div>
       </article>
-      <article class="film-card" data-cat="teaser">
-        <div class="film-thumb" data-tilt="7">
-          <div class="film-thumb-inner">
-            <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Royal Udaipur Teaser" />
-            <span class="film-dur">02:18</span>
+
+      <article class="ledger-row" data-cat="teaser">
+        <button type="button" class="ledger-head" aria-expanded="false">
+          <span class="l-idx">02</span>
+          <span class="l-title">Royal Udaipur</span>
+          <span class="l-cat">Teaser</span>
+          <span class="l-venue">Lake Pichola</span>
+          <span class="l-dur">02:18</span>
+          <span class="l-year">2026</span>
+          <span class="l-plus">+</span>
+        </button>
+        <div class="ledger-body"><div class="ledger-inner"><div class="ledger-content">
+          <p class="l-note">A tight destination teaser cut strictly to classical strings and courtyard acoustics — crafted for instant stillness and replay value.</p>
+          <div class="l-specs">
+            <div><span>Pacing &amp; Sound</span><strong>Acoustic Rise · 24 fps</strong></div>
+            <div><span>Color Grade</span><strong>Warm Ivory &amp; Charcoal</strong></div>
+            <div><span>Deliverables</span><strong>Teaser · Vertical Reel</strong></div>
+            <div><span>Turnaround</span><strong>5 Business Days</strong></div>
           </div>
-        </div>
-        <div class="film-meta"><h3>Royal Udaipur</h3><span>Teaser</span></div>
-        <p class="film-sub">Lake Pichola · Sound-first pacing</p>
+          <button type="button" class="sweep-btn light ledger-book" data-style="Royal Udaipur — Destination Teaser (Lake Pichola vibe)">
+            <span class="sweep-inner"><span>Book Similar Style →</span><span>Book Similar Style →</span></span>
+          </button>
+        </div></div></div>
       </article>
-      <article class="film-card" data-cat="sangeet">
-        <div class="film-thumb" data-tilt="7">
-          <div class="film-thumb-inner">
-            <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Patel Sangeet" />
-            <span class="film-dur">04:55</span>
+
+      <article class="ledger-row" data-cat="sangeet">
+        <button type="button" class="ledger-head" aria-expanded="false">
+          <span class="l-idx">03</span>
+          <span class="l-title">Patel Sangeet</span>
+          <span class="l-cat">Sangeet</span>
+          <span class="l-venue">Grand Courtyard</span>
+          <span class="l-dur">04:55</span>
+          <span class="l-year">2026</span>
+          <span class="l-plus">+</span>
+        </button>
+        <div class="ledger-body"><div class="ledger-inner"><div class="ledger-content">
+          <p class="l-note">Four-camera stage sync with crisp percussion cuts, clean live applause layering, and balanced skin tones under heavy stage lighting.</p>
+          <div class="l-specs">
+            <div><span>Pacing &amp; Sound</span><strong>Multi-cam Beat Cut</strong></div>
+            <div><span>Color Grade</span><strong>Balanced Color + B&amp;W</strong></div>
+            <div><span>Deliverables</span><strong>Sangeet · Reels Pack</strong></div>
+            <div><span>Turnaround</span><strong>8 Business Days</strong></div>
           </div>
-        </div>
-        <div class="film-meta"><h3>Patel Sangeet</h3><span>Sangeet</span></div>
-        <p class="film-sub">Grand Courtyard · Multi-cam beat cut</p>
+          <button type="button" class="sweep-btn light ledger-book" data-style="Patel Sangeet — Multi-cam Beat Cut">
+            <span class="sweep-inner"><span>Book Similar Style →</span><span>Book Similar Style →</span></span>
+          </button>
+        </div></div></div>
       </article>
-      <article class="film-card" data-cat="full">
-        <div class="film-thumb" data-tilt="7">
-          <div class="film-thumb-inner">
-            <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Mehta Heritage Full Film" />
-            <span class="film-dur">48:10</span>
+
+      <article class="ledger-row" data-cat="full">
+        <button type="button" class="ledger-head" aria-expanded="false">
+          <span class="l-idx">04</span>
+          <span class="l-title">Mehta Heritage</span>
+          <span class="l-cat">Full Film</span>
+          <span class="l-venue">Jaipur Fort</span>
+          <span class="l-dur">48:10</span>
+          <span class="l-year">2025</span>
+          <span class="l-plus">+</span>
+        </button>
+        <div class="ledger-body"><div class="ledger-inner"><div class="ledger-content">
+          <p class="l-note">Chronological documentary edit preserving every ritual, family toast, and background laughter with archival-grade loudness mastering.</p>
+          <div class="l-specs">
+            <div><span>Pacing &amp; Sound</span><strong>Documentary · 48 kHz</strong></div>
+            <div><span>Color Grade</span><strong>Natural Heritage Film</strong></div>
+            <div><span>Deliverables</span><strong>Full Film · Chapters</strong></div>
+            <div><span>Turnaround</span><strong>14 Business Days</strong></div>
           </div>
-        </div>
-        <div class="film-meta"><h3>Mehta Heritage</h3><span>Full Film</span></div>
-        <p class="film-sub">Jaipur Fort · Chronological ceremony edit</p>
+          <button type="button" class="sweep-btn light ledger-book" data-style="Mehta Heritage — Full Documentary Film">
+            <span class="sweep-inner"><span>Book Similar Style →</span><span>Book Similar Style →</span></span>
+          </button>
+        </div></div></div>
       </article>
-      <article class="film-card" data-cat="highlight">
-        <div class="film-thumb" data-tilt="7">
-          <div class="film-thumb-inner">
-            <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Aarav & Meera" />
-            <span class="film-dur">05:30</span>
+
+      <article class="ledger-row" data-cat="highlight">
+        <button type="button" class="ledger-head" aria-expanded="false">
+          <span class="l-idx">05</span>
+          <span class="l-title">Aarav &amp; Meera</span>
+          <span class="l-cat">Highlight</span>
+          <span class="l-venue">Bilaspur</span>
+          <span class="l-dur">05:30</span>
+          <span class="l-year">2025</span>
+          <span class="l-plus">+</span>
+        </button>
+        <div class="ledger-body"><div class="ledger-inner"><div class="ledger-content">
+          <p class="l-note">Driven entirely by candid family interviews and quiet morning prep — warm, honest storytelling with zero artificial hype transitions.</p>
+          <div class="l-specs">
+            <div><span>Pacing &amp; Sound</span><strong>Dialogue Narrative</strong></div>
+            <div><span>Color Grade</span><strong>Soft Warm Matte</strong></div>
+            <div><span>Deliverables</span><strong>Highlight · 2 Reels</strong></div>
+            <div><span>Turnaround</span><strong>10 Business Days</strong></div>
           </div>
-        </div>
-        <div class="film-meta"><h3>Aarav &amp; Meera</h3><span>Highlight</span></div>
-        <p class="film-sub">Bilaspur · Natural dialogue narrative</p>
+          <button type="button" class="sweep-btn light ledger-book" data-style="Aarav & Meera — Dialogue Narrative Highlight">
+            <span class="sweep-inner"><span>Book Similar Style →</span><span>Book Similar Style →</span></span>
+          </button>
+        </div></div></div>
       </article>
-      <article class="film-card" data-cat="teaser">
-        <div class="film-thumb" data-tilt="7">
-          <div class="film-thumb-inner">
-            <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Singhania Vows" />
-            <span class="film-dur">01:54</span>
+
+      <article class="ledger-row" data-cat="teaser">
+        <button type="button" class="ledger-head" aria-expanded="false">
+          <span class="l-idx">06</span>
+          <span class="l-title">Singhania Vows</span>
+          <span class="l-cat">Teaser</span>
+          <span class="l-venue">Nagpur</span>
+          <span class="l-dur">01:54</span>
+          <span class="l-year">2025</span>
+          <span class="l-plus">+</span>
+        </button>
+        <div class="ledger-body"><div class="ledger-inner"><div class="ledger-content">
+          <p class="l-note">Pure monochrome vow edit scored with a single piano motif and subtle 35mm grain — designed to age effortlessly like a print album.</p>
+          <div class="l-specs">
+            <div><span>Pacing &amp; Sound</span><strong>Minimal Piano · 24 fps</strong></div>
+            <div><span>Color Grade</span><strong>35mm Monochrome</strong></div>
+            <div><span>Deliverables</span><strong>Teaser · Archive Cut</strong></div>
+            <div><span>Turnaround</span><strong>5 Business Days</strong></div>
           </div>
-        </div>
-        <div class="film-meta"><h3>Singhania Vows</h3><span>Teaser</span></div>
-        <p class="film-sub">Nagpur · Intimate B&amp;W vow cut</p>
+          <button type="button" class="sweep-btn light ledger-book" data-style="Singhania Vows — Intimate B&W Vow Teaser">
+            <span class="sweep-inner"><span>Book Similar Style →</span><span>Book Similar Style →</span></span>
+          </button>
+        </div></div></div>
       </article>
     </div>
   </section>
@@ -1469,15 +1680,42 @@
     const baWrap = document.getElementById("baWrap");
     baRange.addEventListener("input", () => baWrap.style.setProperty("--pos", `${baRange.value}%`));
 
-    /* Selected Films category filter */
+    /* Selected Films Archive Ledger: filter + smooth expand/collapse + pre-fill booking */
+    const ledgerRows = [...document.querySelectorAll("#filmLedger .ledger-row")];
     document.querySelectorAll("#filmTabs .film-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#filmTabs .film-tab").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const cat = btn.dataset.cat;
-        document.querySelectorAll("#filmGrid .film-card").forEach((card) => {
-          card.hidden = cat !== "all" && card.dataset.cat !== cat;
+        ledgerRows.forEach((row) => {
+          row.hidden = cat !== "all" && row.dataset.cat !== cat;
+          if (row.hidden) {
+            row.classList.remove("open");
+            row.querySelector(".ledger-head").setAttribute("aria-expanded", "false");
+          }
         });
+      });
+    });
+    ledgerRows.forEach((row) => {
+      const head = row.querySelector(".ledger-head");
+      head.addEventListener("click", () => {
+        const willOpen = !row.classList.contains("open");
+        ledgerRows.forEach((r) => {
+          r.classList.remove("open");
+          r.querySelector(".ledger-head").setAttribute("aria-expanded", "false");
+        });
+        if (willOpen) {
+          row.classList.add("open");
+          head.setAttribute("aria-expanded", "true");
+        }
+      });
+    });
+    document.querySelectorAll(".ledger-book").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.getElementById("inqNotes").value = `Reference style: ${btn.dataset.style}`;
+        document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+        setTimeout(() => document.getElementById("inqName").focus(), 450);
       });
     });
 
