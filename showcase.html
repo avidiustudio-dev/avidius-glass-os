@@ -115,96 +115,86 @@
     .step-dot.active { color: var(--gold); }
     .step-dot.active i { transform: scale(1.65); }
 
-    /* Section 1: Interactive Hero with 3D Mouse Tilt + Spotlight */
+    /* Section 1: Full-Bleed Edge-to-Edge Cinema Hero (100vw x 100svh) */
     .hero {
       min-height: 100svh;
+      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 106px 24px 56px;
+      justify-content: flex-end;
+      padding: 120px 24px 64px;
       text-align: center;
       position: relative;
-      background:
-        radial-gradient(ellipse 56% 42% at var(--mx, 50%) var(--my, 24%), rgba(228, 207, 160, 0.14), transparent 65%),
-        var(--obs);
-    }
-    .hero-eyebrow {
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 16px;
-    }
-    .hero h1 {
-      margin: 0;
-      font-family: var(--serif);
-      font-size: clamp(44px, 7.2vw, 94px);
-      font-weight: 500;
-      line-height: 0.98;
-      letter-spacing: -0.025em;
-      max-width: 960px;
-    }
-    .hero p {
-      margin: 20px auto 28px;
-      max-width: 540px;
-      font-size: 15px;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-    .hero-stage {
-      perspective: 1100px;
-      width: min(900px, 92vw);
-    }
-    .hero-frame {
-      position: relative;
-      aspect-ratio: 16 / 9;
-      border-radius: 24px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-      will-change: transform;
-      background: #141518;
-      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.58);
+      background: #0b0d10;
+    }
+    .hero-bg-full {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
       cursor: pointer;
     }
-    .hero-frame img {
+    .hero-bg-full img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center 22%;
+      transform: scale(calc(1.02 + var(--hp, 0) * 0.1));
       transition: filter 0.35s ease;
+      will-change: transform;
       display: block;
     }
-    .hero-frame.bw img {
-      filter: grayscale(1) sepia(0.11) contrast(0.94) brightness(1.03);
+    .hero.bw .hero-bg-full img {
+      filter: grayscale(1) sepia(0.11) contrast(0.94) brightness(0.96);
     }
-    .hero-frame::after {
+    .hero-bg-full::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, transparent 54%, rgba(11, 13, 16, 0.65) 100%);
+      background:
+        linear-gradient(180deg, rgba(11, 13, 16, 0.56) 0%, rgba(11, 13, 16, 0.16) 42%, rgba(11, 13, 16, 0.88) 100%);
       pointer-events: none;
     }
-    .hero-caption {
-      position: absolute;
-      left: 22px;
-      bottom: 18px;
+    .hero-inner {
+      position: relative;
       z-index: 2;
-      text-align: left;
-      font-size: 12px;
-      color: rgba(245,243,239,0.85);
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
-    .hero-caption strong { display: block; font-family: var(--serif); font-size: 20px; font-weight: 500; }
-
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(44px, 7.4vw, 100px);
+      font-weight: 500;
+      line-height: 0.96;
+      letter-spacing: -0.025em;
+      text-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+    .hero p {
+      margin: 18px auto 24px;
+      max-width: 540px;
+      font-size: 16px;
+      color: rgba(245, 243, 239, 0.82);
+      line-height: 1.55;
+    }
     .hero-pills {
       display: inline-flex;
       gap: 6px;
-      margin-top: 16px;
       padding: 4px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(11, 13, 16, 0.62);
+      border: 1px solid rgba(255,255,255,0.16);
     }
     .hp-btn {
       border: 0;
@@ -562,19 +552,18 @@
     <a class="step-dot" href="#workspace" data-sec="workspace">Studio<i></i></a>
   </aside>
 
-  <section class="hero" id="top">
-    <div class="hero-eyebrow">AVIDIUS · Wedding Editing Workspace</div>
-    <h1>Wedding cinema, crafted to stay timeless.</h1>
-    <p>A cloud-synced studio platform uniting project pipelines, matte silver-gelatin galleries, 2,630 wedding tracks, and instant UPI invoicing.</p>
-    <div class="hero-stage">
-      <div class="hero-frame bw" id="heroTilt">
-        <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=82&w=1600&auto=format&fit=crop" alt="AVIDIUS wedding editorial frame" />
-        <div class="hero-caption"><strong>Sharma &amp; Verma</strong>Highlight Film · Click frame to expand</div>
-      </div>
+  <section class="hero bw" id="top">
+    <div class="hero-bg-full" id="heroTilt" title="Click to expand photo">
+      <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=85&w=1920&auto=format&fit=crop" alt="AVIDIUS wedding editorial frame" />
     </div>
-    <div class="hero-pills">
-      <button type="button" class="hp-btn active" id="heroBwBtn">Matte B&amp;W</button>
-      <button type="button" class="hp-btn" id="heroClrBtn">Original Color</button>
+    <div class="hero-inner">
+      <div class="hero-eyebrow">AVIDIUS · Wedding Editing Workspace</div>
+      <h1>Wedding cinema, crafted to stay timeless.</h1>
+      <p>A cloud-synced studio platform uniting project pipelines, matte silver-gelatin galleries, 2,630 wedding tracks, and instant UPI invoicing.</p>
+      <div class="hero-pills">
+        <button type="button" class="hp-btn active" id="heroBwBtn">Matte B&amp;W</button>
+        <button type="button" class="hp-btn" id="heroClrBtn">Original Color</button>
+      </div>
     </div>
   </section>
 
@@ -831,29 +820,19 @@
     }, { passive: true });
     updateScroll();
 
-    /* Hero 3D tilt + spotlight */
+    /* Smooth subtle scroll zoom on full-bleed hero image */
     const heroTilt = document.getElementById("heroTilt");
     const heroSec = document.getElementById("top");
-    let tx = 0, ty = 0, cx = 0, cy = 0;
-    window.addEventListener("pointermove", (e) => {
-      tx = ((e.clientX / window.innerWidth) - 0.5) * 6;
-      ty = ((e.clientY / window.innerHeight) - 0.5) * -5;
-      heroSec.style.setProperty("--mx", `${(e.clientX / window.innerWidth * 100).toFixed(1)}%`);
-      heroSec.style.setProperty("--my", `${(e.clientY / window.innerHeight * 100).toFixed(1)}%`);
+    window.addEventListener("scroll", () => {
+      const hp = Math.max(0, Math.min(1, window.scrollY / Math.max(1, window.innerHeight)));
+      heroSec.style.setProperty("--hp", hp.toFixed(4));
     }, { passive: true });
-    (function loop() {
-      cx += (tx - cx) * 0.08;
-      cy += (ty - cy) * 0.08;
-      heroTilt.style.setProperty("--ry", `${cx.toFixed(2)}deg`);
-      heroTilt.style.setProperty("--rx", `${cy.toFixed(2)}deg`);
-      requestAnimationFrame(loop);
-    })();
 
     /* Hero B&W / Color toggle */
     const hBw = document.getElementById("heroBwBtn");
     const hClr = document.getElementById("heroClrBtn");
-    hBw.addEventListener("click", () => { heroTilt.classList.add("bw"); hBw.classList.add("active"); hClr.classList.remove("active"); });
-    hClr.addEventListener("click", () => { heroTilt.classList.remove("bw"); hClr.classList.add("active"); hBw.classList.remove("active"); });
+    hBw.addEventListener("click", () => { heroSec.classList.add("bw"); hBw.classList.add("active"); hClr.classList.remove("active"); });
+    hClr.addEventListener("click", () => { heroSec.classList.remove("bw"); hClr.classList.add("active"); hBw.classList.remove("active"); });
 
     /* Before/After film grade slider */
     const baRange = document.getElementById("baRange");
