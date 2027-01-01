@@ -1331,7 +1331,7 @@
       </style></head><body>
       <div class="sheet">
         <div class="top">
-          <div><h1 class="brand">AVI | DIUS</h1><div class="meta">${safe(company)}<br>${safe(owner)} · ${safe(city)}<br>${safe(phone)}</div></div>
+          <div><img src="assets/logo-dark.png" alt="AVIDIUS" style="height:66px;width:auto;display:block;margin-bottom:8px"><div class="meta">${safe(company)}<br>${safe(owner)} · ${safe(city)}<br>${safe(phone)}</div></div>
           <div class="inv-tag"><h2>INVOICE</h2><div class="meta">No: <strong>${invNo}</strong><br>Date: ${today}<br><span class="status">${inv.status === "paid" ? "PAID" : inv.status === "payout" ? "EDITOR PAYOUT" : "PAYMENT DUE"}</span></div></div>
         </div>
         <div class="grid">
