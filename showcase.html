@@ -413,10 +413,54 @@
       cursor: pointer;
     }
 
+    /* Quiet Edition Bridge Strip & Animated Vertical Scroll Stem */
+    .hero-bridge {
+      border-bottom: 1px solid var(--hair);
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--alabaster);
+    }
+    .hero-bridge strong {
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .scroll-stem {
+      width: 1px;
+      height: 68px;
+      margin: 0 auto 28px;
+      position: relative;
+      overflow: hidden;
+      background: var(--hair);
+    }
+    .scroll-stem::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 55%;
+      background: linear-gradient(180deg, transparent, var(--accent));
+      animation: stemDrop 2.4s var(--ease) infinite;
+    }
+    @keyframes stemDrop {
+      0% { transform: translateY(-100%); opacity: 0; }
+      40% { opacity: 1; }
+      100% { transform: translateY(200%); opacity: 0; }
+    }
+    @media (max-width: 720px) {
+      .hero-bridge { justify-content: center; text-align: center; }
+      .hero-bridge .hb-hide { display: none; }
+    }
+
     /* Architectural Ma Philosophy with Animated Gold-Foil Silhouette & Display */
     .ma-sec {
       position: relative;
-      padding: clamp(110px, 14vw, 180px) 28px clamp(100px, 12vw, 150px);
+      padding: 0 28px clamp(100px, 12vw, 150px);
       max-width: 1180px;
       margin: 0 auto;
       --mp: 0.5;
@@ -1461,8 +1505,16 @@
     <button type="button" class="tk-grade-chip" id="heroGradeBtn">Switch to Original Color</button>
   </section>
 
+  <!-- Quiet Architectural Bridge Strip -->
+  <div class="hero-bridge" aria-hidden="true">
+    <span class="hb-hide">AVIDIUS Post-Production · Raipur, India</span>
+    <strong>↓ &nbsp;Scroll to Explore</strong>
+    <span class="hb-hide">Full Film · Short Film · Sangeet · NDA Safe</span>
+  </div>
+
   <!-- 2. Quiet Editorial Philosophy (Gold-Foil Emblem + Animated Display + Ma Copy) -->
   <section class="ma-sec" id="philosophy">
+    <div class="scroll-stem" aria-hidden="true"></div>
     <div class="ma-stage">
       <svg class="ma-foil" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
