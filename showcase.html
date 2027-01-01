@@ -236,11 +236,13 @@
     .reveal-text .ch.lit { color: #f5f3ef; }
     .reveal-text .ch.accent.lit { color: var(--gold); }
 
-    /* Section 3: Depth-Layered Parallax Drift + Lightbox Trigger */
+    /* Section 3: Redesigned Editorial Triptych Parallax Stage */
     .drift-track {
-      height: 230vh;
+      height: 190vh;
       position: relative;
-      background: linear-gradient(180deg, #0b0d10 0%, #121417 100%);
+      background:
+        radial-gradient(ellipse 55% 45% at 50% 50%, rgba(228, 207, 160, 0.08), transparent 65%),
+        linear-gradient(180deg, #0b0d10 0%, #111317 50%, #0b0d10 100%);
     }
     .drift-pin {
       position: sticky;
@@ -248,55 +250,106 @@
       height: 100svh;
       overflow: hidden;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      padding: 64px 28px 36px;
+      gap: 28px;
     }
-    .drift-word {
-      font-family: var(--serif);
-      font-size: clamp(54px, 11vw, 150px);
-      font-weight: 500;
-      letter-spacing: -0.03em;
-      white-space: nowrap;
-      color: rgba(245, 243, 239, 0.94);
-      transform: translate3d(calc((var(--p, 0) - 0.5) * -20vw), 0, 0);
-      will-change: transform;
+    .craft-head {
+      text-align: center;
       position: relative;
       z-index: 2;
-      pointer-events: none;
+    }
+    .craft-head small {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .drift-word {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(38px, 6vw, 76px);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1;
+      color: #f5f3ef;
+      transform: translate3d(0, calc((var(--p, 0) - 0.5) * -28px), 0);
+      will-change: transform;
+    }
+    .craft-triptych {
+      display: grid;
+      grid-template-columns: 1fr 1.18fr 1fr;
+      gap: 22px;
+      width: min(1140px, 94vw);
+      align-items: center;
+      position: relative;
+      z-index: 2;
     }
     .drift-card {
-      position: absolute;
-      border-radius: 18px;
+      position: relative;
+      border-radius: 22px;
       overflow: hidden;
-      border: 1px solid rgba(228, 207, 160, 0.24);
-      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.52);
+      border: 1px solid rgba(228, 207, 160, 0.18);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
       will-change: transform;
       cursor: pointer;
+      background: #141518;
+      transition: border-color 0.25s ease;
+    }
+    .drift-card:hover { border-color: var(--gold); }
+    .drift-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 52%, rgba(11,13,16,0.82) 100%);
+      pointer-events: none;
     }
     .drift-card img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 22%;
-      filter: grayscale(1) sepia(0.11) contrast(0.93) brightness(1.03);
+      object-position: center 20%;
+      filter: grayscale(1) sepia(0.11) contrast(0.94) brightness(1.02);
       display: block;
-      transition: transform 0.35s ease, filter 0.35s ease;
+      transition: transform 0.4s ease, filter 0.35s ease;
     }
     .drift-card:hover img { transform: scale(1.05); filter: none; }
     .dc-cap {
       position: absolute;
-      left: 12px;
-      bottom: 10px;
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(11,13,16,0.72);
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      z-index: 2;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 12px;
       color: #f5f3ef;
-      border: 1px solid rgba(255,255,255,0.14);
     }
-    .dc-1 { width: min(320px, 34vw); aspect-ratio: 4/3; left: 7%; top: 16%; z-index: 1; transform: translate3d(0, calc((var(--p, 0) - 0.5) * -150px), 0) rotate(-4deg); }
-    .dc-2 { width: min(340px, 36vw); aspect-ratio: 4/3; right: 7%; bottom: 14%; z-index: 3; transform: translate3d(0, calc((var(--p, 0) - 0.5) * -230px), 0) rotate(3deg); }
-    .dc-3 { width: min(230px, 28vw); aspect-ratio: 1/1; right: 22%; top: 11%; z-index: 1; transform: translate3d(0, calc((var(--p, 0) - 0.5) * 120px), 0) rotate(6deg); }
+    .dc-cap strong { font-family: var(--serif); font-size: 19px; font-weight: 500; }
+    .dc-cap span { font-size: 11px; color: var(--gold); letter-spacing: 0.06em; }
+    .dc-1 {
+      aspect-ratio: 4 / 5;
+      transform: translate3d(0, calc((var(--p, 0) - 0.5) * 90px), 0);
+    }
+    .dc-2 {
+      aspect-ratio: 4 / 4.6;
+      transform: translate3d(0, calc((var(--p, 0) - 0.5) * -45px), 0) scale(calc(0.95 + var(--p, 0) * 0.08));
+    }
+    .dc-3 {
+      aspect-ratio: 4 / 5;
+      transform: translate3d(0, calc((var(--p, 0) - 0.5) * 90px), 0);
+    }
+    @media (max-width: 820px) {
+      .drift-track { height: auto; }
+      .drift-pin { position: static; height: auto; padding: 72px 20px; }
+      .craft-triptych { grid-template-columns: 1fr; }
+      .dc-1, .dc-2, .dc-3 { transform: none !important; aspect-ratio: 4 / 3; }
+    }
 
     /* Section 4: Interactive Matte B&W Film Grade Slider */
     .grade-sec {
@@ -578,18 +631,23 @@
 
   <section class="drift-track" id="craft" data-track>
     <div class="drift-pin">
-      <div class="drift-card dc-1" data-lb="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=82&w=1400&auto=format&fit=crop">
-        <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=80&w=1000&auto=format&fit=crop" alt="Royal stage portrait" />
-        <span class="dc-cap">Royal Stage</span>
+      <div class="craft-head">
+        <small>Signature Editorial Triptych</small>
+        <h2 class="drift-word">Take a closer look.</h2>
       </div>
-      <div class="drift-card dc-3" data-lb="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=82&w=1400&auto=format&fit=crop">
-        <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=80&w=800&auto=format&fit=crop" alt="Garland ceremony" />
-        <span class="dc-cap">Varmala</span>
-      </div>
-      <h2 class="drift-word">Take a closer look.</h2>
-      <div class="drift-card dc-2" data-lb="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=82&w=1400&auto=format&fit=crop">
-        <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=80&w=1000&auto=format&fit=crop" alt="Editorial portrait" />
-        <span class="dc-cap">Matte Archive</span>
+      <div class="craft-triptych">
+        <div class="drift-card dc-1" data-lb="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=82&w=1400&auto=format&fit=crop">
+          <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=80&w=1000&auto=format&fit=crop" alt="Royal Stage" />
+          <div class="dc-cap"><strong>Royal Stage</strong><span>01</span></div>
+        </div>
+        <div class="drift-card dc-2" data-lb="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=82&w=1400&auto=format&fit=crop">
+          <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=80&w=1200&auto=format&fit=crop" alt="Varmala Ceremony" />
+          <div class="dc-cap"><strong>Varmala</strong><span>02</span></div>
+        </div>
+        <div class="drift-card dc-3" data-lb="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=82&w=1400&auto=format&fit=crop">
+          <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=80&w=1000&auto=format&fit=crop" alt="Matte Archive" />
+          <div class="dc-cap"><strong>Matte Archive</strong><span>03</span></div>
+        </div>
       </div>
     </div>
   </section>
