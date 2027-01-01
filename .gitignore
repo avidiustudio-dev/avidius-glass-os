@@ -1,6 +1,7 @@
 # Local shortcuts & OS files
 deploy.bat
 push.bat
+firebase-debug.log
 .DS_Store
 Thumbs.db
 *.log

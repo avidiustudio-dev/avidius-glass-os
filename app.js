@@ -845,11 +845,13 @@ function renderAccounts() {
           ${state.invoices
             .map(
               (inv) => `
-            <div class="ledger-row" data-inv-id="${inv.id}">
+            <div class="ledger-row" data-inv-id="${inv.id}" style="grid-template-columns:1.25fr 0.95fr 0.65fr auto auto auto">
               <strong>${esc(inv.client)}</strong>
               <span class="muted">${esc(inv.desc)}</span>
               <strong>${fmtINR(inv.amount)}</strong>
               <span class="status-pill ${inv.status === "paid" ? "paid" : "due"}">${inv.status === "paid" ? "Paid" : inv.status === "payout" ? "Payout" : "Due"}</span>
+              <button type="button" class="np-manual-btn" style="height:26px;padding:0 9px;font-size:11px" data-inv-pdf="${inv.id}" title="Print A4 PDF Invoice with UPI QR">PDF</button>
+              <button type="button" class="np-manual-btn" style="height:26px;padding:0 9px;font-size:11px" data-inv-wa="${inv.id}" title="Copy WhatsApp reminder">WA</button>
             </div>`
             )
             .join("")}
@@ -1074,7 +1076,8 @@ function bindViewEvents() {
   if (remindBtn) remindBtn.addEventListener("click", () => showToast("WhatsApp reminder draft created"));
 
   document.querySelectorAll(".ledger-row[data-inv-id]").forEach((row) => {
-    row.addEventListener("click", () => {
+    row.addEventListener("click", (e) => {
+      if (e.target.closest("[data-inv-pdf]") || e.target.closest("[data-inv-wa]")) return;
       const inv = state.invoices.find((i) => i.id === row.dataset.invId);
       if (!inv) return;
       inv.status = inv.status === "paid" ? "due" : "paid";
@@ -1082,6 +1085,26 @@ function bindViewEvents() {
       persistCloud();
       renderView(false);
       showToast(`${inv.client} → ${inv.status.toUpperCase()}`);
+    });
+  });
+
+  document.querySelectorAll("[data-inv-pdf]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const inv = state.invoices.find((i) => i.id === btn.dataset.invPdf);
+      if (inv && window.openAvidiusInvoicePDF) window.openAvidiusInvoicePDF(inv);
+    });
+  });
+
+  document.querySelectorAll("[data-inv-wa]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const inv = state.invoices.find((i) => i.id === btn.dataset.invWa);
+      if (!inv) return;
+      const s = window.AvidiusExtra?.settings || {};
+      const msg = `Hi ${inv.client}, reminder for ${inv.desc}: ${fmtINR(inv.amount)} (${inv.status.toUpperCase()}). UPI: ${s.upiId || "avidius@upi"} — ${s.companyName || "AVIDIUS Studio"}.`;
+      navigator.clipboard?.writeText(msg).catch(() => {});
+      showToast("WhatsApp invoice message copied");
     });
   });
 }

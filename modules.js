@@ -1112,4 +1112,77 @@
     openSuiteModal("soundtrack", true);
   });
   document.getElementById("dockSettings")?.addEventListener("click", () => openSuiteModal("settings", false));
+
+  /* ================= A4 PDF INVOICE GENERATOR + LIVE UPI QR ================= */
+  window.openAvidiusInvoicePDF = function (inv) {
+    const s = extra.settings || {};
+    const upiId = s.upiId || "avidius@upi";
+    const company = s.companyName || "AVIDIUS — Wedding Video Editing";
+    const owner = s.ownerName || "Satish Tiwari";
+    const city = s.city || "Raipur, CG";
+    const phone = s.phone || "+91-7772999955";
+    const amt = Number(inv.amount || 0);
+    const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(company)}&am=${amt}&cu=INR&tn=${encodeURIComponent(inv.client + " - " + inv.desc)}`;
+    const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUri)}`;
+    const invNo = `AV-${String(inv.id || Date.now()).replace(/\D/g, "").slice(-4) || "0101"}`;
+    const today = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Invoice ${invNo} — ${safe(inv.client)}</title>
+      <style>
+        *{box-sizing:border-box} body{margin:0;padding:40px;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f7f5f0;color:#141518}
+        .sheet{max-width:760px;margin:0 auto;background:#fff;padding:44px;border:1px solid rgba(20,21,23,.1);border-radius:12px}
+        .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #141518;padding-bottom:20px;margin-bottom:28px}
+        .brand{font-family:Georgia,serif;font-size:28px;letter-spacing:.12em;margin:0}
+        .meta{font-size:12px;color:#555;margin-top:6px;line-height:1.5}
+        .inv-tag{text-align:right}
+        .inv-tag h2{margin:0;font-size:22px;letter-spacing:.08em}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;font-size:13px}
+        table{width:100%;border-collapse:collapse;margin-bottom:28px}
+        th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#666;padding:10px;border-bottom:1px solid #ddd}
+        td{padding:14px 10px;border-bottom:1px solid #eee;font-size:14px}
+        .num{text-align:right;font-variant-numeric:tabular-nums}
+        .total{font-size:20px;font-weight:600;background:#f7f5f0}
+        .pay{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px;border-radius:12px;background:#f7f5f0;border:1px solid #e4cfa0}
+        .qr{width:132px;height:132px;border-radius:8px;background:#fff;padding:6px;border:1px solid #ddd}
+        .status{display:inline-block;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:600;background:${inv.status === "paid" ? "#d7f2e3" : "#f7ebd1"};color:${inv.status === "paid" ? "#11693a" : "#755517"}}
+        .print-btn{display:block;margin:24px auto 0;padding:10px 24px;border:0;border-radius:999px;background:#141518;color:#f7f5f0;font-size:13px;font-weight:600;cursor:pointer}
+        @media print{body{background:#fff;padding:0}.sheet{border:0;padding:20px}.print-btn{display:none}}
+      </style></head><body>
+      <div class="sheet">
+        <div class="top">
+          <div><h1 class="brand">AVI | DIUS</h1><div class="meta">${safe(company)}<br>${safe(owner)} · ${safe(city)}<br>${safe(phone)}</div></div>
+          <div class="inv-tag"><h2>INVOICE</h2><div class="meta">No: <strong>${invNo}</strong><br>Date: ${today}<br><span class="status">${inv.status === "paid" ? "PAID" : inv.status === "payout" ? "EDITOR PAYOUT" : "PAYMENT DUE"}</span></div></div>
+        </div>
+        <div class="grid">
+          <div><div style="font-size:11px;color:#777;margin-bottom:4px">BILLED TO</div><strong>${safe(inv.client)}</strong></div>
+          <div style="text-align:right"><div style="font-size:11px;color:#777;margin-bottom:4px">UPI PAYMENT ID</div><strong>${safe(upiId)}</strong></div>
+        </div>
+        <table><thead><tr><th>Description</th><th class="num">Amount (INR)</th></tr></thead><tbody>
+          <tr><td>${safe(inv.desc)}</td><td class="num">${inr(amt)}</td></tr>
+          <tr class="total"><td>Total</td><td class="num">${inr(amt)}</td></tr>
+        </tbody></table>
+        <div class="pay">
+          <div><strong style="font-size:15px">Scan &amp; Pay via any UPI App</strong><p class="meta" style="margin:6px 0 0">Google Pay · PhonePe · Paytm · BHIM<br>UPI ID: <strong>${safe(upiId)}</strong></p></div>
+          <img class="qr" src="${qrSrc}" alt="UPI Payment QR" />
+        </div>
+        <button class="print-btn" onclick="window.print()">Download / Print A4 PDF</button>
+      </div></body></html>`;
+
+    const win = window.open("", "_blank");
+    if (!win) {
+      notify("Allow popups to open A4 PDF invoice");
+      return;
+    }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+  };
+
+  /* ================= GLOBAL COMMAND PALETTE SHORTCUT (Ctrl + K) ================= */
+  window.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      document.getElementById("dockSearch")?.click();
+    }
+  });
 })();
