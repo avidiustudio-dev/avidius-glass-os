@@ -74,8 +74,8 @@
     /* Top-left difference logo */
     .tk-logo {
       position: fixed;
-      top: 12px;
-      left: 22px;
+      top: 18px;
+      left: 32px;
       z-index: 90;
       display: inline-flex;
       align-items: center;
@@ -83,13 +83,13 @@
       mix-blend-mode: difference;
     }
     .tk-logo img {
-      height: 112px;
+      height: 46px;
       width: auto;
       display: block;
     }
     @media (max-width: 700px) {
-      .tk-logo { top: 10px; left: 16px; }
-      .tk-logo img { height: 78px; }
+      .tk-logo { top: 14px; left: 18px; }
+      .tk-logo img { height: 34px; }
     }
     .tk-drawer-logo {
       height: 64px;
@@ -256,7 +256,7 @@
     }
     .tk-hero-frame {
       position: absolute;
-      inset: clamp(22px, 4vw, 54px);
+      inset: clamp(74px, 9vh, 88px) clamp(22px, 4vw, 54px) clamp(28px, 4vw, 48px);
       z-index: 1;
       border: 1px solid rgba(247, 247, 245, 0.22);
       border-radius: 6px;
@@ -1301,7 +1301,7 @@
 <body>
   <!-- Top-left Difference Brand Logo -->
   <a class="tk-logo" href="#top" aria-label="AVIDIUS Home">
-    <img src="assets/logo-white.png" alt="AVIDIUS" />
+    <img src="assets/logo-white-mark.png" alt="AVIDIUS" />
   </a>
 
   <!-- Floating Corner Controls -->
