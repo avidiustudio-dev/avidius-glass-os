@@ -448,6 +448,86 @@
     .lb.bw img { filter: grayscale(1) sepia(0.11) contrast(0.93) brightness(1.03); }
     .lb-controls { position: fixed; top: 20px; right: 20px; display: flex; gap: 8px; }
 
+    /* New Complete Website Sections: Films, Process, Packages, Inquiry, Footer */
+    .films-sec { padding: 100px 24px; background: var(--obs); }
+    .films-inner, .proc-inner, .pkg-inner, .inq-inner { max-width: 1120px; margin: 0 auto; }
+    .sec-h2 { margin: 0 0 10px; font-family: var(--serif); font-size: clamp(32px, 4.6vw, 54px); font-weight: 500; letter-spacing: -0.02em; }
+    .sec-lead { margin: 0 0 28px; color: var(--muted); font-size: 15px; max-width: 560px; }
+    .film-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .film-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .film-card {
+      position: relative; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.12); cursor: pointer; background: #141518;
+    }
+    .film-card img {
+      width: 100%; height: 100%; object-fit: cover; object-position: center 22%;
+      filter: grayscale(1) sepia(0.11) contrast(0.93) brightness(1.03);
+      transition: transform 0.4s ease, filter 0.35s ease;
+    }
+    .film-card:hover img { transform: scale(1.04); filter: none; }
+    .film-card::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 42%, rgba(11,13,16,0.82) 100%);
+    }
+    .film-meta { position: absolute; left: 20px; bottom: 18px; z-index: 2; }
+    .film-meta small { display: block; font-size: 11px; color: var(--gold); letter-spacing: 0.06em; text-transform: uppercase; }
+    .film-meta strong { display: block; font-family: var(--serif); font-size: 24px; font-weight: 500; color: #f5f3ef; margin-top: 2px; }
+
+    .proc-sec { padding: 100px 24px; background: var(--cream); color: #141518; }
+    .proc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 28px; }
+    .proc-card { background: #fff; border: 1px solid rgba(20,21,23,0.08); border-radius: 18px; padding: 24px; }
+    .proc-card span { font-size: 11px; font-weight: 700; color: #8c6b2d; letter-spacing: 0.1em; }
+    .proc-card h3 { margin: 10px 0 8px; font-family: var(--serif); font-size: 22px; font-weight: 500; }
+    .proc-card p { margin: 0; font-size: 13px; color: #545048; line-height: 1.55; }
+
+    .pkg-sec { padding: 100px 24px; background: #0f1114; }
+    .pkg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 28px; }
+    .pkg-card {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .pkg-card.featured { background: var(--cream); color: #141518; border-color: var(--cream); }
+    .pkg-card h3 { margin: 0; font-family: var(--serif); font-size: 26px; font-weight: 500; }
+    .pkg-price { font-size: 30px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .pkg-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; opacity: 0.86; }
+    .pkg-btn {
+      margin-top: auto; text-align: center; text-decoration: none; padding: 12px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; background: var(--gold); color: #141518;
+    }
+    .pkg-card.featured .pkg-btn { background: #141518; color: #f5f3ef; }
+
+    .inq-sec { padding: 100px 24px; background: var(--obs); }
+    .inq-form {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 22px; padding: 28px; max-width: 760px;
+    }
+    .inq-form input, .inq-form select, .inq-form textarea {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(20,22,26,0.9);
+      color: var(--ink); font-family: var(--ui); font-size: 14px; outline: none;
+    }
+    .inq-form .full { grid-column: 1 / -1; }
+    .inq-form button {
+      border: 0; border-radius: 999px; padding: 13px 26px; background: var(--gold);
+      color: #141518; font-family: var(--ui); font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+
+    .site-footer {
+      border-top: 1px solid rgba(255,255,255,0.09); background: #08090b;
+      padding: 40px 24px; font-size: 13px; color: var(--muted);
+    }
+    .foot-inner {
+      max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .foot-inner a { color: var(--ink); text-decoration: none; opacity: 0.82; }
+    .foot-inner a:hover { opacity: 1; color: var(--gold); }
+
+    @media (max-width: 900px) {
+      .film-grid, .proc-grid, .pkg-grid, .inq-form { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 820px) {
       .pillars, .stat-band { grid-template-columns: 1fr 1fr; }
       .step-rail, .p-nav a.hide-m { display: none; }
@@ -469,7 +549,9 @@
     <a class="hide-m" href="#story">Story</a>
     <a class="hide-m" href="#craft">Craft</a>
     <a class="hide-m" href="#grade">Grade</a>
-    <a class="hide-m" href="#workspace">Workspace</a>
+    <a class="hide-m" href="#films">Films</a>
+    <a class="hide-m" href="#packages">Packages</a>
+    <a class="hide-m" href="#contact">Inquire</a>
     <a class="p-cta" href="index.html">Open App →</a>
   </nav>
 
@@ -565,11 +647,130 @@
     </div>
   </section>
 
+  <!-- Selected Films Portfolio Grid -->
+  <section class="films-sec" id="films">
+    <div class="films-inner">
+      <h2 class="sec-h2">Selected films.</h2>
+      <p class="sec-lead">Filter recent wedding stories and hover to reveal original color, or click any frame to expand.</p>
+      <div class="film-filters">
+        <button type="button" class="hp-btn active" data-ff="all">All</button>
+        <button type="button" class="hp-btn" data-ff="wedding">Wedding Film</button>
+        <button type="button" class="hp-btn" data-ff="highlight">Highlight</button>
+        <button type="button" class="hp-btn" data-ff="teaser">Teaser</button>
+      </div>
+      <div class="film-grid">
+        <article class="film-card" data-fcat="wedding" data-lb="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=82&w=1400&auto=format&fit=crop">
+          <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=80&w=1200&auto=format&fit=crop" alt="Sharma and Verma" />
+          <div class="film-meta"><small>Wedding Film · 2026</small><strong>Sharma &amp; Verma</strong></div>
+        </article>
+        <article class="film-card" data-fcat="highlight" data-lb="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=82&w=1400&auto=format&fit=crop">
+          <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=80&w=1200&auto=format&fit=crop" alt="Royal Udaipur" />
+          <div class="film-meta"><small>Highlight · 2026</small><strong>Royal Udaipur</strong></div>
+        </article>
+        <article class="film-card" data-fcat="teaser" data-lb="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=82&w=1400&auto=format&fit=crop">
+          <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=80&w=1200&auto=format&fit=crop" alt="Patel Sangeet" />
+          <div class="film-meta"><small>Teaser · 2026</small><strong>Patel Sangeet</strong></div>
+        </article>
+        <article class="film-card" data-fcat="wedding" data-lb="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=82&w=1400&auto=format&fit=crop">
+          <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=80&w=1200&auto=format&fit=crop" alt="Mehta Haldi and Vows" />
+          <div class="film-meta"><small>Wedding Film · 2026</small><strong>Mehta Haldi &amp; Vows</strong></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-Step Editing Workflow -->
+  <section class="proc-sec" id="process">
+    <div class="proc-inner">
+      <h2 class="sec-h2">From raw cards to timeless cinema.</h2>
+      <p class="sec-lead" style="color:#4f4b43">Every project moves through four quiet, accountable stages inside our studio workspace.</p>
+      <div class="proc-grid">
+        <div class="proc-card"><span>01</span><h3>Footage Ingest</h3><p>RAID + cloud dual backup with size verification and folder logging in Production Desk.</p></div>
+        <div class="proc-card"><span>02</span><h3>Narrative Cut</h3><p>Sound-first assembly using curated wedding tracks across all 13 ceremonies.</p></div>
+        <div class="proc-card"><span>03</span><h3>Film Grade</h3><p>Signature matte silver-gelatin B&amp;W finishing paired with balanced natural skin tones.</p></div>
+        <div class="proc-card"><span>04</span><h3>4K Delivery</h3><p>Client showcase gallery, revision checklist sign-off, and final master handover.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Packages -->
+  <section class="pkg-sec" id="packages">
+    <div class="pkg-inner">
+      <h2 class="sec-h2">Editing packages.</h2>
+      <p class="sec-lead">Transparent post-production pricing for boutique wedding photographers and studios.</p>
+      <div class="pkg-grid">
+        <div class="pkg-card">
+          <h3>Teaser &amp; Reels</h3>
+          <div class="pkg-price">₹12,000</div>
+          <ul class="pkg-list">
+            <li>• 60–90 sec cinematic teaser</li>
+            <li>• 3 vertical Instagram reels</li>
+            <li>• Licensed beat-synced soundtrack</li>
+            <li>• 2 revision rounds included</li>
+          </ul>
+          <a class="pkg-btn" href="https://wa.me/917772999955?text=Hi%20AVIDIUS%2C%20I%20want%20details%20for%20Teaser%20%26%20Reels%20package." target="_blank" rel="noopener">Book on WhatsApp</a>
+        </div>
+        <div class="pkg-card featured">
+          <h3>Signature Highlight</h3>
+          <div class="pkg-price">₹24,000</div>
+          <ul class="pkg-list">
+            <li>• 4–6 min storytelling highlight film</li>
+            <li>• 60 sec teaser + 3 reels</li>
+            <li>• Matte silver-gelatin + color master</li>
+            <li>• Client showcase gallery included</li>
+          </ul>
+          <a class="pkg-btn" href="https://wa.me/917772999955?text=Hi%20AVIDIUS%2C%20I%20want%20details%20for%20Signature%20Highlight%20package." target="_blank" rel="noopener">Book on WhatsApp</a>
+        </div>
+        <div class="pkg-card">
+          <h3>Full Wedding Cinema</h3>
+          <div class="pkg-price">₹38,000</div>
+          <ul class="pkg-list">
+            <li>• Full ceremony documentary edit</li>
+            <li>• Highlight film + teaser + 5 reels</li>
+            <li>• Multi-cam audio mastering</li>
+            <li>• Priority turnaround &amp; backup</li>
+          </ul>
+          <a class="pkg-btn" href="https://wa.me/917772999955?text=Hi%20AVIDIUS%2C%20I%20want%20details%20for%20Full%20Wedding%20Cinema%20package." target="_blank" rel="noopener">Book on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Wedding Inquiry Form -->
+  <section class="inq-sec" id="contact">
+    <div class="inq-inner">
+      <h2 class="sec-h2">Book your edit slot.</h2>
+      <p class="sec-lead">Send your wedding date and package — opens directly in WhatsApp with everything pre-filled.</p>
+      <form class="inq-form" id="inqForm">
+        <input type="text" id="inqName" placeholder="Couple / Studio name" required />
+        <input type="date" id="inqDate" required />
+        <select id="inqPkg" class="full">
+          <option value="Signature Highlight (₹24,000)">Signature Highlight (₹24,000)</option>
+          <option value="Teaser & Reels (₹12,000)">Teaser &amp; Reels (₹12,000)</option>
+          <option value="Full Wedding Cinema (₹38,000)">Full Wedding Cinema (₹38,000)</option>
+        </select>
+        <textarea id="inqMsg" class="full" rows="3" placeholder="Tell us about ceremonies, raw data size, or target deadline..."></textarea>
+        <div class="full"><button type="submit">Send Inquiry on WhatsApp →</button></div>
+      </form>
+    </div>
+  </section>
+
   <section class="outro">
     <h2>AVIDIUS</h2>
     <p>Raipur, CG, India · Cloud-synced Glass OS Workspace</p>
     <a class="btn-launch" href="index.html">Open Workspace →</a>
   </section>
+
+  <footer class="site-footer">
+    <div class="foot-inner">
+      <div><strong>AVIDIUS</strong> — Wedding Video Editing · Satish Tiwari · Raipur, CG</div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap">
+        <a href="mailto:sateeshtiwari3@gmail.com">sateeshtiwari3@gmail.com</a>
+        <a href="tel:+917772999955">+91-7772999955</a>
+        <a href="index.html">Workspace App →</a>
+      </div>
+    </div>
+  </footer>
 
   <!-- Fullscreen Lightbox -->
   <div class="lb bw" id="lightbox" hidden>
@@ -674,6 +875,29 @@
       lbBw.textContent = on ? "B&W" : "Color";
     });
     window.addEventListener("keydown", (e) => { if (e.key === "Escape") lb.hidden = true; });
+
+    /* Portfolio filter pills */
+    document.querySelectorAll("[data-ff]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-ff]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const cat = btn.dataset.ff;
+        document.querySelectorAll(".film-card").forEach((c) => {
+          c.style.display = cat === "all" || c.dataset.fcat === cat ? "" : "none";
+        });
+      });
+    });
+
+    /* WhatsApp quick inquiry submit */
+    document.getElementById("inqForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("inqName").value.trim();
+      const date = document.getElementById("inqDate").value;
+      const pkg = document.getElementById("inqPkg").value;
+      const msg = document.getElementById("inqMsg").value.trim();
+      const text = `Hi AVIDIUS, Inquiry from ${name}%0AWedding Date: ${date}%0APackage: ${pkg}%0ANotes: ${msg || "Share availability & timeline."}`;
+      window.open(`https://wa.me/917772999955?text=${text}`, "_blank", "noopener");
+    });
   </script>
 </body>
 </html>
