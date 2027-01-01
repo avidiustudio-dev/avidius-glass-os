@@ -2057,6 +2057,55 @@
       });
     }
 
+    /* Hydrate live overrides saved from Glass OS Settings -> Showcase Website Editor */
+    (function hydrateShowcaseCfg() {
+      let cfg = null;
+      try { cfg = JSON.parse(localStorage.getItem("avidius_showcase_cfg_v1") || "null"); } catch (_) {}
+      if (!cfg) return;
+      if (cfg.mode) applyMode(cfg.mode);
+      const setTxt = (sel, val) => { const el = document.querySelector(sel); if (el && val) el.textContent = val; };
+      setTxt(".tk-hero-sub", cfg.heroSub);
+      setTxt(".ma-display .l1", cfg.maL1);
+      setTxt(".ma-display .l2", cfg.maL2);
+      setTxt(".ma-display .l3", cfg.maL3);
+      if (cfg.maBody) {
+        const p = document.querySelector(".ma-copy p");
+        if (p) p.innerHTML = `<strong>At AVIDIUS,</strong>${cfg.maBody.replace(/</g, "&lt;")}`;
+      }
+      setTxt(".tk-triad .t-left", cfg.triadL);
+      setTxt(".tk-triad .t-mid", cfg.triadM);
+      setTxt(".tk-triad .t-right", cfg.triadR);
+      const pkgNames = document.querySelectorAll(".pkg-card .pkg-name");
+      if (pkgNames[0] && cfg.pkg1) pkgNames[0].textContent = cfg.pkg1;
+      if (pkgNames[1] && cfg.pkg2) pkgNames[1].textContent = cfg.pkg2;
+      if (pkgNames[2] && cfg.pkg3) pkgNames[2].textContent = cfg.pkg3;
+      const quotes = document.querySelectorAll(".quote-card blockquote");
+      if (quotes[0] && cfg.q1) quotes[0].textContent = `“${cfg.q1}”`;
+      if (quotes[1] && cfg.q2) quotes[1].textContent = `“${cfg.q2}”`;
+      if (quotes[2] && cfg.q3) quotes[2].textContent = `“${cfg.q3}”`;
+      if (cfg.email) {
+        document.querySelectorAll('a[href^="mailto:"]').forEach((a) => {
+          a.href = `mailto:${cfg.email}?subject=AVIDIUS%20Wedding%20Editing%20Inquiry`;
+          const det = a.querySelector(".c-detail");
+          if (det) det.textContent = `${cfg.email} · Raipur, CG`;
+        });
+      }
+      if (cfg.phoneDisplay) {
+        document.querySelectorAll('a[href^="tel:"]').forEach((a) => {
+          a.href = `tel:${cfg.phoneDisplay.replace(/\s+/g, "")}`;
+          if (!a.classList.contains("c-row")) a.textContent = cfg.phoneDisplay;
+        });
+      }
+      if (cfg.waNumber) {
+        const wa = document.getElementById("waDirectLink");
+        if (wa) {
+          const det = wa.querySelector(".c-detail");
+          if (det && cfg.phoneDisplay) det.textContent = `${cfg.phoneDisplay} · Fastest reply under 2 hrs`;
+          wa.href = `https://wa.me/${cfg.waNumber}?text=${encodeURIComponent("Hi AVIDIUS, I'd like to enquire about wedding editing (white-label / NDA).")}`;
+        }
+      }
+    })();
+
     /* Live Raipur IST Clock */
     function updateClock() {
       const t = new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false });

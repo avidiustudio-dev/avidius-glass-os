@@ -715,6 +715,28 @@
           </div>`;
       } else if (sec === "settings") {
         const s = extra.settings;
+        const scDef = {
+          mode: localStorage.getItem("avidius_showcase_mode") || "light",
+          email: "avidiustudio@gmail.com",
+          waNumber: "917772999955",
+          phoneDisplay: "+91-7772999955",
+          heroSub: "Artisan wedding post-production · Raipur, India",
+          maL1: "Crafted",
+          maL2: "for timeless",
+          maL3: "Indian Weddings",
+          maBody: "every wedding film is shaped like a physical print — unhurried pacing, intentional silence, sound-first cuts, and a matte silver-gelatin monochrome grade that feels just as honest twenty years from now.",
+          triadL: "Emotion",
+          triadM: "Meets",
+          triadR: "Cinema",
+          pkg1: "Full Wedding Film",
+          pkg2: "Short Film",
+          pkg3: "Sangeet Edit",
+          q1: "Audio levels, pacing, and skin tones come back balanced on the very first draft. It saves our studio days every peak season.",
+          q2: "Rare to find a freelance editor who genuinely respects NDA boundaries and delivers quietly without constant follow-ups.",
+          q3: "Our Sangeet edits stay clean, rhythmic, and faithful to the live energy — never cluttered with cheap transition packs.",
+        };
+        let sc = { ...scDef };
+        try { sc = { ...scDef, ...(JSON.parse(localStorage.getItem("avidius_showcase_cfg_v1") || "{}")) }; } catch (_) {}
         body = `
           <div class="np-grid">
             <div class="np-field"><label>Company name</label><input id="setCompany" value="${safe(s.companyName)}" /></div>
@@ -730,6 +752,45 @@
               <label class="np-manual-btn" style="display:inline-flex;align-items:center;cursor:pointer">Restore JSON<input type="file" id="restoreJsonInp" accept=".json" style="display:none"/></label>
             </div>
             <button type="button" class="btn-cream-full" style="width:auto;padding:0 20px" id="saveSettingsBtn">Save settings</button>
+          </div>
+
+          <div style="margin-top:24px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+              <div>
+                <h3 style="margin:0;font-size:16px;font-weight:500">Showcase Website Editor</h3>
+                <p style="margin:3px 0 0;font-size:12px;color:var(--ink-dim)">Edit text, contact, packages &amp; theme on showcase.html — changes apply instantly on this browser.</p>
+              </div>
+              <a class="np-manual-btn" href="showcase.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;height:32px;padding:0 14px">Open Showcase ↗</a>
+            </div>
+            <div class="np-grid">
+              <div class="np-field"><label>Default Theme Mode</label>
+                <select id="scMode">
+                  <option value="light" ${sc.mode === "light" ? "selected" : ""}>Light (Alabaster)</option>
+                  <option value="dark" ${sc.mode === "dark" ? "selected" : ""}>Pure Black (100% B&amp;W photos)</option>
+                </select>
+              </div>
+              <div class="np-field"><label>Contact Email</label><input id="scEmail" value="${safe(sc.email)}" /></div>
+              <div class="np-field"><label>WhatsApp Digits (with 91)</label><input id="scWa" value="${safe(sc.waNumber)}" /></div>
+              <div class="np-field"><label>Display Phone</label><input id="scPhoneDisp" value="${safe(sc.phoneDisplay)}" /></div>
+              <div class="np-field" style="grid-column:1 / -1"><label>Hero Subtitle</label><input id="scHeroSub" value="${safe(sc.heroSub)}" /></div>
+              <div class="np-field"><label>Philosophy Line 1</label><input id="scMaL1" value="${safe(sc.maL1)}" /></div>
+              <div class="np-field"><label>Philosophy Line 2</label><input id="scMaL2" value="${safe(sc.maL2)}" /></div>
+              <div class="np-field"><label>Philosophy Line 3</label><input id="scMaL3" value="${safe(sc.maL3)}" /></div>
+              <div class="np-field" style="grid-column:1 / -1"><label>Philosophy Paragraph (after “At AVIDIUS,”)</label><input id="scMaBody" value="${safe(sc.maBody)}" /></div>
+              <div class="np-field"><label>Interlude Left Word</label><input id="scTriadL" value="${safe(sc.triadL)}" /></div>
+              <div class="np-field"><label>Interlude Center Word</label><input id="scTriadM" value="${safe(sc.triadM)}" /></div>
+              <div class="np-field"><label>Interlude Right Word</label><input id="scTriadR" value="${safe(sc.triadR)}" /></div>
+              <div class="np-field"><label>Package 1 Title</label><input id="scPkg1" value="${safe(sc.pkg1)}" /></div>
+              <div class="np-field"><label>Package 2 Title (Featured)</label><input id="scPkg2" value="${safe(sc.pkg2)}" /></div>
+              <div class="np-field"><label>Package 3 Title</label><input id="scPkg3" value="${safe(sc.pkg3)}" /></div>
+              <div class="np-field" style="grid-column:1 / -1"><label>Partner Quote 1</label><input id="scQ1" value="${safe(sc.q1)}" /></div>
+              <div class="np-field" style="grid-column:1 / -1"><label>Partner Quote 2</label><input id="scQ2" value="${safe(sc.q2)}" /></div>
+              <div class="np-field" style="grid-column:1 / -1"><label>Partner Quote 3</label><input id="scQ3" value="${safe(sc.q3)}" /></div>
+            </div>
+            <div class="suite-bar" style="margin-top:12px">
+              <button type="button" class="np-manual-btn" id="resetShowcaseBtn">Reset defaults</button>
+              <button type="button" class="btn-cream-full" style="width:auto;padding:0 20px" id="saveShowcaseBtn">Save Showcase</button>
+            </div>
           </div>`;
       }
 
@@ -1224,6 +1285,36 @@
         extra.settings.targetRevenue = Number(document.getElementById("setTarget").value || 500000);
         saveExtra();
         notify("Settings saved");
+      });
+      document.getElementById("saveShowcaseBtn")?.addEventListener("click", () => {
+        const cfg = {
+          mode: document.getElementById("scMode").value,
+          email: document.getElementById("scEmail").value.trim(),
+          waNumber: document.getElementById("scWa").value.replace(/\D/g, ""),
+          phoneDisplay: document.getElementById("scPhoneDisp").value.trim(),
+          heroSub: document.getElementById("scHeroSub").value.trim(),
+          maL1: document.getElementById("scMaL1").value.trim(),
+          maL2: document.getElementById("scMaL2").value.trim(),
+          maL3: document.getElementById("scMaL3").value.trim(),
+          maBody: document.getElementById("scMaBody").value.trim(),
+          triadL: document.getElementById("scTriadL").value.trim(),
+          triadM: document.getElementById("scTriadM").value.trim(),
+          triadR: document.getElementById("scTriadR").value.trim(),
+          pkg1: document.getElementById("scPkg1").value.trim(),
+          pkg2: document.getElementById("scPkg2").value.trim(),
+          pkg3: document.getElementById("scPkg3").value.trim(),
+          q1: document.getElementById("scQ1").value.trim(),
+          q2: document.getElementById("scQ2").value.trim(),
+          q3: document.getElementById("scQ3").value.trim(),
+        };
+        localStorage.setItem("avidius_showcase_cfg_v1", JSON.stringify(cfg));
+        localStorage.setItem("avidius_showcase_mode", cfg.mode);
+        notify("Showcase settings saved — open showcase.html to view");
+      });
+      document.getElementById("resetShowcaseBtn")?.addEventListener("click", () => {
+        localStorage.removeItem("avidius_showcase_cfg_v1");
+        render("settings");
+        notify("Showcase reset to defaults");
       });
       document.getElementById("backupNowBtn")?.addEventListener("click", () => {
         const blob = new Blob([JSON.stringify(extra, null, 2)], { type: "application/json" });
