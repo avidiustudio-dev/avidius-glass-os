@@ -1255,11 +1255,29 @@
 
   /* Expose + bind top-right Notification bell to open Studio Workspace (Revisions) */
   window.openAvidiusSuite = openSuiteModal;
-  /* Top bar buttons (open clean focused solo view) */
-  document.getElementById("topRevisionsBtn")?.addEventListener("click", () => openSuiteModal("revisions", true));
-  document.getElementById("topReportsBtn")?.addEventListener("click", () => openSuiteModal("reports", true));
+  /* Slide the top cream #navSlider pill smoothly behind Revisions / Reports too */
+  function slideTopPill(targetBtn) {
+    const slider = document.getElementById("navSlider");
+    if (!slider || !targetBtn) return;
+    document.querySelectorAll(".nav-btn").forEach((b) => {
+      const on = b === targetBtn;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    const parentRect = targetBtn.parentElement.getBoundingClientRect();
+    const rect = targetBtn.getBoundingClientRect();
+    slider.style.width = `${rect.width}px`;
+    slider.style.transform = `translateX(${rect.left - parentRect.left - 4}px)`;
+  }
+
+  /* Top bar buttons (open clean focused solo view + smooth sliding pill animation!) */
+  const topRevBtn = document.getElementById("topRevisionsBtn");
+  const topRepBtn = document.getElementById("topReportsBtn");
+  topRevBtn?.addEventListener("click", () => { slideTopPill(topRevBtn); openSuiteModal("revisions", true); });
+  topRepBtn?.addEventListener("click", () => { slideTopPill(topRepBtn); openSuiteModal("reports", true); });
   document.getElementById("notifBtn")?.addEventListener("click", (e) => {
     e.stopImmediatePropagation();
+    slideTopPill(topRevBtn);
     openSuiteModal("revisions", true);
   });
 
