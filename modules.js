@@ -55,6 +55,17 @@
     customSongs: [],
     songNotes: {},
     songYtUrls: {},
+    recentSongs: [],
+    projectPlaylists: {},
+    personalFinance: [
+      { id: "pf1", title: "Studio Rent", amount: 12000, kind: "spent", category: "Home/Rent" },
+      { id: "pf2", title: "Owner Draw", amount: 45000, kind: "received", category: "Income" },
+      { id: "pf3", title: "OTT & Cloud Subscriptions", amount: 2499, kind: "spent", category: "OTT" },
+    ],
+    productionDesk: [
+      { id: "pd1", project: "Sharma & Verma", drive: "RAID-A / Disk 2", backup: "Cloud + HDD-4TB", sizeGb: 184, estHrs: 24, loggedHrs: 18, retention: "Mar 2027" },
+      { id: "pd2", project: "Royal Udaipur", drive: "RAID-B / NVMe 1", backup: "Cloud + HDD-4TB", sizeGb: 142, estHrs: 20, loggedHrs: 14, retention: "Apr 2027" },
+    ],
   };
 
   function getYtId(url) {
@@ -311,6 +322,8 @@
       ["studios", "Studios"],
       ["expenses", "Expenses"],
       ["reports", "Reports"],
+      ["production", "Production"],
+      ["finance", "Personal Finance"],
       ["soundtrack", "Soundtrack"],
       ["trash", "Trash"],
       ["settings", "Settings"],
@@ -323,6 +336,8 @@
       expenses: ["Expenses", "Business and reimbursable studio costs."],
       revisions: ["Revisions", "Open corrections and Premiere checklist."],
       reports: ["Reports", "Season revenue, cashflow and targets."],
+      production: ["Production Desk", "Storage locations, GB sizes, backup & hours."],
+      finance: ["Personal Finance", "Private income, spending, cards and OTT tracker."],
       settings: ["Settings", "Studio details, UPI ID, backups and trash."],
     };
 
@@ -459,6 +474,14 @@
           </div>
           <div style="margin-top:10px;display:flex;justify-content:flex-end">
             <button type="button" class="np-manual-btn" id="csvExportBtn">Export Ledger CSV</button>
+          </div>
+          <div class="suite-card" style="margin-top:10px">
+            <strong style="display:block;font-size:13px;margin-bottom:8px">Year-on-Year Comparison</strong>
+            <div class="ledger-list" style="margin-top:0">
+              <div class="ledger-row" style="grid-template-columns:1.2fr 0.8fr 0.8fr"><strong>Metric</strong><span class="muted">2025–26</span><strong>2026–27</strong></div>
+              <div class="ledger-row" style="grid-template-columns:1.2fr 0.8fr 0.8fr"><span>Booked Value</span><span class="muted">₹3.20L</span><strong>${inr(rec + pend)}</strong></div>
+              <div class="ledger-row" style="grid-template-columns:1.2fr 0.8fr 0.8fr"><span>Projects</span><span class="muted">8</span><strong>${(window.state?.projects || []).length}</strong></div>
+            </div>
           </div>`;
       } else if (sec === "soundtrack") {
         ensureFullCatalog(() => {
@@ -474,6 +497,8 @@
           if (mFn !== "All functions" && sg.fn !== mFn) return false;
           if (mMood !== "All moods" && sg.mood !== mMood) return false;
           if ((mFavOnly || mCollection === "Favorites") && !extra.favorites.includes(sg.title)) return false;
+          if (mCollection === "Recently played" && !(extra.recentSongs || []).includes(sg.title)) return false;
+          if (mCollection === "Project playlists" && !Object.values(extra.projectPlaylists || {}).flat().includes(sg.title)) return false;
           if (q && !`${sg.title} ${sg.artist} ${sg.fn} ${sg.mood}`.toLowerCase().includes(q)) return false;
           return true;
         });
@@ -549,6 +574,7 @@
                   now
                     ? `<div class="st-actions">
                         <button type="button" class="st-act ${extra.favorites.includes(now.title) ? "active" : ""}" data-fav-song="${safe(now.title)}">${extra.favorites.includes(now.title) ? "♥ Favorited" : "♡ Favorite"}</button>
+                        <button type="button" class="st-act" id="mLinkProjBtn">+ Project playlist</button>
                         <button type="button" class="st-act" id="mNotesBtn">Editor notes</button>
                         <button type="button" class="st-act" id="mCopyLinkBtn">Copy link</button>
                         <button type="button" class="st-act" id="mSetYtBtn">${vidId ? "Change YouTube" : "Add YouTube link"}</button>
@@ -612,6 +638,59 @@
                 </div>
               </aside>
             </div>
+          </div>`;
+      } else if (sec === "production") {
+        const pd = extra.productionDesk || [];
+        const totalGb = pd.reduce((s, x) => s + Number(x.sizeGb || 0), 0);
+        const totalHrs = pd.reduce((s, x) => s + Number(x.loggedHrs || 0), 0);
+        body = `
+          <div class="suite-bar">
+            <span>${pd.length} drives tracked · ${totalGb} GB footage · ${totalHrs} hrs logged</span>
+            <button type="button" class="np-manual-btn" id="pdAddBtn">+ Add storage entry</button>
+          </div>
+          <div class="suite-list">
+            ${pd
+              .map(
+                (item) => `<div class="suite-card">
+                  <div class="suite-card-head">
+                    <div><strong>${safe(item.project)}</strong><small>${safe(item.drive)} → Backup: ${safe(item.backup)} · Keep until ${safe(item.retention)}</small></div>
+                    <button type="button" class="tile-run" data-pd-log="${item.id}">+1 hr</button>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-muted)">
+                    <span>${item.sizeGb} GB</span>
+                    <span>${item.loggedHrs} / ${item.estHrs} hrs</span>
+                  </div>
+                  <div class="bo-prog-track" style="margin:6px 0 0"><div class="bo-prog-fill" style="width:${Math.min(100, Math.round((item.loggedHrs / Math.max(1, item.estHrs)) * 100))}%"></div></div>
+                </div>`
+              )
+              .join("")}
+          </div>`;
+      } else if (sec === "finance") {
+        const pf = extra.personalFinance || [];
+        const pIn = pf.filter((x) => x.kind === "received").reduce((s, x) => s + Number(x.amount || 0), 0);
+        const pOut = pf.filter((x) => x.kind === "spent").reduce((s, x) => s + Number(x.amount || 0), 0);
+        body = `
+          <div class="suite-kpi-grid" style="margin-bottom:10px">
+            <div class="suite-kpi"><span>Received</span><strong>${inr(pIn)}</strong></div>
+            <div class="suite-kpi"><span>Spent</span><strong>${inr(pOut)}</strong></div>
+            <div class="suite-kpi"><span>Net cash</span><strong>${inr(pIn - pOut)}</strong></div>
+            <div class="suite-kpi"><span>Entries</span><strong>${pf.length}</strong></div>
+          </div>
+          <div class="suite-bar">
+            <span>Personal transactions (separate from studio ledger)</span>
+            <button type="button" class="np-manual-btn" id="pfAddBtn">+ Add entry</button>
+          </div>
+          <div class="suite-list">
+            ${pf
+              .map(
+                (x) => `<div class="ledger-row" style="grid-template-columns:1.4fr 0.8fr 0.8fr auto">
+                  <strong>${safe(x.title)}</strong>
+                  <span class="chip">${safe(x.category)}</span>
+                  <strong>${x.kind === "received" ? "+" : "-"}${inr(x.amount)}</strong>
+                  <button type="button" class="np-manual-btn" data-pf-del="${x.id}">Remove</button>
+                </div>`
+              )
+              .join("")}
           </div>`;
       } else if (sec === "trash") {
         body = `
@@ -721,6 +800,87 @@
         notify("Copied Premiere checklist");
       });
 
+      /* Personal Finance actions */
+      document.getElementById("pfAddBtn")?.addEventListener("click", () => {
+        const title = prompt("Description (e.g. Fuel, OTT, Draw):");
+        if (!title) return;
+        const amount = Number(prompt("Amount (INR):") || 0);
+        const kind = confirm("Is this Received income? OK = Received, Cancel = Spent") ? "received" : "spent";
+        const category = prompt("Category (e.g. Income, OTT, Cards, Home):") || "General";
+        if (!Array.isArray(extra.personalFinance)) extra.personalFinance = [];
+        extra.personalFinance.unshift({ id: "pf" + Date.now(), title: title.trim(), amount, kind, category: category.trim() });
+        saveExtra();
+        render("finance");
+        notify("Personal finance entry added");
+      });
+      form.querySelectorAll("[data-pf-del]").forEach((b) =>
+        b.addEventListener("click", () => {
+          extra.personalFinance = (extra.personalFinance || []).filter((x) => x.id !== b.dataset.pfDel);
+          saveExtra();
+          render("finance");
+        })
+      );
+
+      /* Production Desk actions */
+      document.getElementById("pdAddBtn")?.addEventListener("click", () => {
+        const project = prompt("Project name:");
+        if (!project) return;
+        const drive = prompt("Primary drive / location:") || "RAID-A";
+        const backup = prompt("Backup location:") || "Cloud + HDD";
+        const sizeGb = Number(prompt("Footage size (GB):") || 80);
+        const estHrs = Number(prompt("Estimated editing hours:") || 16);
+        if (!Array.isArray(extra.productionDesk)) extra.productionDesk = [];
+        extra.productionDesk.unshift({
+          id: "pd" + Date.now(),
+          project: project.trim(),
+          drive: drive.trim(),
+          backup: backup.trim(),
+          sizeGb,
+          estHrs,
+          loggedHrs: 0,
+          retention: "90 days",
+        });
+        saveExtra();
+        render("production");
+        notify("Storage entry added");
+      });
+      form.querySelectorAll("[data-pd-log]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const it = (extra.productionDesk || []).find((x) => x.id === b.dataset.pdLog);
+          if (!it) return;
+          it.loggedHrs = Number(it.loggedHrs || 0) + 1;
+          saveExtra();
+          render("production");
+          notify(`Logged +1 hr on ${it.project}`);
+        })
+      );
+
+      /* Soundtrack: link song to Project playlist */
+      document.getElementById("mLinkProjBtn")?.addEventListener("click", () => {
+        const sg = getShownSongs()[mActiveIdx];
+        if (!sg) return;
+        const pList = window.state?.projects || [];
+        const pName = prompt(
+          `Link "${sg.title}" to project:\n` + pList.map((p) => p.name).join(", "),
+          pList[0]?.name || "Sharma & Verma"
+        );
+        if (!pName) return;
+        if (!extra.projectPlaylists) extra.projectPlaylists = {};
+        if (!Array.isArray(extra.projectPlaylists[pName])) extra.projectPlaylists[pName] = [];
+        if (!extra.projectPlaylists[pName].includes(sg.title)) extra.projectPlaylists[pName].push(sg.title);
+        saveExtra();
+        notify(`Added to ${pName} playlist`);
+      });
+
+      /* Track Recently played whenever startPlay runs */
+      function recordRecent(title) {
+        if (!title) return;
+        if (!Array.isArray(extra.recentSongs)) extra.recentSongs = [];
+        extra.recentSongs = [title, ...extra.recentSongs.filter((t) => t !== title)].slice(0, 25);
+        saveExtra();
+      }
+      window.__avidiusRecordRecent = recordRecent;
+
       /* Inquiries actions */
       document.getElementById("inqAddBtn")?.addEventListener("click", () => {
         const name = prompt("Couple / Client name:");
@@ -817,6 +977,8 @@
           if (mFn !== "All functions" && sg.fn !== mFn) return false;
           if (mMood !== "All moods" && sg.mood !== mMood) return false;
           if ((mFavOnly || mCollection === "Favorites") && !extra.favorites.includes(sg.title)) return false;
+          if (mCollection === "Recently played" && !(extra.recentSongs || []).includes(sg.title)) return false;
+          if (mCollection === "Project playlists" && !Object.values(extra.projectPlaylists || {}).flat().includes(sg.title)) return false;
           if (q && !`${sg.title} ${sg.artist} ${sg.fn} ${sg.mood}`.toLowerCase().includes(q)) return false;
           return true;
         });
@@ -825,6 +987,7 @@
         const list = getShownSongs();
         const sg = list[mActiveIdx];
         if (!sg) return;
+        if (window.__avidiusRecordRecent) window.__avidiusRecordRecent(sg.title);
         mPlaying = true;
         stopMockTimer();
         if (mAudio) { mAudio.pause(); mAudio = null; }

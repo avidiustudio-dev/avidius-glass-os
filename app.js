@@ -2201,6 +2201,16 @@ const authCloseBtn = document.getElementById("authCloseBtn");
 if (authCloseBtn) authCloseBtn.addEventListener("click", closeAuthModal);
 const authSkipBtn = document.getElementById("authSkipBtn");
 if (authSkipBtn) authSkipBtn.addEventListener("click", closeAuthModal);
+document.getElementById("googleSignInBtn")?.addEventListener("click", async () => {
+  if (!window.AvidiusCloud?.signInGoogle) return;
+  try {
+    await window.AvidiusCloud.signInGoogle();
+    closeAuthModal();
+    showToast("Signed in with Google");
+  } catch (err) {
+    authError.textContent = err.message || "Google sign-in failed.";
+  }
+});
 if (authModal) {
   authModal.addEventListener("click", (e) => {
     if (e.target === authModal) closeAuthModal();

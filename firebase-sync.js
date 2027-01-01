@@ -6,6 +6,9 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import {
   getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -86,6 +89,20 @@ export async function signUpEmail(email, password) {
   return cred.user;
 }
 
+export async function signInGoogle() {
+  const provider = new GoogleAuthProvider();
+  try {
+    const cred = await signInWithPopup(auth, provider);
+    return cred.user;
+  } catch (err) {
+    if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") {
+      await signInWithRedirect(auth, provider);
+      return null;
+    }
+    throw err;
+  }
+}
+
 export async function logoutUser() {
   if (!auth) return;
   await signOut(auth);
@@ -113,6 +130,7 @@ window.AvidiusCloud = {
   saveCloudState,
   signInEmail,
   signUpEmail,
+  signInGoogle,
   logoutUser,
   getCurrentUser,
   projectId: firebaseConfig.projectId,
