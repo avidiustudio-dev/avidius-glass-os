@@ -30,7 +30,66 @@
       font-family: var(--ui);
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
     }
+
+    /* Quiet-Luxury Dark Mode */
+    body[data-mode="dark"] {
+      --alabaster: #111110;
+      --sumi: #efece5;
+      --muted: #9b978d;
+      --hair: rgba(239, 236, 229, 0.14);
+    }
+    body[data-mode="dark"] .sweep-btn { background: #efece5; color: #141517; }
+    body[data-mode="dark"] .sweep-btn.light {
+      background: rgba(28, 28, 26, 0.86);
+      color: #efece5;
+      border-color: rgba(239, 236, 229, 0.2);
+    }
+    body[data-mode="dark"] .sweep-btn.gold { background: var(--gold-soft); color: #141518; }
+    body[data-mode="dark"] .tk-drawer { background: #1e1e1c; color: #efece5; border: 1px solid rgba(239,236,229,0.12); }
+    body[data-mode="dark"] .tk-drawer nav a { color: #efece5; }
+    body[data-mode="dark"] .tk-drawer-meta { color: rgba(239,236,229,0.68); border-top-color: rgba(239,236,229,0.14); }
+    body[data-mode="dark"] .ma-copy p,
+    body[data-mode="dark"] .reel-logline,
+    body[data-mode="dark"] .wf-step p,
+    body[data-mode="dark"] .pkg-list { color: rgba(239, 236, 229, 0.78); }
+    body[data-mode="dark"] .quote-card { background: #181816; border-color: var(--hair); }
+    body[data-mode="dark"] .reel-photo { background: #161614; }
+    body[data-mode="dark"] .reel-frame,
+    body[data-mode="dark"] .ba-frame {
+      background: #1d1d1a;
+      border-color: rgba(239, 236, 229, 0.16);
+      box-shadow: 0 34px 72px -20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    body[data-mode="dark"] .pkg-card { background: #171715; border-color: var(--hair); }
+    body[data-mode="dark"] .pkg-card.featured {
+      background: #22211e;
+      color: #efece5;
+      border-color: rgba(228, 207, 160, 0.35);
+    }
+    body[data-mode="dark"] .pkg-card.featured .pkg-list { border-top-color: rgba(239,236,229,0.14); color: rgba(239,236,229,0.84); }
+    body[data-mode="dark"] .ba-handle { background: #efece5; color: #141517; }
+    body[data-mode="dark"] .reel-dot { background: rgba(239, 236, 229, 0.22); }
+    body[data-mode="dark"] .reel-dot.active { background: #efece5; }
+    body[data-mode="dark"] .c-row:hover { background: rgba(239, 236, 229, 0.04); }
+    body[data-mode="dark"] .tk-foot-bot a { color: #efece5; }
+    body[data-mode="dark"] .ma-foil { opacity: 0.78; }
+    .tk-mode-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(39, 39, 37, 0.72);
+      color: #f7f7f5;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+    .tk-mode-toggle:hover { transform: scale(1.06); }
+    .tk-mode-toggle svg { width: 17px; height: 17px; }
 
     /* Dual-layer mask-sweep pill button (Takumi signature hover) */
     .sweep-btn {
@@ -1344,6 +1403,9 @@
 
   <!-- Floating Corner Controls -->
   <div class="tk-corner">
+    <button type="button" class="tk-mode-toggle" id="modeToggle" aria-label="Toggle dark mode" title="Toggle Light / Dark mode">
+      <svg id="modeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+    </button>
     <a class="sweep-btn light" href="#contact">
       <span class="sweep-inner"><span>Enquire</span><span>Enquire</span></span>
     </a>
@@ -1702,7 +1764,7 @@
   <footer class="tk-footer">
     <div class="tk-foot-top">
       <div class="tk-foot-brand">
-        <img src="assets/logo-dark.png" alt="AVIDIUS" />
+        <img id="footLogo" src="assets/logo-dark.png" alt="AVIDIUS" />
         <h3>Crafted for boutique wedding studios.</h3>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -1722,6 +1784,24 @@
   </footer>
 
   <script>
+    /* Light / Dark mode toggle (persisted in localStorage) */
+    const modeBtn = document.getElementById("modeToggle");
+    const modeIcon = document.getElementById("modeIcon");
+    const footLogo = document.getElementById("footLogo");
+    const MOON_SVG = `<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>`;
+    const SUN_SVG = `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>`;
+    function applyMode(mode) {
+      const dark = mode === "dark";
+      document.body.dataset.mode = dark ? "dark" : "light";
+      if (modeIcon) modeIcon.innerHTML = dark ? SUN_SVG : MOON_SVG;
+      if (footLogo) footLogo.src = dark ? "assets/logo-white.png" : "assets/logo-dark.png";
+      localStorage.setItem("avidius_showcase_mode", dark ? "dark" : "light");
+    }
+    applyMode(localStorage.getItem("avidius_showcase_mode") || "light");
+    modeBtn.addEventListener("click", () => {
+      applyMode(document.body.dataset.mode === "dark" ? "light" : "dark");
+    });
+
     /* Menu Drawer */
     const drawer = document.getElementById("tkDrawer");
     const menuBtn = document.getElementById("menuToggle");
