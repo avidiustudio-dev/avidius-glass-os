@@ -319,17 +319,57 @@
       height: 92svh;
       position: relative;
       overflow: hidden;
-      background: #1a1a19;
+      background: #eceae4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(28px, 4.5vw, 56px);
+      perspective: 1100px;
     }
+    .reel-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 14px;
+      background: #f9f8f5;
+      border: 1px solid rgba(39, 39, 37, 0.16);
+      border-radius: 6px;
+      box-shadow:
+        0 34px 70px -20px rgba(17, 17, 16, 0.28),
+        0 10px 24px -8px rgba(17, 17, 16, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transform-style: preserve-3d;
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform 0.22s ease-out, box-shadow 0.35s ease;
+    }
+    .reel-photo:hover .reel-frame {
+      box-shadow:
+        0 44px 85px -18px rgba(17, 17, 16, 0.36),
+        0 16px 32px -10px rgba(17, 17, 16, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .reel-frame::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(39, 39, 37, 0.12);
+      pointer-events: none;
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255, 255, 255, 0.22), transparent 58%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .reel-photo:hover .reel-frame::after { opacity: 1; }
     .reel-photo img {
       width: 100%;
       height: 100%;
+      display: block;
       object-fit: cover;
       object-position: center 22%;
       filter: grayscale(1) sepia(0.11) contrast(0.94) brightness(1.02);
       transition: filter 0.4s ease, transform 0.5s ease;
+      transform: translateZ(18px);
     }
-    .reel-photo:hover img { filter: none; transform: scale(1.03); }
+    .reel-photo:hover img { filter: none; }
 
     /* Interactive Before/After Grade Band */
     .grade-sec {
@@ -353,12 +393,23 @@
       font-weight: 400;
     }
     .grade-head p { margin: 0; max-width: 400px; font-size: 14px; color: var(--muted); }
+    .ba-frame {
+      padding: 16px;
+      background: #f9f8f5;
+      border: 1px solid rgba(39, 39, 37, 0.16);
+      border-radius: 10px;
+      box-shadow:
+        0 34px 72px -22px rgba(17, 17, 16, 0.26),
+        0 10px 24px -8px rgba(17, 17, 16, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
     .ba-wrap {
       position: relative;
       aspect-ratio: 16 / 9;
-      border-radius: 16px;
+      border-radius: 4px;
       overflow: hidden;
       user-select: none;
+      border: 1px solid rgba(39, 39, 37, 0.1);
     }
     .ba-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; pointer-events: none; }
     .ba-bw { clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); filter: grayscale(1) sepia(0.11) contrast(0.94) brightness(1.03); }
@@ -485,20 +536,55 @@
       flex-direction: column;
       border-bottom: 1px solid var(--hair);
       padding-bottom: 18px;
+      perspective: 950px;
       transition: opacity 0.25s ease;
     }
     .film-card[hidden] { display: none; }
     .film-thumb {
       position: relative;
       aspect-ratio: 4 / 3;
-      overflow: hidden;
-      border-radius: 12px;
-      background: #1a1a19;
-      margin-bottom: 14px;
+      padding: 10px;
+      border-radius: 6px;
+      background: #f9f8f5;
+      border: 1px solid rgba(39, 39, 37, 0.15);
+      box-shadow:
+        0 20px 42px -16px rgba(17, 17, 16, 0.24),
+        0 6px 14px -6px rgba(17, 17, 16, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      margin-bottom: 16px;
+      transform-style: preserve-3d;
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(0);
+      transition: transform 0.22s ease-out, box-shadow 0.32s ease;
     }
+    .film-card:hover .film-thumb {
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-5px);
+      box-shadow:
+        0 32px 58px -16px rgba(17, 17, 16, 0.32),
+        0 10px 22px -8px rgba(17, 17, 16, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .film-thumb-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border: 1px solid rgba(39, 39, 37, 0.1);
+      background: #1a1a19;
+    }
+    .film-thumb-inner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 25%), rgba(255, 255, 255, 0.24), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+    .film-card:hover .film-thumb-inner::after { opacity: 1; }
     .film-thumb img {
       width: 100%;
       height: 100%;
+      display: block;
       object-fit: cover;
       object-position: center 22%;
       filter: grayscale(1) sepia(0.11) contrast(0.94);
@@ -506,15 +592,16 @@
     }
     .film-card:hover .film-thumb img {
       filter: none;
-      transform: scale(1.04);
+      transform: scale(1.05);
     }
     .film-dur {
       position: absolute;
       bottom: 10px;
       right: 10px;
+      z-index: 2;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(17, 17, 16, 0.7);
+      background: rgba(17, 17, 16, 0.72);
       color: #f7f7f5;
       font-size: 11px;
       font-variant-numeric: tabular-nums;
@@ -799,13 +886,19 @@
 
     <div class="split-right">
       <div class="reel-photo" data-reel="0">
-        <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=82&w=1400&auto=format&fit=crop" alt="Sharma and Verma" />
+        <div class="reel-frame" data-tilt="5">
+          <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=82&w=1400&auto=format&fit=crop" alt="Sharma and Verma" />
+        </div>
       </div>
       <div class="reel-photo" data-reel="1">
-        <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=82&w=1400&auto=format&fit=crop" alt="Royal Udaipur" />
+        <div class="reel-frame" data-tilt="5">
+          <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=82&w=1400&auto=format&fit=crop" alt="Royal Udaipur" />
+        </div>
       </div>
       <div class="reel-photo" data-reel="2">
-        <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=82&w=1400&auto=format&fit=crop" alt="Patel Sangeet" />
+        <div class="reel-frame" data-tilt="5">
+          <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=82&w=1400&auto=format&fit=crop" alt="Patel Sangeet" />
+        </div>
       </div>
     </div>
   </section>
@@ -827,49 +920,61 @@
     </div>
     <div class="film-grid" id="filmGrid">
       <article class="film-card" data-cat="highlight">
-        <div class="film-thumb">
-          <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Sharma & Verma Highlight" />
-          <span class="film-dur">06:42</span>
+        <div class="film-thumb" data-tilt="7">
+          <div class="film-thumb-inner">
+            <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Sharma & Verma Highlight" />
+            <span class="film-dur">06:42</span>
+          </div>
         </div>
         <div class="film-meta"><h3>Sharma &amp; Verma</h3><span>Highlight</span></div>
         <p class="film-sub">Raipur Palace · Matte silver-gelatin grade</p>
       </article>
       <article class="film-card" data-cat="teaser">
-        <div class="film-thumb">
-          <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Royal Udaipur Teaser" />
-          <span class="film-dur">02:18</span>
+        <div class="film-thumb" data-tilt="7">
+          <div class="film-thumb-inner">
+            <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Royal Udaipur Teaser" />
+            <span class="film-dur">02:18</span>
+          </div>
         </div>
         <div class="film-meta"><h3>Royal Udaipur</h3><span>Teaser</span></div>
         <p class="film-sub">Lake Pichola · Sound-first pacing</p>
       </article>
       <article class="film-card" data-cat="sangeet">
-        <div class="film-thumb">
-          <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Patel Sangeet" />
-          <span class="film-dur">04:55</span>
+        <div class="film-thumb" data-tilt="7">
+          <div class="film-thumb-inner">
+            <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Patel Sangeet" />
+            <span class="film-dur">04:55</span>
+          </div>
         </div>
         <div class="film-meta"><h3>Patel Sangeet</h3><span>Sangeet</span></div>
         <p class="film-sub">Grand Courtyard · Multi-cam beat cut</p>
       </article>
       <article class="film-card" data-cat="full">
-        <div class="film-thumb">
-          <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Mehta Heritage Full Film" />
-          <span class="film-dur">48:10</span>
+        <div class="film-thumb" data-tilt="7">
+          <div class="film-thumb-inner">
+            <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Mehta Heritage Full Film" />
+            <span class="film-dur">48:10</span>
+          </div>
         </div>
         <div class="film-meta"><h3>Mehta Heritage</h3><span>Full Film</span></div>
         <p class="film-sub">Jaipur Fort · Chronological ceremony edit</p>
       </article>
       <article class="film-card" data-cat="highlight">
-        <div class="film-thumb">
-          <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Aarav & Meera" />
-          <span class="film-dur">05:30</span>
+        <div class="film-thumb" data-tilt="7">
+          <div class="film-thumb-inner">
+            <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Aarav & Meera" />
+            <span class="film-dur">05:30</span>
+          </div>
         </div>
         <div class="film-meta"><h3>Aarav &amp; Meera</h3><span>Highlight</span></div>
         <p class="film-sub">Bilaspur · Natural dialogue narrative</p>
       </article>
       <article class="film-card" data-cat="teaser">
-        <div class="film-thumb">
-          <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Singhania Vows" />
-          <span class="film-dur">01:54</span>
+        <div class="film-thumb" data-tilt="7">
+          <div class="film-thumb-inner">
+            <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=80&w=900&auto=format&fit=crop" alt="Singhania Vows" />
+            <span class="film-dur">01:54</span>
+          </div>
         </div>
         <div class="film-meta"><h3>Singhania Vows</h3><span>Teaser</span></div>
         <p class="film-sub">Nagpur · Intimate B&amp;W vow cut</p>
@@ -949,12 +1054,14 @@
       <h2>Signature silver-gelatin grade.</h2>
       <p>Drag across the frame to compare original capture against AVIDIUS matte monochrome finishing.</p>
     </div>
-    <div class="ba-wrap" id="baWrap">
-      <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=82&w=1600&auto=format&fit=crop" alt="Original color" />
-      <img class="ba-bw" src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=82&w=1600&auto=format&fit=crop" alt="Matte B&W" />
-      <div class="ba-line"></div>
-      <div class="ba-handle">↔</div>
-      <input type="range" class="ba-range" id="baRange" min="5" max="95" value="50" aria-label="Compare B&W and color" />
+    <div class="ba-frame">
+      <div class="ba-wrap" id="baWrap">
+        <img src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=82&w=1600&auto=format&fit=crop" alt="Original color" />
+        <img class="ba-bw" src="https://images.unsplash.com/photo-1743684821666-05b9c5046937?fm=webp&q=82&w=1600&auto=format&fit=crop" alt="Matte B&W" />
+        <div class="ba-line"></div>
+        <div class="ba-handle">↔</div>
+        <input type="range" class="ba-range" id="baRange" min="5" max="95" value="50" aria-label="Compare B&W and color" />
+      </div>
     </div>
   </section>
 
@@ -1153,6 +1260,24 @@
       const url = `https://wa.me/917772999955?text=${encodeURIComponent(lines.join("\n"))}`;
       document.getElementById("inqStatus").textContent = "Opening WhatsApp with your brief...";
       window.open(url, "_blank", "noopener");
+    });
+
+    /* Subtle 3D tilt + glass sheen on framed gallery prints */
+    document.querySelectorAll("[data-tilt]").forEach((el) => {
+      const maxDeg = Number(el.dataset.tilt) || 6;
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        el.style.setProperty("--ry", `${((px - 0.5) * maxDeg * 2).toFixed(2)}deg`);
+        el.style.setProperty("--rx", `${((0.5 - py) * maxDeg * 2).toFixed(2)}deg`);
+        el.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
+        el.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
+      });
+      el.addEventListener("pointerleave", () => {
+        el.style.setProperty("--rx", "0deg");
+        el.style.setProperty("--ry", "0deg");
+      });
     });
 
     /* Live Raipur IST Clock */
