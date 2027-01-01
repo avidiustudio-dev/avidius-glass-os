@@ -279,10 +279,14 @@
       position: relative;
       z-index: 2;
       margin: 22px 0 0;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(17, 17, 16, 0.34);
       font-size: 13px;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: rgba(247,247,245,0.82);
+      color: rgba(247,247,245,0.92);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
       transform: translate3d(calc(var(--mx) * 18px), calc(var(--hp) * -54px + var(--my) * 12px), 0);
       opacity: calc(1 - var(--hp) * 0.95);
       will-change: transform, opacity;
@@ -1075,16 +1079,86 @@
       opacity: 0.55;
     }
 
-    /* Inline WhatsApp Inquiry Form */
-    .inq-sec {
+    /* Quiet Direct Studio Concierge (replaces bulky inquiry form) */
+    .concierge-sec {
       border-top: 1px solid var(--hair);
       padding: 120px 28px;
       max-width: 1180px;
       margin: 0 auto;
+    }
+    .concierge-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 32px;
+      flex-wrap: wrap;
+      margin-bottom: 44px;
+    }
+    .concierge-top h2 {
+      margin: 10px 0 0;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(34px, 4.6vw, 58px);
+      font-weight: 400;
+      line-height: 1.04;
+    }
+    .topic-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .topic-pill {
+      border: 1px solid var(--hair);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: var(--ui);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+    }
+    .topic-pill.active,
+    .topic-pill:hover {
+      background: var(--sumi);
+      color: var(--alabaster);
+      border-color: var(--sumi);
+    }
+    .concierge-list {
+      border-top: 1px solid var(--hair);
+    }
+    .c-row {
       display: grid;
-      grid-template-columns: 0.85fr 1.15fr;
-      gap: 56px;
-      align-items: start;
+      grid-template-columns: 1fr 1.1fr auto;
+      align-items: center;
+      gap: 24px;
+      padding: 28px 6px;
+      border-bottom: 1px solid var(--hair);
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.25s ease;
+    }
+    .c-row:hover {
+      background: rgba(39, 39, 37, 0.025);
+    }
+    .c-label {
+      font-family: var(--ui);
+      font-size: clamp(20px, 2.2vw, 26px);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      color: var(--sumi);
+    }
+    .c-detail {
+      font-size: 14px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 760px) {
+      .c-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        align-items: flex-start;
+      }
     }
     .inq-info h2 {
       margin: 8px 0 16px;
@@ -1500,61 +1574,47 @@
     </div>
   </section>
 
-  <!-- 7. WhatsApp Inquiry Form -->
-  <section class="inq-sec" id="contact">
-    <div class="inq-info">
-      <span class="eyebrow" style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);">Book a slot</span>
-      <h2>Reserve your<br>editing desk.</h2>
-      <p>Share your couple name, shoot date, and preferred suite. Your brief opens directly in WhatsApp — no waiting on email chains.</p>
-      <div class="inq-meta">
-        <div><span>Studio</span><strong>AVIDIUS · Raipur, CG</strong></div>
-        <div><span>Phone</span><strong>+91-7772999955</strong></div>
-        <div><span>Typical reply</span><strong>Under 2 hours</strong></div>
+  <!-- 7. Quiet Direct Studio Concierge -->
+  <section class="concierge-sec" id="contact">
+    <div class="concierge-top">
+      <div>
+        <span class="eyebrow" style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);">Private Concierge · Booking Open</span>
+        <h2>Start a quiet<br>conversation.</h2>
+      </div>
+      <div>
+        <span style="display:block;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Select topic for WhatsApp</span>
+        <div class="topic-strip" id="topicStrip">
+          <button type="button" class="topic-pill active" data-topic="Short Film">Short Film</button>
+          <button type="button" class="topic-pill" data-topic="Full Wedding Film">Full Wedding Film</button>
+          <button type="button" class="topic-pill" data-topic="Sangeet Edit">Sangeet Edit</button>
+          <button type="button" class="topic-pill" data-topic="Full + Short + Sangeet Combo">Combo / Retainer</button>
+        </div>
       </div>
     </div>
 
-    <form class="inq-form" id="waForm">
-      <div class="inq-field">
-        <label for="inqName">Studio or couple name</label>
-        <input id="inqName" type="text" placeholder="e.g. Aarav & Meera" required />
-      </div>
-      <div class="inq-field">
-        <label for="inqDate">Wedding / footage date</label>
-        <input id="inqDate" type="date" />
-      </div>
-      <div class="inq-field full">
-        <label for="inqPkg">Package</label>
-        <select id="inqPkg">
-          <option value="Short Film">Short Film</option>
-          <option value="Full Wedding Film">Full Wedding Film</option>
-          <option value="Sangeet Edit">Sangeet Edit</option>
-          <option value="Full + Short + Sangeet Combo">Full + Short + Sangeet Combo</option>
-          <option value="Custom / Studio Retainer">Custom / Studio Retainer</option>
-        </select>
-      </div>
-      <div class="inq-field full">
-        <label>Deliverables needed</label>
-        <div class="inq-chips" id="inqChips">
-          <button type="button" class="inq-chip active">Highlight</button>
-          <button type="button" class="inq-chip active">Full Film</button>
-          <button type="button" class="inq-chip">Teaser</button>
-          <button type="button" class="inq-chip">Sangeet</button>
-          <button type="button" class="inq-chip">Haldi</button>
-          <button type="button" class="inq-chip">Reels</button>
-          <button type="button" class="inq-chip">Same Day Edit</button>
-        </div>
-      </div>
-      <div class="inq-field full">
-        <label for="inqNotes">Notes or reference link</label>
-        <textarea id="inqNotes" placeholder="Footage size, turnaround urgency, or music mood..."></textarea>
-      </div>
-      <div class="inq-actions">
-        <button type="submit" class="sweep-btn">
-          <span class="sweep-inner"><span>Send on WhatsApp →</span><span>Send on WhatsApp →</span></span>
-        </button>
-        <span class="inq-note" id="inqStatus">Opens WhatsApp with your pre-filled brief.</span>
-      </div>
-    </form>
+    <div class="concierge-list">
+      <a class="c-row" id="waDirectLink" href="https://wa.me/917772999955?text=Hi%20AVIDIUS%2C%20I%27d%20like%20to%20enquire%20about%20Short%20Film%20editing." target="_blank" rel="noopener">
+        <span class="c-label">WhatsApp Direct</span>
+        <span class="c-detail">+91-7772999955 · Fastest reply under 2 hrs</span>
+        <span class="sweep-btn">
+          <span class="sweep-inner"><span>Open WhatsApp →</span><span>Open WhatsApp →</span></span>
+        </span>
+      </a>
+      <a class="c-row" href="tel:+917772999955">
+        <span class="c-label">Phone Call</span>
+        <span class="c-detail">Mon – Sat · 11:00 to 20:00 IST</span>
+        <span class="sweep-btn light">
+          <span class="sweep-inner"><span>Call Studio →</span><span>Call Studio →</span></span>
+        </span>
+      </a>
+      <a class="c-row" href="mailto:sateeshtiwari3@gmail.com?subject=AVIDIUS%20Wedding%20Editing%20Inquiry">
+        <span class="c-label">Email Brief</span>
+        <span class="c-detail">sateeshtiwari3@gmail.com · Raipur, CG</span>
+        <span class="sweep-btn light">
+          <span class="sweep-inner"><span>Send Email →</span><span>Send Email →</span></span>
+        </span>
+      </a>
+    </div>
   </section>
 
   <!-- 8. Closing Full-Bleed Hero -->
@@ -1695,40 +1755,20 @@
     const baWrap = document.getElementById("baWrap");
     baRange.addEventListener("input", () => baWrap.style.setProperty("--pos", `${baRange.value}%`));
 
-    /* Package select -> pre-fill WhatsApp form & scroll */
-    const inqPkg = document.getElementById("inqPkg");
+    /* Direct Studio Concierge topic pills + Package select sync */
+    const waDirect = document.getElementById("waDirectLink");
+    const topicPills = [...document.querySelectorAll("#topicStrip .topic-pill")];
+    function setConciergeTopic(topic) {
+      topicPills.forEach((p) => p.classList.toggle("active", p.dataset.topic === topic));
+      const msg = `Hi AVIDIUS, I'd like to enquire about ${topic} editing (white-label / NDA).`;
+      waDirect.href = `https://wa.me/917772999955?text=${encodeURIComponent(msg)}`;
+    }
+    topicPills.forEach((p) => p.addEventListener("click", () => setConciergeTopic(p.dataset.topic)));
     document.querySelectorAll(".pkg-pick").forEach((btn) => {
       btn.addEventListener("click", () => {
-        inqPkg.value = btn.dataset.pkg;
+        setConciergeTopic(btn.dataset.pkg);
         document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
-        setTimeout(() => document.getElementById("inqName").focus(), 450);
       });
-    });
-
-    /* Deliverable chips toggle */
-    document.querySelectorAll("#inqChips .inq-chip").forEach((chip) => {
-      chip.addEventListener("click", () => chip.classList.toggle("active"));
-    });
-
-    /* WhatsApp Inquiry Form submit */
-    document.getElementById("waForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("inqName").value.trim() || "Wedding Studio";
-      const date = document.getElementById("inqDate").value || "Flexible";
-      const pkg = inqPkg.value;
-      const items = [...document.querySelectorAll("#inqChips .inq-chip.active")].map((c) => c.textContent).join(", ") || "TBD";
-      const notes = document.getElementById("inqNotes").value.trim();
-      const lines = [
-        `Hi AVIDIUS, I'd like to enquire for wedding editing:`,
-        `• Name: ${name}`,
-        `• Date: ${date}`,
-        `• Package: ${pkg}`,
-        `• Deliverables: ${items}`,
-      ];
-      if (notes) lines.push(`• Notes: ${notes}`);
-      const url = `https://wa.me/917772999955?text=${encodeURIComponent(lines.join("\n"))}`;
-      document.getElementById("inqStatus").textContent = "Opening WhatsApp with your brief...";
-      window.open(url, "_blank", "noopener");
     });
 
     /* Subtle 3D tilt + glass sheen on framed gallery prints */
