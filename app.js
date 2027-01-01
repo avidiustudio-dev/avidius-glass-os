@@ -342,8 +342,15 @@ function renderOverview() {
                 <span style="color:#e4cfa0">${fmtINR(dueSum)} due</span>
               </div>
               <div class="bo-prog-track"><div class="bo-prog-fill" style="width:${pct}%"></div></div>
-              <div style="display:flex;gap:8px">
-                <button type="button" class="bo-cta" style="flex:1" id="copyUpdateBtn">Copy update</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                <select id="apStageSel" style="height:32px;font-size:11px;padding:0 8px;border-radius:999px;background:var(--bo-inner);color:var(--bo-ink);border:1px solid var(--bo-border)">
+                  ${["Pending", "Editing", "Review", "Revision", "Delivered"]
+                    .map((st) => `<option value="${st}" ${(ap.stage || "Editing") === st ? "selected" : ""}>${st}</option>`)
+                    .join("")}
+                </select>
+                <button type="button" class="bo-cta" style="padding:6px 12px" id="copyUpdateBtn">Copy update</button>
+                <button type="button" class="bo-chip" id="editProjBtn">Edit</button>
+                <button type="button" class="bo-chip" id="delProjBtn">Delete</button>
                 <button type="button" class="bo-chip" id="openSlideshowBtn">Open</button>
               </div>
             </div>
@@ -1103,11 +1110,74 @@ function bindViewEvents() {
     copyUpdateBtn.addEventListener("click", () => {
       const ap = state.projects.find((p) => p.id === state.activeProjectId) || state.projects[0];
       const pct = ap.total > 0 ? Math.min(100, Math.round((ap.done / ap.total) * 100)) : 0;
-      const msg = `${ap.name} update: ${pct}% completed (${ap.done}/${ap.total} cuts). Due ${ap.due}.`;
+      const msg = `${ap.name} (${ap.stage || "Editing"}): ${pct}% completed (${ap.done}/${ap.total} cuts). Due ${ap.due}.`;
       navigator.clipboard?.writeText(msg).catch(() => {});
       showToast("Client update copied");
     });
   }
+
+  document.getElementById("apStageSel")?.addEventListener("change", (ev) => {
+    const ap = state.projects.find((p) => p.id === state.activeProjectId) || state.projects[0];
+    if (!ap) return;
+    ap.stage = ev.target.value;
+    if (ap.stage === "Delivered") ap.done = ap.total;
+    if (ap.stage === "Pending") ap.done = 0;
+    persistCloud();
+    renderView(false);
+    showToast(`${ap.name} → ${ap.stage}`);
+  });
+
+  document.getElementById("editProjBtn")?.addEventListener("click", () => {
+    const ap = state.projects.find((p) => p.id === state.activeProjectId) || state.projects[0];
+    if (!ap) return;
+    crudTitle.textContent = "Edit project";
+    document.getElementById("crudSub").textContent = "Updates save locally and sync to Firebase.";
+    crudModal.querySelector(".auth-card")?.classList.remove("wide");
+    crudForm.innerHTML = `
+      <input type="text" name="name" value="${esc(ap.name)}" placeholder="Couple / project name" required />
+      <input type="text" name="sub" value="${esc(ap.sub || "")}" placeholder="Deliverables &amp; team" />
+      <input type="text" name="due" value="${esc(ap.due || "")}" placeholder="Due date (e.g. Dec 28)" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <input type="number" name="done" value="${Number(ap.done || 0)}" min="0" placeholder="Done cuts" />
+        <input type="number" name="total" value="${Number(ap.total || 1)}" min="1" placeholder="Total cuts" />
+      </div>
+      <select name="stage">
+        ${["Pending", "Editing", "Review", "Revision", "Delivered"]
+          .map((st) => `<option value="${st}" ${(ap.stage || "Editing") === st ? "selected" : ""}>${st}</option>`)
+          .join("")}
+      </select>
+      <button type="submit" class="btn-cream-full">Save changes</button>
+    `;
+    crudForm.onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(crudForm);
+      ap.name = fd.get("name").toString().trim();
+      ap.sub = fd.get("sub").toString().trim();
+      ap.due = fd.get("due").toString().trim();
+      ap.done = Number(fd.get("done") || 0);
+      ap.total = Math.max(1, Number(fd.get("total") || 1));
+      ap.stage = fd.get("stage").toString();
+      persistCloud();
+      closeCrudModal();
+      renderView(false);
+      showToast("Project updated");
+    };
+    crudModal.hidden = false;
+  });
+
+  document.getElementById("delProjBtn")?.addEventListener("click", () => {
+    if (state.projects.length <= 1) {
+      showToast("Keep at least 1 project");
+      return;
+    }
+    const idx = state.projects.findIndex((p) => p.id === state.activeProjectId);
+    if (idx < 0) return;
+    const [removed] = state.projects.splice(idx, 1);
+    state.activeProjectId = state.projects[0].id;
+    persistCloud();
+    renderView(false);
+    showToast(`Deleted ${removed.name}`);
+  });
 
   const newInvBtn = document.getElementById("newInvBtn");
   if (newInvBtn) newInvBtn.addEventListener("click", openNewInvoiceModal);

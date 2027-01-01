@@ -1,0 +1,18 @@
+{
+  "name": "AVIDIUS Glass OS",
+  "short_name": "AVIDIUS",
+  "description": "Wedding editing workspace with live projects, music library, editors portal, and invoicing.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#141518",
+  "theme_color": "#141518",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
