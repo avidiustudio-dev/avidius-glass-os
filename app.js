@@ -267,6 +267,12 @@ function renderOverview() {
     .reduce((s, i) => s + Number(i.amount || 0), 0);
   const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const heights = [6,6,8,6,10,8,6,8,14,18,12,96];
+  const dueInvoices = state.invoices.filter((i) => i.status === "due");
+  const studios = window.AvidiusExtra?.studios || [
+    { name: "AVIDIUS Studio", city: "Raipur", rateNote: "₹28,000 / Full Wedding" },
+    { name: "Momment Innovator", city: "Raipur", rateNote: "₹35,000 / Highlight + Film" },
+  ];
+  const openRevs = (window.AvidiusExtra?.revisions || []).filter((r) => !r.resolved);
 
   return `
     <div class="bo-shell anim" data-theme="${theme}" style="--d:20ms">
@@ -391,6 +397,105 @@ function renderOverview() {
                 )
                 .join("")}
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- New Rearranged Desk Row 1: Project Reminders & Payment Reminders -->
+      <div class="bo-desk-row">
+        <div class="bo-card">
+          <div class="card-head" style="margin-bottom:8px">
+            <strong style="font-size:13px">Project Reminders</strong>
+            <span class="bo-chip active">${state.projects.length} active · ${openRevs.length} rev</span>
+          </div>
+          <div class="bo-act-list" style="margin-top:0">
+            ${state.projects
+              .slice(0, 3)
+              .map((p) => {
+                const pp = p.total > 0 ? Math.min(100, Math.round((p.done / p.total) * 100)) : 0;
+                return `<div class="bo-mini-row">
+                  <div><strong>${esc(p.name)}</strong><small>Due ${esc(p.due)} · ${p.done}/${p.total} cuts (${pp}%)</small></div>
+                  <button type="button" class="bo-mini-act" data-pick-proj="${p.id}">Focus</button>
+                </div>`;
+              })
+              .join("")}
+            ${openRevs
+              .slice(0, 2)
+              .map(
+                (r) => `<div class="bo-mini-row">
+                  <div><strong>Revision: ${esc(r.project)}</strong><small>${r.items.length} item(s) · Due ${esc(r.due)}</small></div>
+                  <button type="button" class="bo-mini-act" data-open-suite="revisions">Open</button>
+                </div>`
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <div class="bo-card">
+          <div class="card-head" style="margin-bottom:8px">
+            <strong style="font-size:13px">Payment Reminders</strong>
+            <span class="bo-chip active">${fmtINR(dueSum)} due</span>
+          </div>
+          <div class="bo-act-list" style="margin-top:0">
+            ${
+              dueInvoices.length
+                ? dueInvoices
+                    .slice(0, 4)
+                    .map(
+                      (inv) => `<div class="bo-mini-row">
+                        <div><strong>${esc(inv.client)}</strong><small>${esc(inv.desc)} · ${fmtINR(inv.amount)}</small></div>
+                        <div style="display:flex;gap:5px">
+                          <button type="button" class="bo-mini-act" data-inv-wa="${inv.id}">WA</button>
+                          <button type="button" class="bo-mini-act" data-inv-pdf="${inv.id}">PDF</button>
+                        </div>
+                      </div>`
+                    )
+                    .join("")
+                : `<div class="bo-mini-row"><span>All client payments settled.</span><strong>Paid</strong></div>`
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- New Rearranged Desk Row 2: Partner Studios & Editors Roster -->
+      <div class="bo-desk-row">
+        <div class="bo-card">
+          <div class="card-head" style="margin-bottom:8px">
+            <strong style="font-size:13px">Studios</strong>
+            <button type="button" class="bo-mini-act" data-open-suite="studios">Manage</button>
+          </div>
+          <div class="bo-act-list" style="margin-top:0">
+            ${studios
+              .slice(0, 4)
+              .map(
+                (st) => `<div class="bo-mini-row">
+                  <div><strong>${esc(st.name)}</strong><small>${esc(st.city || "India")} · ${esc(st.rateNote || "")}</small></div>
+                  <span class="bo-badge">Partner</span>
+                </div>`
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <div class="bo-card">
+          <div class="card-head" style="margin-bottom:8px">
+            <strong style="font-size:13px">Editors</strong>
+            <button type="button" class="bo-mini-act" data-goto-tab="editors">Portal</button>
+          </div>
+          <div class="bo-act-list" style="margin-top:0">
+            ${state.editors
+              .slice(0, 4)
+              .map((ed) => {
+                const doneCnt = ed.tasks.filter((t) => t.done).length;
+                return `<div class="bo-mini-row">
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <span class="bo-ed-avatar">${esc(ed.initials)}</span>
+                    <div><strong>${esc(ed.name)}</strong><small>${doneCnt}/${ed.tasks.length} tasks · ${ed.onTime}% on-time</small></div>
+                  </div>
+                  <span class="bo-badge">${esc(ed.status)}</span>
+                </div>`;
+              })
+              .join("")}
           </div>
         </div>
       </div>
@@ -958,6 +1063,16 @@ function bindViewEvents() {
 
   const newProjBtn = document.getElementById("newProjBtn");
   if (newProjBtn) newProjBtn.addEventListener("click", openNewProjectModal);
+
+  document.querySelectorAll("[data-goto-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.gotoTab));
+  });
+
+  document.querySelectorAll("[data-open-suite]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (window.openAvidiusSuite) window.openAvidiusSuite(btn.dataset.openSuite, true);
+    });
+  });
 
   document.querySelectorAll(".bo-swatch[data-bo-theme]").forEach((btn) => {
     btn.addEventListener("click", () => {
