@@ -830,138 +830,78 @@
       color: var(--alabaster);
       border-color: var(--sumi);
     }
-    /* Interactive Image-Free Film Archive Ledger */
-    .film-ledger {
-      border-top: 1px solid var(--hair);
-    }
-    .ledger-row {
-      border-bottom: 1px solid var(--hair);
-      transition: background 0.25s ease;
-    }
-    .ledger-row[hidden] { display: none; }
-    .ledger-row:hover,
-    .ledger-row.open {
-      background: rgba(39, 39, 37, 0.028);
-    }
-    .ledger-head {
-      width: 100%;
-      border: 0;
-      background: transparent;
-      color: inherit;
-      font-family: var(--ui);
-      text-align: left;
-      cursor: pointer;
-      padding: 26px 10px;
+    /* Quiet Studio Trust Metrics + Anonymous Partner Quotes */
+    .trust-stats {
       display: grid;
-      grid-template-columns: 52px minmax(180px, 1.4fr) 120px minmax(130px, 0.9fr) 82px 68px 34px;
-      align-items: center;
-      gap: 16px;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      margin-bottom: 56px;
     }
-    .l-idx {
-      font-size: 12px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.08em;
+    .t-stat {
+      padding: 32px 24px 28px 0;
+      margin-right: 24px;
+      border-right: 1px solid var(--hair);
     }
-    .l-title {
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: clamp(22px, 2.3vw, 30px);
+    .t-stat:last-child {
+      border-right: 0;
+      margin-right: 0;
+      padding-right: 0;
+    }
+    .t-num {
+      font-family: var(--ui);
+      font-size: clamp(32px, 3.6vw, 48px);
       font-weight: 400;
-      line-height: 1.1;
-      transition: transform 0.28s var(--ease);
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--sumi);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 10px;
     }
-    .ledger-row:hover .l-title { transform: translateX(4px); }
-    .l-cat {
+    .t-label {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .quote-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .quote-card {
+      margin: 0;
+      padding: 28px;
+      border: 1px solid var(--hair);
+      border-radius: 14px;
+      background: #faf9f6;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 210px;
+    }
+    .quote-card blockquote {
+      margin: 0 0 22px;
+      font-family: var(--ui);
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--sumi);
+      font-weight: 400;
+    }
+    .quote-card figcaption {
       font-size: 11px;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--muted);
-    }
-    .l-venue {
-      font-size: 13.5px;
-      color: #4b4942;
-    }
-    .l-dur, .l-year {
-      font-size: 13px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-      text-align: right;
-    }
-    .l-plus {
-      justify-self: end;
-      width: 28px;
-      height: 28px;
-      border-radius: 999px;
-      border: 1px solid var(--hair);
-      display: grid;
-      place-items: center;
-      font-size: 16px;
-      line-height: 1;
-      color: var(--sumi);
-      transition: transform 0.32s var(--ease), background 0.25s ease, color 0.25s ease;
-    }
-    .ledger-row.open .l-plus {
-      transform: rotate(45deg);
-      background: var(--sumi);
-      color: var(--alabaster);
-      border-color: var(--sumi);
-    }
-    .ledger-body {
-      display: grid;
-      grid-template-rows: 0fr;
-      transition: grid-template-rows 0.38s var(--ease);
-    }
-    .ledger-row.open .ledger-body {
-      grid-template-rows: 1fr;
-    }
-    .ledger-inner {
-      overflow: hidden;
-    }
-    .ledger-content {
-      padding: 4px 10px 30px 78px;
-      display: grid;
-      grid-template-columns: 1.1fr 1fr auto;
-      gap: 28px;
-      align-items: end;
-    }
-    .l-note {
-      margin: 0;
-      font-size: 15px;
-      line-height: 1.65;
-      color: #3f3d38;
-      max-width: 420px;
-    }
-    .l-specs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px 20px;
-      font-size: 12.5px;
-    }
-    .l-specs span {
-      display: block;
-      font-size: 10.5px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-    .l-specs strong {
-      font-weight: 500;
-      color: var(--sumi);
+      padding-top: 14px;
+      border-top: 1px solid var(--hair);
     }
     @media (max-width: 900px) {
-      .ledger-head {
-        grid-template-columns: 36px 1fr auto 32px;
-        gap: 10px;
-        padding: 20px 4px;
-      }
-      .l-venue, .l-year { display: none; }
-      .ledger-content {
-        padding: 0 4px 24px 4px;
-        grid-template-columns: 1fr;
-        gap: 18px;
-      }
+      .trust-stats { grid-template-columns: 1fr 1fr; border-bottom: 0; }
+      .t-stat { border-right: 0; border-bottom: 1px solid var(--hair); margin-right: 0; padding: 24px 0; }
+      .quote-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .trust-stats { grid-template-columns: 1fr; }
     }
     .film-card {
       display: flex;
@@ -1273,7 +1213,7 @@
     <nav>
       <a href="#philosophy">Philosophy</a>
       <a href="#reel">Case Studies</a>
-      <a href="#films">Editing Styles</a>
+      <a href="#trust">Studio Trust</a>
       <a href="#packages">Packages</a>
       <a href="#grade">Film Grade</a>
       <a href="#contact">Enquire</a>
@@ -1389,168 +1329,48 @@
     </div>
   </section>
 
-  <!-- 4. NDA-Safe White-Label Signature Editing Styles Catalog -->
-  <section class="films-sec" id="films">
+  <!-- 4. Quiet Studio Trust Metrics + Anonymous Partner Quotes -->
+  <section class="films-sec" id="trust" aria-label="Studio trust and partner feedback">
     <div class="sec-head">
       <div>
-        <span class="eyebrow">White-Label Catalog · NDA Protected</span>
-        <h2>Signature editing styles.</h2>
-        <p style="margin:10px 0 0;font-size:13.5px;color:var(--muted);max-width:480px;">All client names, venues, and raw footage remain confidential under studio NDA. Private sample links are shared on request.</p>
+        <span class="eyebrow">White-Label Partner Standard · NDA Safe</span>
+        <h2>Built on quiet reliability.</h2>
       </div>
-      <div class="film-tabs" id="filmTabs" role="tablist" aria-label="Filter editing styles">
-        <button type="button" class="film-tab active" data-cat="all">All</button>
-        <button type="button" class="film-tab" data-cat="highlight">Highlight</button>
-        <button type="button" class="film-tab" data-cat="teaser">Teaser</button>
-        <button type="button" class="film-tab" data-cat="sangeet">Sangeet</button>
-        <button type="button" class="film-tab" data-cat="full">Full Film</button>
-        <button type="button" class="film-tab" data-cat="reels">Reels</button>
-        <button type="button" class="film-tab" data-cat="express">Express</button>
+      <p style="margin:0;max-width:360px;font-size:13.5px;color:var(--muted);">Because we edit behind the scenes for partner studios, client names and footage stay strictly private — our work speaks through repeat collaborations.</p>
+    </div>
+
+    <div class="trust-stats">
+      <div class="t-stat">
+        <div class="t-num">100%</div>
+        <div class="t-label">White-label &amp; NDA protected post-production</div>
+      </div>
+      <div class="t-stat">
+        <div class="t-num">3 Core</div>
+        <div class="t-label">Full Wedding Film · Short Film · Sangeet Edit</div>
+      </div>
+      <div class="t-stat">
+        <div class="t-num">4K</div>
+        <div class="t-label">Clean archival master delivery, zero branding</div>
+      </div>
+      <div class="t-stat">
+        <div class="t-num">2 Rounds</div>
+        <div class="t-label">Calm, timecoded revision rounds included</div>
       </div>
     </div>
-    <div class="film-ledger" id="filmLedger">
-      <article class="ledger-row open" data-cat="highlight">
-        <button type="button" class="ledger-head" aria-expanded="true">
-          <span class="l-idx">01</span>
-          <span class="l-title">The Quiet Vow</span>
-          <span class="l-cat">Highlight</span>
-          <span class="l-venue">Dialogue-led narrative</span>
-          <span class="l-dur">5–7 min</span>
-          <span class="l-year">10d</span>
-          <span class="l-plus">+</span>
-        </button>
-        <div class="ledger-body"><div class="ledger-inner"><div class="ledger-content">
-          <p class="l-note">Unhurried pacing built around real family voices, vows, and ambient silence — finished in a timeless matte silver-gelatin grade.</p>
-          <div class="l-specs">
-            <div><span>Pacing &amp; Sound</span><strong>Sound-first · 24 fps</strong></div>
-            <div><span>Color Grade</span><strong>Matte Silver-Gelatin</strong></div>
-            <div><span>Audio Mastering</span><strong>48 kHz Clean Mix</strong></div>
-            <div><span>Turnaround</span><strong>10 Business Days</strong></div>
-          </div>
-          <button type="button" class="sweep-btn light ledger-book" data-style="The Quiet Vow (Highlight, 5–7 min)">
-            <span class="sweep-inner"><span>Request Private Sample →</span><span>Request Private Sample →</span></span>
-          </button>
-        </div></div></div>
-      </article>
 
-      <article class="ledger-row" data-cat="teaser">
-        <button type="button" class="ledger-head" aria-expanded="false">
-          <span class="l-idx">02</span>
-          <span class="l-title">Royal Acoustic</span>
-          <span class="l-cat">Teaser</span>
-          <span class="l-venue">Strings &amp; sound-first</span>
-          <span class="l-dur">2–3 min</span>
-          <span class="l-year">5d</span>
-          <span class="l-plus">+</span>
-        </button>
-        <div class="ledger-body"><div class="ledger-inner"><div class="ledger-content">
-          <p class="l-note">A tight cinematic teaser scored to classical strings and courtyard acoustics — crafted for immediate stillness and high replay value.</p>
-          <div class="l-specs">
-            <div><span>Pacing &amp; Sound</span><strong>Acoustic Rise · 24 fps</strong></div>
-            <div><span>Color Grade</span><strong>Warm Ivory &amp; Charcoal</strong></div>
-            <div><span>Revisions</span><strong>2 Calm Rounds Included</strong></div>
-            <div><span>Turnaround</span><strong>5 Business Days</strong></div>
-          </div>
-          <button type="button" class="sweep-btn light ledger-book" data-style="Royal Acoustic (Teaser, 2–3 min)">
-            <span class="sweep-inner"><span>Request Private Sample →</span><span>Request Private Sample →</span></span>
-          </button>
-        </div></div></div>
-      </article>
-
-      <article class="ledger-row" data-cat="sangeet">
-        <button type="button" class="ledger-head" aria-expanded="false">
-          <span class="l-idx">03</span>
-          <span class="l-title">Multi-Cam Sangeet</span>
-          <span class="l-cat">Sangeet</span>
-          <span class="l-venue">Beat-synced stage cut</span>
-          <span class="l-dur">4–6 min</span>
-          <span class="l-year">8d</span>
-          <span class="l-plus">+</span>
-        </button>
-        <div class="ledger-body"><div class="ledger-inner"><div class="ledger-content">
-          <p class="l-note">Up to four-camera stage sync with crisp percussion cuts, clean live applause layering, and balanced skin tones under heavy stage lighting.</p>
-          <div class="l-specs">
-            <div><span>Pacing &amp; Sound</span><strong>Multi-cam Beat Cut</strong></div>
-            <div><span>Color Grade</span><strong>Balanced Color + B&amp;W</strong></div>
-            <div><span>Sync Support</span><strong>Up to 4 Cameras</strong></div>
-            <div><span>Turnaround</span><strong>8 Business Days</strong></div>
-          </div>
-          <button type="button" class="sweep-btn light ledger-book" data-style="Multi-Cam Sangeet (4–6 min)">
-            <span class="sweep-inner"><span>Request Private Sample →</span><span>Request Private Sample →</span></span>
-          </button>
-        </div></div></div>
-      </article>
-
-      <article class="ledger-row" data-cat="full">
-        <button type="button" class="ledger-head" aria-expanded="false">
-          <span class="l-idx">04</span>
-          <span class="l-title">The Documentary</span>
-          <span class="l-cat">Full Film</span>
-          <span class="l-venue">Chronological archive</span>
-          <span class="l-dur">45–60 min</span>
-          <span class="l-year">14d</span>
-          <span class="l-plus">+</span>
-        </button>
-        <div class="ledger-body"><div class="ledger-inner"><div class="ledger-content">
-          <p class="l-note">Full ceremony documentary preserving every ritual, family toast, and candid moment with clean loudness mastering and chapter markers.</p>
-          <div class="l-specs">
-            <div><span>Pacing &amp; Sound</span><strong>Documentary · 48 kHz</strong></div>
-            <div><span>Color Grade</span><strong>Natural Heritage Film</strong></div>
-            <div><span>Delivery</span><strong>4K Archival Master</strong></div>
-            <div><span>Turnaround</span><strong>14 Business Days</strong></div>
-          </div>
-          <button type="button" class="sweep-btn light ledger-book" data-style="The Documentary (Full Film, 45–60 min)">
-            <span class="sweep-inner"><span>Request Private Sample →</span><span>Request Private Sample →</span></span>
-          </button>
-        </div></div></div>
-      </article>
-
-      <article class="ledger-row" data-cat="reels">
-        <button type="button" class="ledger-head" aria-expanded="false">
-          <span class="l-idx">05</span>
-          <span class="l-title">Editorial Reels</span>
-          <span class="l-cat">Reels</span>
-          <span class="l-venue">Vertical 9:16 pack</span>
-          <span class="l-dur">3–5 reels</span>
-          <span class="l-year">4d</span>
-          <span class="l-plus">+</span>
-        </button>
-        <div class="ledger-body"><div class="ledger-inner"><div class="ledger-content">
-          <p class="l-note">Clean vertical cuts engineered for boutique studio Instagram feeds — zero flashy templates, pure rhythm, tasteful typography, and matched grading.</p>
-          <div class="l-specs">
-            <div><span>Aspect Ratio</span><strong>Vertical 9:16 · 4K</strong></div>
-            <div><span>Color Grade</span><strong>Studio LUT Matched</strong></div>
-            <div><span>Quantity</span><strong>3–5 Curated Reels</strong></div>
-            <div><span>Turnaround</span><strong>4 Business Days</strong></div>
-          </div>
-          <button type="button" class="sweep-btn light ledger-book" data-style="Editorial Reels Pack (3–5 Vertical Reels)">
-            <span class="sweep-inner"><span>Request Private Sample →</span><span>Request Private Sample →</span></span>
-          </button>
-        </div></div></div>
-      </article>
-
-      <article class="ledger-row" data-cat="express">
-        <button type="button" class="ledger-head" aria-expanded="false">
-          <span class="l-idx">06</span>
-          <span class="l-title">Same-Day Express</span>
-          <span class="l-cat">Express</span>
-          <span class="l-venue">Priority desk edit</span>
-          <span class="l-dur">2–4 min</span>
-          <span class="l-year">48h</span>
-          <span class="l-plus">+</span>
-        </button>
-        <div class="ledger-body"><div class="ledger-inner"><div class="ledger-content">
-          <p class="l-note">Dedicated priority slot for reception screening or 48-hour destination teaser delivery — clean sound design and graded master without cutting corners.</p>
-          <div class="l-specs">
-            <div><span>Queue</span><strong>Dedicated Priority Desk</strong></div>
-            <div><span>Color Grade</span><strong>Signature Matte / Warm</strong></div>
-            <div><span>Handoff</span><strong>Direct Cloud / Drive</strong></div>
-            <div><span>Turnaround</span><strong>Within 48 Hours</strong></div>
-          </div>
-          <button type="button" class="sweep-btn light ledger-book" data-style="Same-Day Express (48-Hour Delivery)">
-            <span class="sweep-inner"><span>Request Private Sample →</span><span>Request Private Sample →</span></span>
-          </button>
-        </div></div></div>
-      </article>
+    <div class="quote-grid">
+      <figure class="quote-card">
+        <blockquote>“Audio levels, pacing, and skin tones come back balanced on the very first draft. It saves our studio days every peak season.”</blockquote>
+        <figcaption>Partner Wedding Studio · Raipur</figcaption>
+      </figure>
+      <figure class="quote-card">
+        <blockquote>“Rare to find a freelance editor who genuinely respects NDA boundaries and delivers quietly without constant follow-ups.”</blockquote>
+        <figcaption>Destination Film Team · Central India</figcaption>
+      </figure>
+      <figure class="quote-card">
+        <blockquote>“Our Sangeet edits stay clean, rhythmic, and faithful to the live energy — never cluttered with cheap transition packs.”</blockquote>
+        <figcaption>Boutique Production House · Bilaspur</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -1874,44 +1694,6 @@
     const baRange = document.getElementById("baRange");
     const baWrap = document.getElementById("baWrap");
     baRange.addEventListener("input", () => baWrap.style.setProperty("--pos", `${baRange.value}%`));
-
-    /* Selected Films Archive Ledger: filter + smooth expand/collapse + pre-fill booking */
-    const ledgerRows = [...document.querySelectorAll("#filmLedger .ledger-row")];
-    document.querySelectorAll("#filmTabs .film-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#filmTabs .film-tab").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const cat = btn.dataset.cat;
-        ledgerRows.forEach((row) => {
-          row.hidden = cat !== "all" && row.dataset.cat !== cat;
-          if (row.hidden) {
-            row.classList.remove("open");
-            row.querySelector(".ledger-head").setAttribute("aria-expanded", "false");
-          }
-        });
-      });
-    });
-    ledgerRows.forEach((row) => {
-      const head = row.querySelector(".ledger-head");
-      head.addEventListener("click", () => {
-        const willOpen = !row.classList.contains("open");
-        ledgerRows.forEach((r) => {
-          r.classList.remove("open");
-          r.querySelector(".ledger-head").setAttribute("aria-expanded", "false");
-        });
-        if (willOpen) {
-          row.classList.add("open");
-          head.setAttribute("aria-expanded", "true");
-        }
-      });
-    });
-    document.querySelectorAll(".ledger-book").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const msg = `Hi AVIDIUS, please share a private sample link for: ${btn.dataset.style}`;
-        window.open(`https://wa.me/917772999955?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-      });
-    });
 
     /* Package select -> pre-fill WhatsApp form & scroll */
     const inqPkg = document.getElementById("inqPkg");
