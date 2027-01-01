@@ -170,10 +170,36 @@
     }
     .tk-hero-bg {
       position: absolute;
-      inset: -4%;
+      inset: -6%;
       z-index: 0;
       overflow: hidden;
       transform-style: preserve-3d;
+      animation: heroDrift 22s ease-in-out infinite alternate;
+    }
+    @keyframes heroDrift {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      50% { transform: scale(1.045) translate3d(-1.2%, -0.8%, 0); }
+      100% { transform: scale(1.075) translate3d(1.1%, 0.6%, 0); }
+    }
+    .tk-hero-grain {
+      position: absolute;
+      inset: -12%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.075;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+      animation: grainShift 0.9s steps(3) infinite;
+    }
+    @keyframes grainShift {
+      0% { transform: translate3d(0, 0, 0); }
+      33% { transform: translate3d(-2%, 1%, 0); }
+      66% { transform: translate3d(1.5%, -1.5%, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tk-hero-bg, .tk-hero-grain { animation: none; }
     }
     .tk-hero-bg img {
       width: 100%;
@@ -898,6 +924,7 @@
     <div class="tk-hero-bg">
       <img src="https://images.unsplash.com/photo-1764286954620-28029fbae9b6?fm=webp&q=85&w=1920&auto=format&fit=crop" alt="AVIDIUS wedding cinema hero" />
     </div>
+    <div class="tk-hero-grain" aria-hidden="true"></div>
     <div class="tk-hero-frame" aria-hidden="true"></div>
     <h1 class="tk-lockup"><em>Timeless</em><strong>AVIDIUS</strong><em>Cinema</em></h1>
     <p class="tk-hero-sub">Artisan wedding post-production · Raipur, India</p>
