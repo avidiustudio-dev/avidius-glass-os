@@ -1590,6 +1590,7 @@ function renderSlide() {
   });
 }
 
+let lxiRingAccum = 0;
 function lxiTick(ts) {
   if (!lxiOverlay || lxiOverlay.hidden) return;
   if (!lxiLastTs) lxiLastTs = ts;
@@ -1598,13 +1599,17 @@ function lxiTick(ts) {
 
   if (lxiPlaying) {
     lxiElapsed += dt;
+    lxiRingAccum += dt;
     if (lxiElapsed >= LXI_DURATION) {
       lxiElapsed = 0;
       lxiIndex += 1;
       renderSlide();
     }
-    const progress = Math.min(1, lxiElapsed / LXI_DURATION);
-    lxiRingArc.setAttribute("stroke-dashoffset", String(LXI_CIRC * (1 - progress)));
+    if (lxiRingAccum >= 100) {
+      lxiRingAccum = 0;
+      const progress = Math.min(1, lxiElapsed / LXI_DURATION);
+      lxiRingArc.setAttribute("stroke-dashoffset", String(LXI_CIRC * (1 - progress)));
+    }
   }
   lxiRaf = requestAnimationFrame(lxiTick);
 }
@@ -2286,9 +2291,7 @@ if (signOutBtn) {
   });
 }
 
-/* Auto-save state on any click/input inside viewContainer */
-viewContainer.addEventListener("click", persistCloud);
-viewContainer.addEventListener("change", persistCloud);
+/* Auto-save only on explicit mutations (not every random click) */
 
 /* Wait briefly for ESM module window.AvidiusCloud to mount */
 function connectCloudWatcher(attempts = 0) {
