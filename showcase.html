@@ -112,26 +112,30 @@
     .t-num { color: var(--sumi); }
     .t-stat:first-child .t-num { color: var(--accent); }
 
-    /* 100% pure Black & White photography in all 3 dark modes */
+    /* Theme-matched signature cinema grades on ALL photos */
     body[data-mode="sumi"] .tk-hero-bg img,
     body[data-mode="sumi"] .reel-photo img,
     body[data-mode="sumi"] .reel-photo:hover img,
     body[data-mode="sumi"] .tk-interlude img,
     body[data-mode="sumi"] .tk-outro img,
-    body[data-mode="sumi"] .ba-wrap img,
+    body[data-mode="sumi"] .ba-wrap img {
+      filter: grayscale(1) contrast(1.08) brightness(0.92) !important;
+    }
     body[data-mode="botanical"] .tk-hero-bg img,
     body[data-mode="botanical"] .reel-photo img,
     body[data-mode="botanical"] .reel-photo:hover img,
     body[data-mode="botanical"] .tk-interlude img,
     body[data-mode="botanical"] .tk-outro img,
-    body[data-mode="botanical"] .ba-wrap img,
+    body[data-mode="botanical"] .ba-wrap img {
+      filter: grayscale(1) sepia(0.32) hue-rotate(112deg) saturate(1.35) contrast(1.06) brightness(0.88) !important;
+    }
     body[data-mode="espresso"] .tk-hero-bg img,
     body[data-mode="espresso"] .reel-photo img,
     body[data-mode="espresso"] .reel-photo:hover img,
     body[data-mode="espresso"] .tk-interlude img,
     body[data-mode="espresso"] .tk-outro img,
     body[data-mode="espresso"] .ba-wrap img {
-      filter: grayscale(1) contrast(1.05) brightness(0.92) !important;
+      filter: grayscale(1) sepia(0.48) hue-rotate(-14deg) saturate(1.22) contrast(1.06) brightness(0.88) !important;
     }
 
     body[data-mode="sumi"] .sweep-btn,
