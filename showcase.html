@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AVIDIUS — Timeless Wedding Cinema</title>
+  <meta name="description" content="White-label luxury wedding video post-production from Raipur, India. Full Wedding Films, Short Films & Sangeet edits — 100% confidential under NDA." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="AVIDIUS — Timeless Wedding Cinema" />
+  <meta property="og:description" content="Artisan white-label wedding post-production · Full Film · Short Film · Sangeet · NDA Safe." />
+  <meta property="og:url" content="https://avidius-glass-os.web.app/showcase.html" />
+  <meta property="og:image" content="https://avidius-glass-os.web.app/assets/hero-palace.jpg" />
   <link rel="icon" type="image/png" href="assets/logo-dark.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1653,7 +1659,7 @@
   <!-- 1. Awwwards Asymmetric Full-Bleed Parallax Cinema Hero -->
   <section class="tk-hero" id="top">
     <div class="tk-hero-bg">
-      <img src="assets/hero-palace.jpg" alt="AVIDIUS wedding cinema hero" style="object-position: center 48%" />
+      <img src="assets/hero-palace.jpg" alt="AVIDIUS wedding cinema hero" style="object-position: center 48%" fetchpriority="high" decoding="async" />
     </div>
     <div class="tk-hero-grain" aria-hidden="true"></div>
     <div class="tk-hero-bottom">
@@ -1753,17 +1759,17 @@
     <div class="split-right">
       <div class="reel-photo" data-reel="0">
         <div class="reel-frame" data-tilt="5">
-          <img src="assets/hero-palace.jpg" alt="Palace Highlight frame" style="object-position: center 48%" />
+          <img src="assets/hero-palace.jpg" alt="Palace Highlight frame" style="object-position: center 48%" loading="lazy" decoding="async" />
         </div>
       </div>
       <div class="reel-photo" data-reel="1">
         <div class="reel-frame" data-tilt="5">
-          <img src="assets/teaser-courtyard.jpg" alt="Destination Teaser courtyard" style="object-position: center 50%" />
+          <img src="assets/teaser-courtyard.jpg" alt="Destination Teaser courtyard" style="object-position: center 50%" loading="lazy" decoding="async" />
         </div>
       </div>
       <div class="reel-photo" data-reel="2">
         <div class="reel-frame" data-tilt="5">
-          <img src="assets/sangeet-lights.jpg" alt="Sangeet Multi-Cam stage lights" style="object-position: center 48%" />
+          <img src="assets/sangeet-lights.jpg" alt="Sangeet Multi-Cam stage lights" style="object-position: center 48%" loading="lazy" decoding="async" />
         </div>
       </div>
     </div>
@@ -1849,7 +1855,7 @@
 
   <!-- 4b. Full-Bleed Dark Editorial Interlude (Takumi "Artistry Meets Home") -->
   <section class="tk-interlude" id="interlude" aria-label="Emotion Meets Cinema">
-    <img src="assets/teaser-courtyard.jpg" alt="AVIDIUS dark editorial courtyard frame" style="object-position: center 50%" />
+    <img src="assets/teaser-courtyard.jpg" alt="AVIDIUS dark editorial courtyard frame" style="object-position: center 50%" loading="lazy" decoding="async" />
     <div class="tk-triad">
       <em class="t-left">Emotion</em>
       <span class="t-mid">Meets</span>
@@ -1931,8 +1937,8 @@
     </div>
     <div class="ba-frame">
       <div class="ba-wrap" id="baWrap">
-        <img src="assets/hero-palace.jpg" alt="Original color" style="object-position: center 50%" />
-        <img class="ba-bw" src="assets/hero-palace.jpg" alt="Matte B&W" style="object-position: center 50%" />
+        <img src="assets/hero-palace.jpg" alt="Original color" style="object-position: center 50%" loading="lazy" decoding="async" />
+        <img class="ba-bw" src="assets/hero-palace.jpg" alt="Matte B&W" style="object-position: center 50%" loading="lazy" decoding="async" />
         <div class="ba-line"></div>
         <div class="ba-handle">↔</div>
         <input type="range" class="ba-range" id="baRange" min="5" max="95" value="50" aria-label="Compare B&W and color" />
@@ -1985,7 +1991,7 @@
 
   <!-- 8. Closing Full-Bleed Hero -->
   <section class="tk-outro">
-    <img src="assets/sangeet-lights.jpg" alt="Your story awaits" style="object-position: center 50%" />
+    <img src="assets/sangeet-lights.jpg" alt="Your story awaits" style="object-position: center 50%" loading="lazy" decoding="async" />
     <div class="tk-outro-inner">
       <img class="tk-outro-logo" src="assets/logo-white.png" alt="AVIDIUS" />
       <h2><em>Your</em> Story <em>Awaits</em></h2>
@@ -2349,14 +2355,21 @@
   </script>
   <script type="module">
     import { loadShowcaseConfig } from "./firebase-sync.js";
-    loadShowcaseConfig()
-      .then((cfg) => {
-        if (cfg && window.__applyShowcaseCfg) {
-          window.__applyShowcaseCfg(cfg);
-          localStorage.setItem("avidius_showcase_cfg_v1", JSON.stringify(cfg));
-        }
-      })
-      .catch(() => {});
+    /* 60-min TTL cache to keep Firestore reads near zero on Firebase Spark Free Plan */
+    const TS_KEY = "avidius_showcase_cfg_ts";
+    const lastTs = Number(localStorage.getItem(TS_KEY) || 0);
+    const TTL_MS = 60 * 60 * 1000;
+    if (Date.now() - lastTs > TTL_MS) {
+      loadShowcaseConfig()
+        .then((cfg) => {
+          localStorage.setItem(TS_KEY, String(Date.now()));
+          if (cfg && window.__applyShowcaseCfg) {
+            window.__applyShowcaseCfg(cfg);
+            localStorage.setItem("avidius_showcase_cfg_v1", JSON.stringify(cfg));
+          }
+        })
+        .catch(() => {});
+    }
   </script>
 </body>
 </html>

@@ -9,3 +9,9 @@ Thumbs.db
 # Node & Firebase cache
 node_modules/
 .firebase/
+
+# Secret / service account keys (never commit)
+*service-account*.json
+*firebase-adminsdk*.json
+.env
+.env.*
