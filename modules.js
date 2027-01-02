@@ -1311,7 +1311,16 @@
         };
         localStorage.setItem("avidius_showcase_cfg_v1", JSON.stringify(cfg));
         localStorage.setItem("avidius_showcase_mode", cfg.mode);
-        notify("Showcase settings saved — open showcase.html to view");
+        if (window.avidiusSaveShowcaseConfig) {
+          notify("Publishing Showcase to Cloud...");
+          window.avidiusSaveShowcaseConfig(cfg).then((ok) => {
+            notify(ok ? "Published live to all visitors ✓" : "Saved locally — Sign In to publish globally");
+          }).catch(() => {
+            notify("Saved locally — deploy Firestore rules / check sign-in to sync");
+          });
+        } else {
+          notify("Showcase settings saved — open showcase.html to view");
+        }
       });
       document.getElementById("resetShowcaseBtn")?.addEventListener("click", () => {
         localStorage.removeItem("avidius_showcase_cfg_v1");

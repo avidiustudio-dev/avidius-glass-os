@@ -119,6 +119,33 @@ export function watchAuth(callback) {
   });
 }
 
+/* Public Showcase Website CMS Config (public/showcase) */
+export async function loadShowcaseConfig() {
+  if (!db) return null;
+  const snap = await withTimeout(getDoc(doc(db, "public", "showcase")), 10000);
+  return snap.exists() ? snap.data() : null;
+}
+
+export async function saveShowcaseConfig(cfg) {
+  if (!db || !currentUser) return false;
+  await withTimeout(
+    setDoc(
+      doc(db, "public", "showcase"),
+      {
+        ...cfg,
+        updatedBy: currentUser.email || "",
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    ),
+    10000
+  );
+  return true;
+}
+
+window.avidiusLoadShowcaseConfig = loadShowcaseConfig;
+window.avidiusSaveShowcaseConfig = saveShowcaseConfig;
+
 export function getCurrentUser() {
   return currentUser;
 }

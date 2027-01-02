@@ -2260,9 +2260,7 @@
     }
 
     /* Hydrate live overrides saved from Glass OS Settings -> Showcase Website Editor */
-    (function hydrateShowcaseCfg() {
-      let cfg = null;
-      try { cfg = JSON.parse(localStorage.getItem("avidius_showcase_cfg_v1") || "null"); } catch (_) {}
+    function applyShowcaseCfg(cfg) {
       if (!cfg) return;
       if (cfg.mode) applyMode(cfg.mode);
       const setTxt = (sel, val) => { const el = document.querySelector(sel); if (el && val) el.textContent = val; };
@@ -2272,7 +2270,7 @@
       setTxt(".ma-display .l3", cfg.maL3);
       if (cfg.maBody) {
         const p = document.querySelector(".ma-copy p");
-        if (p) p.innerHTML = `<strong>At AVIDIUS,</strong>${cfg.maBody.replace(/</g, "&lt;")}`;
+        if (p) p.innerHTML = `<strong>At AVIDIUS,</strong>${String(cfg.maBody).replace(/</g, "&lt;")}`;
       }
       setTxt(".tk-triad .t-left", cfg.triadL);
       setTxt(".tk-triad .t-mid", cfg.triadM);
@@ -2294,7 +2292,7 @@
       }
       if (cfg.phoneDisplay) {
         document.querySelectorAll('a[href^="tel:"]').forEach((a) => {
-          a.href = `tel:${cfg.phoneDisplay.replace(/\s+/g, "")}`;
+          a.href = `tel:${String(cfg.phoneDisplay).replace(/\s+/g, "")}`;
           if (!a.classList.contains("c-row")) a.textContent = cfg.phoneDisplay;
         });
       }
@@ -2306,7 +2304,9 @@
           wa.href = `https://wa.me/${cfg.waNumber}?text=${encodeURIComponent("Hi AVIDIUS, I'd like to enquire about wedding editing (white-label / NDA).")}`;
         }
       }
-    })();
+    }
+    window.__applyShowcaseCfg = applyShowcaseCfg;
+    try { applyShowcaseCfg(JSON.parse(localStorage.getItem("avidius_showcase_cfg_v1") || "null")); } catch (_) {}
 
     /* Live Raipur IST Clock */
     function updateClock() {
@@ -2346,6 +2346,17 @@
         });
       });
     });
+  </script>
+  <script type="module">
+    import { loadShowcaseConfig } from "./firebase-sync.js";
+    loadShowcaseConfig()
+      .then((cfg) => {
+        if (cfg && window.__applyShowcaseCfg) {
+          window.__applyShowcaseCfg(cfg);
+          localStorage.setItem("avidius_showcase_cfg_v1", JSON.stringify(cfg));
+        }
+      })
+      .catch(() => {});
   </script>
 </body>
 </html>
