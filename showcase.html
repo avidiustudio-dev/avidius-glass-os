@@ -180,20 +180,24 @@
     body[data-mode="botanical"] .ma-foil,
     body[data-mode="espresso"] .ma-foil { opacity: 0.8; }
     .tk-mode-toggle {
-      width: 40px;
       height: 40px;
+      padding: 0 15px;
       border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.22);
       background: rgba(39, 39, 37, 0.72);
       color: #f7f7f5;
+      font-family: var(--ui);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
       cursor: pointer;
-      display: grid;
-      place-items: center;
-      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
       transition: background 0.25s ease, transform 0.25s ease;
     }
-    .tk-mode-toggle:hover { transform: scale(1.06); }
-    .tk-mode-toggle svg { width: 17px; height: 17px; }
+    .tk-mode-toggle:hover { transform: scale(1.04); }
 
     /* Dual-layer mask-sweep pill button (Takumi signature hover) */
     .sweep-btn {
@@ -1551,9 +1555,7 @@
 
   <!-- Floating Corner Controls -->
   <div class="tk-corner">
-    <button type="button" class="tk-mode-toggle" id="modeToggle" aria-label="Toggle dark mode" title="Toggle Light / Dark mode">
-      <svg id="modeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
-    </button>
+    <button type="button" class="tk-mode-toggle" id="modeToggle" aria-label="Switch theme">Light</button>
     <a class="sweep-btn light" href="#contact">
       <span class="sweep-inner"><span>Enquire</span><span>Enquire</span></span>
     </a>
@@ -1940,21 +1942,21 @@
   </footer>
 
   <script>
-    /* Theme Mode Switcher: cycles Light → Sumi Charcoal → Botanical Forest → Midnight Espresso */
+    /* Theme Mode Switcher: cycles Light → Sumi → Botanical → Espresso */
     const MODES = ["light", "sumi", "botanical", "espresso"];
+    const MODE_SHORT = { light: "Light", sumi: "Sumi", botanical: "Botanical", espresso: "Espresso" };
     const MODE_LABELS = { light: "Light · Alabaster", sumi: "Dark · Sumi Charcoal", botanical: "Dark · Botanical Forest", espresso: "Dark · Midnight Espresso" };
     const modeBtn = document.getElementById("modeToggle");
-    const modeIcon = document.getElementById("modeIcon");
     const footLogo = document.getElementById("footLogo");
-    const MOON_SVG = `<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>`;
-    const SUN_SVG = `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>`;
     function applyMode(mode) {
       if (mode === "dark") mode = "sumi";
       const valid = MODES.includes(mode) ? mode : "light";
       const isDark = valid !== "light";
       document.body.dataset.mode = valid;
-      if (modeIcon) modeIcon.innerHTML = isDark ? SUN_SVG : MOON_SVG;
-      if (modeBtn) modeBtn.title = `Theme: ${MODE_LABELS[valid]} (click to switch)`;
+      if (modeBtn) {
+        modeBtn.textContent = MODE_SHORT[valid];
+        modeBtn.title = `Theme: ${MODE_LABELS[valid]} (click to switch)`;
+      }
       if (footLogo) footLogo.src = isDark ? "assets/logo-white.png" : "assets/logo-dark.png";
       localStorage.setItem("avidius_showcase_mode", valid);
     }
