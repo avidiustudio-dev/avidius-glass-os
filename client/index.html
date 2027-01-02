@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Client Portal — AVIDIUS</title>
+  <link rel="icon" type="image/png" href="/assets/logo-dark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #141412;
+      --card: #1c1c19;
+      --elev: #24231f;
+      --ink: #edeae2;
+      --muted: #9e998e;
+      --accent: #e4cfa0;
+      --hair: rgba(237, 234, 226, 0.14);
+      --serif: "Bodoni Moda", Georgia, serif;
+      --ui: "Outfit", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--ui);
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px clamp(20px, 5vw, 56px);
+      border-bottom: 1px solid var(--hair);
+    }
+    header img { height: 34px; width: auto; display: block; }
+    .hdr-right { display: flex; align-items: center; gap: 12px; }
+    .sync-pill {
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--hair);
+      color: var(--muted);
+    }
+    .sync-pill.online { color: #b7e4c7; border-color: rgba(183, 228, 199, 0.3); }
+    .sync-pill.offline { color: #f6bd60; border-color: rgba(246, 189, 96, 0.35); }
+    .sync-pill.syncing { color: var(--accent); border-color: rgba(228, 207, 160, 0.4); }
+    .sync-pill.failed { color: #f28482; border-color: rgba(242, 132, 130, 0.4); }
+
+    .btn {
+      border: 1px solid var(--hair);
+      background: transparent;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-family: var(--ui);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:hover { background: rgba(237, 234, 226, 0.06); }
+    .btn.gold { background: var(--accent); color: #141412; border-color: var(--accent); font-weight: 600; }
+    .btn.gold:hover { opacity: 0.9; }
+
+    main { max-width: 1040px; margin: 0 auto; padding: clamp(36px, 6vw, 72px) 24px 80px; }
+
+    .auth-box {
+      max-width: 420px;
+      margin: 48px auto;
+      padding: 36px 32px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--hair);
+    }
+    .auth-box h1 {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 32px;
+      font-weight: 400;
+    }
+    .auth-box p { margin: 0 0 24px; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--hair);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--ui);
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--accent); }
+    .err { color: #f28482; font-size: 12.5px; min-height: 18px; margin-bottom: 8px; }
+
+    .eyebrow { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+    .page-title { margin: 8px 0 6px; font-family: var(--serif); font-style: italic; font-size: clamp(32px, 4.5vw, 48px); font-weight: 400; }
+    .page-sub { margin: 0 0 36px; font-size: 14px; color: var(--muted); }
+
+    .proj-card {
+      background: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .proj-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .proj-title { margin: 4px 0 0; font-family: var(--serif); font-style: italic; font-size: 28px; font-weight: 400; }
+    .badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      letter-spacing: 0.06em;
+      background: rgba(228, 207, 160, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(228, 207, 160, 0.35);
+    }
+    .progress-row { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+    .bar { flex: 1; height: 6px; border-radius: 999px; background: rgba(237, 234, 226, 0.1); overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    .milestones {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .ms {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--hair);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .ms.done { border-color: rgba(228, 207, 160, 0.45); color: var(--ink); background: rgba(228, 207, 160, 0.08); }
+    .ms.cur { border-color: var(--accent); color: var(--accent); font-weight: 500; }
+
+    .links-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .rev-box { border-top: 1px solid var(--hair); padding-top: 18px; }
+    .rev-msg { font-size: 12.5px; color: var(--accent); margin-top: 8px; min-height: 18px; }
+    .empty {
+      padding: 48px 24px;
+      text-align: center;
+      border: 1px dashed var(--hair);
+      border-radius: 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    @media (max-width: 720px) {
+      .milestones { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/showcase.html" aria-label="AVIDIUS Home"><img src="/assets/logo-white-mark.png" alt="AVIDIUS" /></a>
+    <div class="hdr-right">
+      <span class="sync-pill online" id="syncPill">ONLINE</span>
+      <button type="button" class="btn" id="logoutBtn" hidden>Sign Out</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Sign In View -->
+    <section class="auth-box" id="authView">
+      <h1>Client Portal</h1>
+      <p>Sign in with your assigned email to view milestones, preview links, and send revision notes. Your projects remain strictly private.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="emailInp">Email Address</label>
+          <input id="emailInp" type="email" required autocomplete="email" placeholder="studio@example.com" />
+        </div>
+        <div class="field">
+          <label for="passInp">Password</label>
+          <input id="passInp" type="password" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <div class="err" id="authErr"></div>
+        <button type="submit" class="btn gold" style="width:100%;justify-content:center">Sign In to Portal →</button>
+      </form>
+      <p style="margin:18px 0 0;font-size:12px;text-align:center"><a href="/showcase.html" style="color:var(--accent);text-decoration:none">← Back to Showcase</a></p>
+    </section>
+
+    <!-- Authenticated Client Dashboard -->
+    <section id="portalView" hidden>
+      <span class="eyebrow">Private Studio Access · NDA Protected</span>
+      <h1 class="page-title">Assigned projects.</h1>
+      <p class="page-sub" id="userLabel">Signed in</p>
+      <div id="projectsList"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, query, where, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAyKPHUM3GMFSnQRUrV0cVw-EsG6JilP2Y",
+      authDomain: "avidius-glass-os.firebaseapp.com",
+      projectId: "avidius-glass-os",
+      storageBucket: "avidius-glass-os.firebasestorage.app",
+      messagingSenderId: "762990699997",
+      appId: "1:762990699997:web:16edabbdc712b512948234",
+      measurementId: "G-QLV9YG1B8L",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const MILESTONES = [
+      "Booking Confirmed",
+      "Assets Received",
+      "Editing in Progress",
+      "First Draft Ready",
+      "Revision in Progress",
+      "Final Review",
+      "Completed",
+      "Delivered",
+    ];
+
+    const syncPill = document.getElementById("syncPill");
+    function setSync(state, text) {
+      syncPill.className = `sync-pill ${state}`;
+      syncPill.textContent = text;
+    }
+    window.addEventListener("online", () => setSync("online", "ONLINE"));
+    window.addEventListener("offline", () => setSync("offline", "OFFLINE"));
+    if (!navigator.onLine) setSync("offline", "OFFLINE");
+
+    const authView = document.getElementById("authView");
+    const portalView = document.getElementById("portalView");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const authErr = document.getElementById("authErr");
+    const projectsList = document.getElementById("projectsList");
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authErr.textContent = "";
+      setSync("syncing", "SYNCING");
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("emailInp").value.trim(), document.getElementById("passInp").value);
+        setSync("online", "SYNC COMPLETE");
+      } catch (err) {
+        authErr.textContent = "Invalid email or password. Contact AVIDIUS for portal access.";
+        setSync("failed", "SYNC FAILED");
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => signOut(auth));
+
+    async function loadClientProjects(user) {
+      setSync("syncing", "SYNCING");
+      projectsList.innerHTML = `<div class="empty">Loading your assigned projects...</div>`;
+      try {
+        const q = query(collection(db, "projects"), where("clientUid", "==", user.uid));
+        const snap = await getDocs(q);
+        setSync("online", "SYNC COMPLETE");
+        if (snap.empty) {
+          projectsList.innerHTML = `<div class="empty">No projects are assigned to this account yet.<br><br><a class="btn gold" href="https://wa.me/917772999955" target="_blank" rel="noopener">Contact AVIDIUS on WhatsApp →</a></div>`;
+          return;
+        }
+        projectsList.innerHTML = "";
+        snap.forEach((docSnap) => {
+          const p = docSnap.data();
+          const curIdx = MILESTONES.indexOf(p.status);
+          const pct = Math.max(0, Math.min(100, Number(p.progress || (curIdx >= 0 ? Math.round(((curIdx + 1) / MILESTONES.length) * 100) : 12))));
+          const el = document.createElement("article");
+          el.className = "proj-card";
+          el.innerHTML = `
+            <div class="proj-top">
+              <div>
+                <span class="eyebrow">${esc(p.projectType || "Wedding Film")} · Due ${esc(p.deliveryDate || "TBD")}</span>
+                <h2 class="proj-title">${esc(p.title || p.coupleName || "Assigned Project")}</h2>
+              </div>
+              <span class="badge">${esc(p.status || "Booking Confirmed")}</span>
+            </div>
+            <div class="progress-row">
+              <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
+              <strong style="font-size:13px;font-variant-numeric:tabular-nums">${pct}%</strong>
+            </div>
+            <div class="milestones">
+              ${MILESTONES.map((m, idx) => `<div class="ms ${idx < curIdx ? "done" : idx === curIdx ? "cur" : ""}">${esc(m)}</div>`).join("")}
+            </div>
+            <div class="links-row">
+              ${p.previewUrl ? `<a class="btn gold" href="${esc(p.previewUrl)}" target="_blank" rel="noopener">Open Preview Link ↗</a>` : ""}
+              ${p.finalUrl ? `<a class="btn" href="${esc(p.finalUrl)}" target="_blank" rel="noopener">Final Delivery Link ↗</a>` : ""}
+            </div>
+            <div class="rev-box">
+              <form class="rev-form" data-pid="${esc(docSnap.id)}">
+                <div class="field">
+                  <label>Submit Revision Request (timecodes &amp; notes)</label>
+                  <textarea required placeholder="e.g. 02:14 — trim transition slightly, lower music bed under vows..."></textarea>
+                </div>
+                <button type="submit" class="btn">Send Revision Request →</button>
+                <div class="rev-msg"></div>
+              </form>
+            </div>`;
+          el.querySelector(".rev-form").addEventListener("submit", async (ev) => {
+            ev.preventDefault();
+            const ta = ev.target.querySelector("textarea");
+            const msg = ev.target.querySelector(".rev-msg");
+            const note = ta.value.trim();
+            if (!note) return;
+            setSync("syncing", "SYNCING");
+            try {
+              await addDoc(collection(db, "activities"), {
+                type: "revision_request",
+                projectId: docSnap.id,
+                actorUid: user.uid,
+                note,
+                createdAt: serverTimestamp(),
+              });
+              ta.value = "";
+              msg.textContent = "Revision request saved and confirmed by server ✓";
+              setSync("online", "SYNC COMPLETE");
+            } catch (_) {
+              msg.textContent = "Could not submit — check connection and retry.";
+              setSync("failed", "SYNC FAILED");
+            }
+          });
+          projectsList.appendChild(el);
+        });
+      } catch (_) {
+        projectsList.innerHTML = `<div class="empty">Unable to load projects right now. Check connection and try again.</div>`;
+        setSync("failed", "SYNC FAILED");
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        authView.hidden = true;
+        portalView.hidden = false;
+        logoutBtn.hidden = false;
+        document.getElementById("userLabel").textContent = `Signed in as ${user.email || "Client"}`;
+        loadClientProjects(user);
+      } else {
+        authView.hidden = false;
+        portalView.hidden = true;
+        logoutBtn.hidden = true;
+      }
+    });
+  </script>
+</body>
+</html>
