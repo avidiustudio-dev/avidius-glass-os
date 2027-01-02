@@ -181,7 +181,7 @@
     body[data-mode="espresso"] .ma-foil { opacity: 0.8; }
     .tk-mode-toggle {
       height: 40px;
-      padding: 0 15px;
+      padding: 0 16px;
       border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.22);
       background: rgba(39, 39, 37, 0.72);
@@ -195,9 +195,19 @@
       align-items: center;
       justify-content: center;
       white-space: nowrap;
+      overflow: hidden;
       transition: background 0.25s ease, transform 0.25s ease;
     }
-    .tk-mode-toggle:hover { transform: scale(1.04); }
+    .tk-mode-toggle:hover .sweep-inner span {
+      transform: translateY(-100%);
+    }
+    .tk-mode-toggle.flipping .sweep-inner {
+      animation: modeFlipIn 0.42s var(--ease);
+    }
+    @keyframes modeFlipIn {
+      0% { opacity: 0; transform: translateY(70%); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
 
     /* Dual-layer mask-sweep pill button (Takumi signature hover) */
     .sweep-btn {
@@ -1555,7 +1565,9 @@
 
   <!-- Floating Corner Controls -->
   <div class="tk-corner">
-    <button type="button" class="tk-mode-toggle" id="modeToggle" aria-label="Switch theme">Light</button>
+    <button type="button" class="tk-mode-toggle" id="modeToggle" aria-label="Switch theme">
+      <span class="sweep-inner"><span>Light</span><span>Light</span></span>
+    </button>
     <a class="sweep-btn light" href="#contact">
       <span class="sweep-inner"><span>Enquire</span><span>Enquire</span></span>
     </a>
@@ -1954,7 +1966,11 @@
       const isDark = valid !== "light";
       document.body.dataset.mode = valid;
       if (modeBtn) {
-        modeBtn.textContent = MODE_SHORT[valid];
+        const label = MODE_SHORT[valid];
+        modeBtn.innerHTML = `<span class="sweep-inner"><span>${label}</span><span>${label}</span></span>`;
+        modeBtn.classList.remove("flipping");
+        void modeBtn.offsetWidth;
+        modeBtn.classList.add("flipping");
         modeBtn.title = `Theme: ${MODE_LABELS[valid]} (click to switch)`;
       }
       if (footLogo) footLogo.src = isDark ? "assets/logo-white.png" : "assets/logo-dark.png";
