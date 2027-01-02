@@ -1,6 +1,7 @@
-/* Minimal network-first service worker for installable PWA shell */
-const CACHE = "avidius-glass-v1";
-const SHELL = ["/", "/index.html", "/app-icon.svg", "/manifest.webmanifest"];
+/* Network-first service worker for public static assets only.
+   Private routes (/admin/, /client/) are explicitly excluded from caching. */
+const CACHE = "avidius-glass-v2";
+const SHELL = ["/showcase.html", "/offline.html", "/app-icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
@@ -20,6 +21,9 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
+  // Never cache private or authenticated routes in shared browser cache
+  if (url.pathname.startsWith("/admin") || url.pathname.startsWith("/client")) return;
+
   e.respondWith(
     fetch(e.request)
       .then((res) => {
@@ -29,6 +33,8 @@ self.addEventListener("fetch", (e) => {
         }
         return res;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() =>
+        caches.match(e.request).then((hit) => hit || (e.request.mode === "navigate" ? caches.match("/offline.html") : undefined))
+      )
   );
 });

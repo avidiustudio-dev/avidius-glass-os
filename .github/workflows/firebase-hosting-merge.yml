@@ -5,6 +5,11 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+  checks: write
+  pull-requests: read
+
 jobs:
   deploy_live:
     runs-on: ubuntu-latest

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /showcase.html
+Disallow: /admin/
+Disallow: /client/
+Disallow: /offline.html
+
+Sitemap: https://avidius-glass-os.web.app/sitemap.xml
