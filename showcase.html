@@ -34,6 +34,36 @@
       transition: background 0.35s ease, color 0.35s ease;
     }
 
+    /* Smooth Theme-Switch View Transition (circular iris wipe + depth breath) */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-new(root) {
+      z-index: 9999;
+    }
+    body.theme-anim img,
+    body.theme-anim .quote-card,
+    body.theme-anim .pkg-card,
+    body.theme-anim .reel-frame,
+    body.theme-anim .ba-frame,
+    body.theme-anim .hero-bridge,
+    body.theme-anim .split-left,
+    body.theme-anim .tk-footer {
+      transition: filter 0.65s var(--ease), background-color 0.55s ease, color 0.55s ease, border-color 0.55s ease, transform 0.65s var(--ease) !important;
+    }
+    body.theme-pulse .tk-hero-bg {
+      animation: themeBreath 0.72s var(--ease);
+    }
+    @keyframes themeBreath {
+      0% { transform: scale(1.03) translate3d(0, -10px, 0); }
+      100% { transform: scale(1) translate3d(0, 0, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.theme-pulse .tk-hero-bg { animation: none; }
+    }
+
     /* Refined Dark Modes (1: Sumi Charcoal, 2: Botanical Forest, 3: Midnight Espresso) */
     body[data-mode="sumi"],
     body[data-mode="botanical"],
@@ -1977,9 +2007,37 @@
       localStorage.setItem("avidius_showcase_mode", valid);
     }
     applyMode(localStorage.getItem("avidius_showcase_mode") || "light");
-    modeBtn.addEventListener("click", () => {
+    modeBtn.addEventListener("click", (e) => {
       const cur = MODES.indexOf(document.body.dataset.mode || "light");
-      applyMode(MODES[(cur + 1) % MODES.length]);
+      const next = MODES[(cur + 1) % MODES.length];
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.body.classList.add("theme-anim");
+      document.body.classList.remove("theme-pulse");
+      void document.body.offsetWidth;
+      document.body.classList.add("theme-pulse");
+      setTimeout(() => document.body.classList.remove("theme-pulse"), 760);
+
+      if (!reduce && document.startViewTransition) {
+        const r = modeBtn.getBoundingClientRect();
+        const x = e.clientX || (r.left + r.width / 2);
+        const y = e.clientY || (r.top + r.height / 2);
+        const maxR = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+        const vt = document.startViewTransition(() => applyMode(next));
+        vt.ready.then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`],
+            },
+            {
+              duration: 680,
+              easing: "cubic-bezier(0.7, 0, 0.3, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            }
+          );
+        }).catch(() => {});
+      } else {
+        applyMode(next);
+      }
     });
 
     /* Menu Drawer */
