@@ -766,7 +766,9 @@
               <div class="np-field"><label>Default Theme Mode</label>
                 <select id="scMode">
                   <option value="light" ${sc.mode === "light" ? "selected" : ""}>Light (Alabaster)</option>
-                  <option value="dark" ${sc.mode === "dark" ? "selected" : ""}>Pure Black (100% B&amp;W photos)</option>
+                  <option value="sumi" ${sc.mode === "sumi" || sc.mode === "dark" ? "selected" : ""}>Dark · Warm Sumi Charcoal (100% B&amp;W)</option>
+                  <option value="botanical" ${sc.mode === "botanical" ? "selected" : ""}>Dark · Deep Botanical Forest (100% B&amp;W)</option>
+                  <option value="espresso" ${sc.mode === "espresso" ? "selected" : ""}>Dark · Midnight Espresso (100% B&amp;W)</option>
                 </select>
               </div>
               <div class="np-field"><label>Contact Email</label><input id="scEmail" value="${safe(sc.email)}" /></div>
