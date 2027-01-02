@@ -423,27 +423,26 @@
     }
     .tk-hero-bg {
       position: absolute;
-      inset: -6%;
+      inset: -1%;
       z-index: 0;
       overflow: hidden;
       transform-style: preserve-3d;
-      animation: heroDrift 22s ease-in-out infinite alternate;
+      animation: heroDrift 24s ease-in-out infinite alternate;
     }
     @keyframes heroDrift {
       0% { transform: scale(1) translate3d(0, 0, 0); }
-      50% { transform: scale(1.045) translate3d(-1.2%, -0.8%, 0); }
-      100% { transform: scale(1.075) translate3d(1.1%, 0.6%, 0); }
+      50% { transform: scale(1.015) translate3d(-0.4%, -0.3%, 0); }
+      100% { transform: scale(1.028) translate3d(0.4%, 0.25%, 0); }
     }
     .tk-hero-grain {
       position: absolute;
-      inset: -12%;
+      inset: 0;
       z-index: 1;
       pointer-events: none;
-      opacity: 0.075;
+      opacity: 0.022;
       mix-blend-mode: overlay;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
       background-size: 180px 180px;
-      animation: grainShift 0.9s steps(3) infinite;
     }
     @keyframes grainShift {
       0% { transform: translate3d(0, 0, 0); }
@@ -459,14 +458,15 @@
       height: 100%;
       object-fit: cover;
       object-position: center 48%;
+      image-rendering: auto;
       transform:
-        translate3d(calc(var(--mx) * -18px), calc(var(--hp) * 165px + var(--my) * -10px), 0)
-        scale(calc(1.06 + var(--hp) * 0.12));
+        translate3d(calc(var(--mx) * -10px), calc(var(--hp) * 120px + var(--my) * -6px), 0)
+        scale(calc(1.01 + var(--hp) * 0.07));
       will-change: transform;
-      filter: grayscale(1) sepia(0.08) contrast(0.98) brightness(0.9);
+      filter: grayscale(1) contrast(1.08) brightness(0.95);
       transition: filter 0.45s ease;
     }
-    .tk-hero.color .tk-hero-bg img { filter: brightness(0.9); }
+    .tk-hero.color .tk-hero-bg img { filter: contrast(1.04) brightness(0.94); }
     .tk-hero-bg::after {
       content: "";
       position: absolute;
@@ -482,12 +482,14 @@
       left: 0;
       right: 0;
       bottom: 0;
+      max-width: 100%;
       z-index: 2;
       padding: clamp(28px, 4vw, 56px) clamp(24px, 4vw, 56px);
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 32px;
+      flex-wrap: wrap;
+      gap: 24px 32px;
       text-align: left;
       transform: translate3d(0, calc(var(--hp) * -72px), 0);
       opacity: calc(1 - var(--hp) * 1.1);
