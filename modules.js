@@ -53,6 +53,7 @@
     },
     favorites: ["Kudmayi (Acoustic)", "Ranjha Reprise", "Arziyaan", "96 (Theme)"],
     customSongs: [],
+    sampleReels: [],
     songNotes: {},
     songYtUrls: {},
     recentSongs: [],
@@ -325,12 +326,14 @@
       ["production", "Production"],
       ["finance", "Personal Finance"],
       ["soundtrack", "Soundtrack"],
+      ["samples", "Sample Reels"],
       ["trash", "Trash"],
       ["settings", "Settings"],
     ];
 
     const soloTitles = {
       soundtrack: ["Music Library", "Curated tracks by wedding function and mood."],
+      samples: ["Private Sample Reels", "NDA-safe unlisted YouTube, Vimeo & Drive links for 1-click WhatsApp sharing."],
       inquiries: ["Inquiries", "Leads pipeline and WhatsApp follow-ups."],
       studios: ["Studios", "Partner studio directory and rate notes."],
       expenses: ["Expenses", "Business and reimbursable studio costs."],
@@ -691,6 +694,55 @@
                 </div>`
               )
               .join("")}
+          </div>`;
+      } else if (sec === "samples") {
+        if (!Array.isArray(extra.sampleReels)) extra.sampleReels = [];
+        const cats = ["All", "Short Film", "Full Wedding Film", "Sangeet Edit", "Teaser", "Reels"];
+        const curCat = window._avidiusSampleCat || "All";
+        const shown = curCat === "All" ? extra.sampleReels : extra.sampleReels.filter((r) => r.cat === curCat);
+        const playId = window._avidiusSamplePlayId || "";
+        const playItem = extra.sampleReels.find((r) => r.id === playId);
+        const playYt = playItem ? getYtId(playItem.url) : "";
+        body = `
+          <div class="np-grid" style="margin-bottom:12px">
+            <div class="np-field"><label>Sample Title</label><input id="srTitle" placeholder="e.g. Royal Courtyard Short Film" /></div>
+            <div class="np-field"><label>Category</label>
+              <select id="srCat">
+                <option value="Short Film">Short Film</option>
+                <option value="Full Wedding Film">Full Wedding Film</option>
+                <option value="Sangeet Edit">Sangeet Edit</option>
+                <option value="Teaser">Teaser</option>
+                <option value="Reels">Reels</option>
+              </select>
+            </div>
+            <div class="np-field"><label>Unlisted Link (YouTube / Vimeo / Drive)</label><input id="srUrl" placeholder="https://youtu.be/..." /></div>
+            <div class="np-field"><label>NDA Note / Password (optional)</label><input id="srNote" placeholder="e.g. Password: 2027 · Do not repost" /></div>
+          </div>
+          <div class="suite-bar" style="margin-bottom:12px">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${cats.map((c) => `<button type="button" class="pill ${c === curCat ? "active" : ""}" data-sr-cat="${c}">${c}</button>`).join("")}
+            </div>
+            <button type="button" class="btn-cream-full" style="width:auto;padding:0 18px" id="srAddBtn">+ Add Sample Reel</button>
+          </div>
+          ${playYt ? `<div style="position:relative;aspect-ratio:16/9;max-height:320px;width:100%;border-radius:12px;overflow:hidden;margin-bottom:12px;background:#000;border:1px solid rgba(255,255,255,.12)">
+            <iframe src="https://www.youtube-nocookie.com/embed/${playYt}?autoplay=1&rel=0" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            <button type="button" class="np-manual-btn" id="srCloseVid" style="position:absolute;top:10px;right:10px;height:28px;padding:0 10px">Close ×</button>
+          </div>` : ""}
+          <div class="suite-list">
+            ${shown.map((r) => `
+              <div class="ledger-row" style="grid-template-columns:1.3fr 0.7fr auto;gap:10px">
+                <div>
+                  <strong>${safe(r.title)}</strong>
+                  <div style="font-size:11px;color:var(--ink-dim);margin-top:2px">${safe(r.note || "Private unlisted client sample")}</div>
+                </div>
+                <span class="chip">${safe(r.cat)}</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+                  <button type="button" class="tile-run" data-sr-play="${r.id}">${getYtId(r.url) ? "Preview" : "Open ↗"}</button>
+                  <button type="button" class="np-manual-btn" style="height:28px;padding:0 10px" data-sr-copy="${r.id}">Copy</button>
+                  <button type="button" class="np-manual-btn" style="height:28px;padding:0 10px" data-sr-wa="${r.id}">WA Share</button>
+                  <button type="button" class="np-manual-btn" style="height:28px;padding:0 10px" data-sr-del="${r.id}">×</button>
+                </div>
+              </div>`).join("") || `<div class="suite-empty">No private sample reels saved yet. Paste an unlisted YouTube, Vimeo, or Google Drive link above (₹0 Spark hosting cost).</div>`}
           </div>`;
       } else if (sec === "trash") {
         body = `
@@ -1276,6 +1328,68 @@
         extra.trash = [];
         saveExtra(); render("trash"); notify("Trash emptied");
       });
+
+      /* Private Sample Reels Library handlers */
+      form.querySelectorAll("[data-sr-cat]").forEach((b) =>
+        b.addEventListener("click", () => { window._avidiusSampleCat = b.dataset.srCat; render("samples"); })
+      );
+      document.getElementById("srAddBtn")?.addEventListener("click", () => {
+        const title = document.getElementById("srTitle").value.trim();
+        const url = document.getElementById("srUrl").value.trim();
+        const cat = document.getElementById("srCat").value;
+        const note = document.getElementById("srNote").value.trim();
+        if (!title || !url) { notify("Enter both title and unlisted link"); return; }
+        if (!Array.isArray(extra.sampleReels)) extra.sampleReels = [];
+        extra.sampleReels.unshift({ id: "sr_" + Date.now(), title, cat, url, note });
+        saveExtra();
+        render("samples");
+        notify("Sample reel saved to your private library");
+      });
+      document.getElementById("srCloseVid")?.addEventListener("click", () => {
+        window._avidiusSamplePlayId = "";
+        render("samples");
+      });
+      form.querySelectorAll("[data-sr-play]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const r = (extra.sampleReels || []).find((x) => x.id === b.dataset.srPlay);
+          if (!r) return;
+          if (getYtId(r.url)) {
+            window._avidiusSamplePlayId = r.id;
+            render("samples");
+          } else {
+            window.open(r.url, "_blank", "noopener");
+          }
+        })
+      );
+      form.querySelectorAll("[data-sr-copy]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const r = (extra.sampleReels || []).find((x) => x.id === b.dataset.srCopy);
+          if (!r) return;
+          navigator.clipboard?.writeText(r.url).then(() => notify("Sample link copied"));
+        })
+      );
+      form.querySelectorAll("[data-sr-wa]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const r = (extra.sampleReels || []).find((x) => x.id === b.dataset.srWa);
+          if (!r) return;
+          const lines = [
+            `Hi, here is a private sample reel from AVIDIUS (${r.cat}):`,
+            `• ${r.title}: ${r.url}`,
+            r.note ? `• Note: ${r.note}` : "",
+            `Please keep this confidential under studio NDA.`,
+          ].filter(Boolean);
+          window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
+        })
+      );
+      form.querySelectorAll("[data-sr-del]").forEach((b) =>
+        b.addEventListener("click", () => {
+          extra.sampleReels = (extra.sampleReels || []).filter((x) => x.id !== b.dataset.srDel);
+          if (window._avidiusSamplePlayId === b.dataset.srDel) window._avidiusSamplePlayId = "";
+          saveExtra();
+          render("samples");
+          notify("Sample removed");
+        })
+      );
 
       /* Settings save & JSON backup/restore */
       document.getElementById("saveSettingsBtn")?.addEventListener("click", () => {
